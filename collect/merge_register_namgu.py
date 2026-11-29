@@ -13,7 +13,7 @@
           주건축물 값을 넣은 건물은 reg_flag=REG_PARCEL, reg_reason=필지 대표값, reliability=계산
           표제부가 없는 건물은 reg_flag=REG_NA, reg_reason=건축물대장 없음, reliability=정보 없음
 
-화면용 경량 파일: web/data/namgu/buildings.min.geojson (원본 data/buildings_남구.geojson 은 그대로)
+화면용 경량 파일: web/data/namgu/buildings.min.json (원본 data/buildings_남구.geojson 은 그대로)
   좌표 소수 6자리, 필드는 id, pnu, main_purps_cd(용도), totarea(연면적), grnd_flr(층수),
   useapr_day(사용승인일), hhld_cnt(세대수), reg_flag 만
           표제부가 없는 필지는 match=없음, 대장 속성은 null (0으로 채우지 않음)
@@ -46,7 +46,7 @@ COLS = ["id", "pnu", "emd", "match", "reg_flag", "reg_reason", "reliability"] + 
 PARCEL_FLAG = ("REG_PARCEL", "필지 대표값", "계산")
 # 표제부가 없는 건물(match=없음): 플래그 REG_NA, 판정 사유 「건축물대장 없음」, 데이터 신뢰도 「정보 없음」
 NA_FLAG = ("REG_NA", "건축물대장 없음", "정보 없음")
-OUT_MIN = os.path.join(os.path.dirname(HERE), "web", "data", "namgu", "buildings.min.geojson")
+OUT_MIN = os.path.join(os.path.dirname(HERE), "web", "data", "namgu", "buildings.min.json")
 MIN_FIELDS = ["id", "pnu", "main_purps_cd", "totarea", "grnd_flr", "useapr_day", "hhld_cnt", "reg_flag"]
 
 
