@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>빼곡 남구판 · 고시·법안이 남구 어느 건물에 닿는지</title>
+  <meta name="description" content="대구시·남구 고시와 국회 계류 법안이 대구 남구 어느 건물에 닿는지 건물 단위로 보여 주는 건축 행정 도구" />
+  <link rel="icon" href="../logo.svg" type="image/svg+xml" />
+  <link rel="preload" href="../fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="namgu.css" />
+</head>
+<body>
+  <a class="skip" href="#view">본문으로 건너뛰기</a>
+  <header class="top">
+    <a class="brand" href="?tab=weekly" data-nav="weekly" aria-label="빼곡 남구판 처음 화면">
+      <img src="../logo.svg" alt="" width="22" height="22" />
+      <span class="wordmark">빼곡 <small>남구판</small></span>
+    </a>
+    <nav class="tabs" aria-label="화면 이동" id="tabs">
+      <a href="?tab=weekly" data-nav="weekly">주간 보고</a>
+      <a href="?tab=gosi" data-nav="gosi">고시</a>
+      <a href="?tab=bill" data-nav="bill">법안</a>
+      <a href="?tab=map" data-nav="map">지도</a>
+      <a href="?tab=dong" data-nav="dong">동별 요약</a>
+      <a href="?tab=std" data-nav="std" data-tour="nav-standard">산정 기준</a>
+    </nav>
+    <a class="help" href="?tab=std" data-nav="std" data-tour="help" title="산정 기준 보기" aria-label="산정 기준 보기">?</a>
+  </header>
+  <p class="band" id="band" role="note">건축물 데이터 기반 추정, 확정은 담당자</p>
+
+  <main id="view" tabindex="-1" aria-live="polite">
+    <div class="skeleton" aria-label="불러오는 중"><i></i><i></i><i></i><i></i><i></i></div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="화면 이동 (작은 화면)">
+    <a href="?tab=weekly" data-nav="weekly">주간 보고</a>
+    <a href="?tab=gosi" data-nav="gosi">고시</a>
+    <a href="?tab=map" data-nav="map">지도</a>
+    <a href="?tab=dong" data-nav="dong">동별 요약</a>
+    <details class="more">
+      <summary>더보기</summary>
+      <div class="more-menu">
+        <a href="?tab=bill" data-nav="bill">법안</a>
+        <a href="?tab=std" data-nav="std">산정 기준</a>
+      </div>
+    </details>
+  </nav>
+
+  <script src="../judge.js"></script>
+  <script src="../hwpx.js"></script>
+  <script src="check.js"></script>
+  <script src="namgu.js"></script>
+</body>
+</html>
