@@ -5,11 +5,15 @@
       data/gosi_zone_parcels.csv, data/gosi.json
 단계 (python collect/zone_analysis.py <단계>)
   summary : 도형마다 레이어 종류·도형 고시일·면적·도형 안 건물 수·30년 이상 건물 수 → data/zone_summary.csv
+            남구 건물이 0동인 도형은 namgu=「남구 해당 없음」으로 두고 남구 집계에서 뺀다
             건물은 도형 중심점이 구역 안에 있으면 센다. 30년 이상 = 대장 결합 사용승인일 19961130 이하
   count   : 연속지적도(LP_PA_CBND_BUBUN)를 도형으로 조회해 구역 안이나 경계에 닿는 필지를 모은다
             → data/zone_parcels.geojson. 필지 수만 알리고 끝난다 (토지이용계획 조회 없음)
   landuse : zone_parcels 필지 수가 MAX_QUERY(3,000) 이하일 때만 getLandUseAttr 조회 → data/zone_landuse.csv
   judge   : 시범 3건 필지 판정 → data/gosi_judge.csv
+  pilot   : 시범 3개 구역 도형에 닿는 남구 필지 중 아직 속성을 조회하지 않은 필지만 getLandUseAttr 조회
+            → data/zone_landuse.csv 에 덧붙임, 조회 기록 data/zone_landuse_log.csv.
+            한 구역에서 호출 오류가 MAX_CONSEC_ERR(20)건 연속이면 그 구역은 건너뛰고 기록
   mismatch: 보조 사례에서 두 기준이 다른 필지 이유 (철거 / 도형 갱신 안 됨 / 경계 걸침) → data/gosi_mismatch.csv
             도형 기준 = 필지가 시범 구역 도형과 겹침(면적 비율 MIN_OVERLAP 이상)
             속성 기준 = 필지 토지이용계획에 대표 필지와 같은 정비구역 관리번호(UDT100)가 있음
@@ -46,6 +50,8 @@ OUT_PARCELS = os.path.join(DATA, "zone_parcels.geojson")
 OUT_LANDUSE = os.path.join(DATA, "zone_landuse.csv")
 OUT_JUDGE = os.path.join(DATA, "gosi_judge.csv")
 OUT_MISMATCH = os.path.join(DATA, "gosi_mismatch.csv")
+OUT_QLOG = os.path.join(DATA, "zone_landuse_log.csv")   # 조회한 필지 (ok/err) - 판정에서 「속성 조회함」 근거
+MAX_CONSEC_ERR = 20
 NEAR = os.path.join(DATA, "gosi_zone_parcels.csv")
 GOSI = os.path.join(DATA, "gosi.json")
 
@@ -90,13 +96,16 @@ def run_summary():
                     {"bldg_cnt": len(inside), "useapr_known": sum(1 for d in inside if d),
                      "old30_cnt": sum(1 for d in inside if d and d <= OLD_CUTOFF),
                      "old30_pct_known": round(100 * sum(1 for d in inside if d and d <= OLD_CUTOFF)
-                                              / max(1, sum(1 for d in inside if d)), 1) if inside else ""})
+                                              / max(1, sum(1 for d in inside if d)), 1) if inside else "",
+                     # 도형 안에 남구 건물이 하나도 없으면 남구 집계에서 뺀다 (이웃 구 구역이거나 건물이 없는 구역)
+                     "namgu": "남구" if inside else "남구 해당 없음"})
     with open(OUT_SUM, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    print(f"저장 {os.path.relpath(OUT_SUM, ROOT)}: 도형 {len(rows)}개, 도형 안 건물 합 {sum(r['bldg_cnt'] for r in rows)}동, "
-          f"30년 이상 합 {sum(r['old30_cnt'] for r in rows)}동")
+    nm = [r for r in rows if r["namgu"] == "남구"]
+    print(f"저장 {os.path.relpath(OUT_SUM, ROOT)}: 도형 {len(rows)}개 (남구 {len(nm)}, 남구 해당 없음 {len(rows) - len(nm)}), "
+          f"남구 구역 안 건물 {sum(r['bldg_cnt'] for r in nm)}동, 30년 이상 {sum(r['old30_cnt'] for r in nm)}동")
 
 
 def cbnd_in(api, g):
@@ -189,6 +198,69 @@ def run_landuse(api):
     return 0
 
 
+def landuse_safe(api, pnu):
+    """오류면 None (재시도는 Api.get 안에서)"""
+    try:
+        js = api.get("https://api.vworld.kr/ned/data/getLandUseAttr", {"pnu": pnu, "format": "json", "numOfRows": "100"})
+    except SystemExit:
+        return None
+    if not isinstance(js, dict) or "landUses" not in js:
+        return None
+    f = (js.get("landUses") or {}).get("field") or []
+    return [f] if isinstance(f, dict) else f
+
+
+def run_pilot(api):
+    zs = {z["zone_id"]: z for z in zones() if z["pilot"]}
+    feats = json.load(open(OUT_PARCELS, encoding="utf-8"))["features"]
+    near = list(csv.DictReader(open(NEAR, encoding="utf-8-sig")))
+    centers = building_centers()
+    done = set()
+    for pl in PILOTS:   # collect_gosi_zone 이 이미 조회한 필지 (대표 지번 300m 안 건물 필지)
+        rp = centers.get(pl["rep_pnu"])
+        if rp:
+            done |= {p for p, c in centers.items() if p[:10] == pl["rep_pnu"][:10] and dist_m(c, rp) <= RADIUS_M}
+        done.add(pl["rep_pnu"])
+    log = list(csv.DictReader(open(OUT_QLOG, encoding="utf-8-sig"))) if os.path.exists(OUT_QLOG) else []
+    done |= {r["pnu"] for r in log if r["status"] == "ok"}
+    lu = list(csv.DictReader(open(OUT_LANDUSE, encoding="utf-8-sig"))) if os.path.exists(OUT_LANDUSE) else []
+    for zid, z in zs.items():
+        todo = sorted({f["properties"]["pnu"] for f in feats if zid in f["properties"]["zones"].split(",")
+                       and f["properties"]["pnu"].startswith("27200")} - done)
+        consec, n_ok, skipped = 0, 0, False
+        for pnu in todo:
+            res = landuse_safe(api, pnu)
+            if res is None:
+                consec += 1
+                log.append({"pnu": pnu, "zone_id": zid, "status": "err"})
+                if consec >= MAX_CONSEC_ERR:
+                    skipped = True
+                    log.append({"pnu": "", "zone_id": zid, "status": f"skip_after_{MAX_CONSEC_ERR}_errors"})
+                    break
+                continue
+            consec, n_ok = 0, n_ok + 1
+            done.add(pnu)
+            log.append({"pnu": pnu, "zone_id": zid, "status": "ok"})
+            for r in res:
+                nm = r.get("prposAreaDstrcCodeNm") or ""
+                if any(k in nm for k in KEYWORDS):
+                    mn = r.get("manageNo") or ""
+                    lu.append({"pnu": pnu, "emd": EMD.get(pnu[:10], ""), "jibun": jibun(pnu), "zones": zid,
+                               "area_code": r.get("prposAreaDstrcCode"), "area_name": nm, "manage_no": mn,
+                               "zone_gosi": f"{mn[12:16]}-{int(mn[16:20])}" if len(mn) >= 20 and mn[12:20].isdigit() else "",
+                               "regist_dt": r.get("registDt") or ""})
+            time.sleep(0.05)
+        print(f"  {zid} {z['pilot_zone']}: 조회 대상 {len(todo)}, 성공 {n_ok}" + (" (연속 오류로 건너뜀)" if skipped else ""))
+    for path, rows, cols in ((OUT_LANDUSE, lu, ["pnu", "emd", "jibun", "zones", "area_code", "area_name", "manage_no",
+                                                "zone_gosi", "regist_dt"]),
+                             (OUT_QLOG, log, ["pnu", "zone_id", "status"])):
+        with open(path, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=cols)
+            w.writeheader()
+            w.writerows(rows)
+    print(f"저장 {os.path.relpath(OUT_LANDUSE, ROOT)} {len(lu)}줄, {os.path.relpath(OUT_QLOG, ROOT)} {len(log)}줄")
+
+
 def run_judge():
     zs = {z["pilot"]: z for z in zones() if z["pilot"]}
     gosi_date = {g["no"]: g["date"] for g in json.load(open(GOSI, encoding="utf-8"))}
@@ -211,6 +283,8 @@ def run_judge():
         rp = centers.get(pl["rep_pnu"]) or shape(parcels[pl["rep_pnu"]]["geometry"]).centroid.coords[0]
         queried = {p for p, c in centers.items() if p[:10] == pl["rep_pnu"][:10] and dist_m(c, rp) <= RADIUS_M}
         queried |= {r["pnu"] for r in lu} | {pl["rep_pnu"]}
+        if os.path.exists(OUT_QLOG):
+            queried |= {r["pnu"] for r in csv.DictReader(open(OUT_QLOG, encoding="utf-8-sig")) if r["status"] == "ok"}
         latest = gosi_date.get(pl["gosi"], "")
         pending = "반영 대기" if z["gosi_date"] and latest and z["gosi_date"] < latest else ""
         zg, zm = z["geom"], transform(TO_M, z["geom"])
@@ -317,6 +391,10 @@ def main():
         return rc
     elif step == "judge":
         run_judge()
+    elif step == "pilot":
+        api = Api(load_key())
+        run_pilot(api)
+        print(f"브이월드 호출 {api.calls}건")
     elif step == "mismatch":
         api = Api(load_key())
         run_mismatch(api)
