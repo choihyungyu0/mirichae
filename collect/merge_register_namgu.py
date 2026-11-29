@@ -11,6 +11,11 @@
             - 지도 건물 수 = 표제부 줄 수 이고 지상층수 목록이 같음 → 층수 순으로 짝지음 (match=층수대응)
             - 그 밖 → 필지의 주건축물(연면적 최대) 값을 그 필지 모든 건물에 (match=주건축물)
           주건축물 값을 넣은 건물은 reg_flag=REG_PARCEL, reg_reason=필지 대표값, reliability=계산
+          표제부가 없는 건물은 reg_flag=REG_NA, reg_reason=건축물대장 없음, reliability=정보 없음
+
+화면용 경량 파일: web/data/namgu/buildings.min.geojson (원본 data/buildings_남구.geojson 은 그대로)
+  좌표 소수 6자리, 필드는 id, pnu, main_purps_cd(용도), totarea(연면적), grnd_flr(층수),
+  useapr_day(사용승인일), hhld_cnt(세대수), reg_flag 만
           표제부가 없는 필지는 match=없음, 대장 속성은 null (0으로 채우지 않음)
 
 노후(30년 이상) 기준일: 2026-11-30 → 사용승인일 19961130 이하
@@ -39,6 +44,24 @@ ATTRS = ["main_purps_cd", "main_purps_nm", "totarea", "useapr_day", "grnd_flr", 
 COLS = ["id", "pnu", "emd", "match", "reg_flag", "reg_reason", "reliability"] + ATTRS + ["grnd_flr_src", "lon", "lat"]
 # 필지 주건축물 값을 넣은 건물(match=주건축물): 플래그 REG_PARCEL, 판정 사유 「필지 대표값」, 데이터 신뢰도 「계산」
 PARCEL_FLAG = ("REG_PARCEL", "필지 대표값", "계산")
+# 표제부가 없는 건물(match=없음): 플래그 REG_NA, 판정 사유 「건축물대장 없음」, 데이터 신뢰도 「정보 없음」
+NA_FLAG = ("REG_NA", "건축물대장 없음", "정보 없음")
+OUT_MIN = os.path.join(os.path.dirname(HERE), "web", "data", "namgu", "buildings.min.geojson")
+MIN_FIELDS = ["id", "pnu", "main_purps_cd", "totarea", "grnd_flr", "useapr_day", "hhld_cnt", "reg_flag"]
+
+
+def round_coords(c, nd=6):
+    return round(c, nd) if isinstance(c, (int, float)) else [round_coords(x, nd) for x in c]
+
+
+def write_min(out_feats):
+    os.makedirs(os.path.dirname(OUT_MIN), exist_ok=True)
+    feats = [{"type": "Feature",
+              "geometry": {"type": ft["geometry"]["type"], "coordinates": round_coords(ft["geometry"]["coordinates"])},
+              "properties": {k: ft["properties"].get(k) for k in MIN_FIELDS}} for ft in out_feats]
+    with open(OUT_MIN, "w", encoding="utf-8") as f:
+        json.dump({"type": "FeatureCollection", "features": feats}, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"경량 파일 {os.path.relpath(OUT_MIN, os.path.dirname(HERE))}: {os.path.getsize(OUT_MIN) / 1e6:.2f} MB")
 
 
 def clean(r):
@@ -102,7 +125,8 @@ def main():
         p = ft["properties"]
         match, r = assign.get(i, ("없음", {}))
         rec = {"id": p["bd_mgt_sn"], "pnu": p["pnu"], "emd": EMD.get(p["pnu"][:10], "?"), "match": match}
-        rec["reg_flag"], rec["reg_reason"], rec["reliability"] = PARCEL_FLAG if match == "주건축물" else ("", "", "")
+        rec["reg_flag"], rec["reg_reason"], rec["reliability"] = (PARCEL_FLAG if match == "주건축물"
+                                                               else NA_FLAG if match == "없음" else ("", "", ""))
         for a in ATTRS:
             rec[a] = r.get(a)
         if rec["grnd_flr"] is None and p.get("grnd_flr") not in (None, "", 0, "0"):
@@ -115,6 +139,7 @@ def main():
 
     with open(OUT_GEO, "w", encoding="utf-8") as f:
         json.dump({"type": "FeatureCollection", "features": out_feats}, f, ensure_ascii=False)
+    write_min(out_feats)
     with open(OUT_CSV, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()

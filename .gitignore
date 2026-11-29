@@ -37,3 +37,6 @@ Thumbs.db
 
 # Claude Code 작업 폴더
 .claude/worktrees/
+
+# 고시 원문 PDF (토지이음에서 받은 것, 커밋하지 않음)
+data/gosi_raw/
