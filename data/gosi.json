@@ -12,7 +12,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 고시 제2026-169호",
@@ -27,7 +28,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": "보조"
  },
  {
   "no": "대구광역시 남구 고시 제2026-53호",
@@ -42,7 +44,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-48호",
@@ -57,7 +60,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-39호",
@@ -72,7 +76,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-29호",
@@ -87,7 +92,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-30호",
@@ -102,7 +108,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-26호",
@@ -117,7 +124,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-25호",
@@ -132,7 +140,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 고시 제2026-51호",
@@ -147,7 +156,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-20호",
@@ -162,7 +172,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-21호",
@@ -177,7 +188,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-15호",
@@ -192,7 +204,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-13호",
@@ -207,7 +220,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 고시 제2026-27호",
@@ -222,7 +236,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 고시 제2026-25호",
@@ -237,7 +252,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": true
+  "first_case": false,
+  "case_role": "보조"
  },
  {
   "no": "대구광역시 남구 고시 제2026-12호",
@@ -252,7 +268,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-12호",
@@ -267,7 +284,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-5호",
@@ -282,7 +300,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2026-4호",
@@ -297,7 +316,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-148호",
@@ -312,7 +332,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-144호",
@@ -327,7 +348,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-146호",
@@ -342,7 +364,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-137호",
@@ -357,7 +380,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-134호",
@@ -372,7 +396,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-133호",
@@ -387,7 +412,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 고시 제2025-206호",
@@ -402,7 +428,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-127호",
@@ -417,7 +444,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-126호",
@@ -432,7 +460,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-123호",
@@ -447,7 +476,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 고시 제2025-184호",
@@ -462,7 +492,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": true,
+  "case_role": "대표"
  },
  {
   "no": "대구광역시 남구 고시 제2025-115호",
@@ -477,7 +508,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-120호",
@@ -492,7 +524,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-116호",
@@ -507,7 +540,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-118호",
@@ -522,7 +556,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-117호",
@@ -537,7 +572,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-112호",
@@ -552,7 +588,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-110호",
@@ -567,7 +604,8 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  },
  {
   "no": "대구광역시 남구 고시 제2025-114호",
@@ -582,6 +620,7 @@
   "parcels": [],
   "change_type": "확인 필요",
   "evidence": "",
-  "first_case": false
+  "first_case": false,
+  "case_role": ""
  }
 ]

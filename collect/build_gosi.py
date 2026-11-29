@@ -48,9 +48,11 @@ COLS = {
 NAMGU_JIBUN = re.compile(r"(대명|봉덕|이천)\d*동\s*(산\s*)?\d+(-\d+)?")
 AREA_WORDS = ("대명", "봉덕", "이천", "남구")
 
-# 첫 사례 (사용자 지정). 목록에 같은 고시번호가 있으면 그 줄에 first_case=True 를 붙인다
-FIRST_CASE_NO = "대구광역시 고시 제2026-25호"
-FIRST_CASE_TITLE = "대명3동 뉴타운 재개발사업 정비기본계획 변경"
+# 시범 사례 (사용자 지정). 대표 사례는 first_case=True, case_role=대표 / 보조 사례는 case_role=보조
+# 대표를 2026-25(대명3동 뉴타운)에서 2025-184(대명6동 44구역)로 옮김: 도형·속성 두 기준이 69필지 모두 일치
+FIRST_CASE_NO = "대구광역시 고시 제2025-184호"
+FIRST_CASE_TITLE = "대명6동 44구역 재건축사업 변경지정 및 지형도면 고시"
+SUB_CASE_NOS = ("대구광역시 고시 제2026-25호", "대구광역시 고시 제2026-169호")
 
 
 def read_rows(path):
@@ -120,7 +122,8 @@ def main(src, preselected=False):
         for k in ("body", "loc"):   # 본문은 gosi.json 에 넣지 않는다 (evidence 에 근거 문구만)
             g.pop(k)
         g.update({"parcels": [], "change_type": "확인 필요", "evidence": "",
-                  "first_case": g["no"] == FIRST_CASE_NO})
+                  "first_case": g["no"] == FIRST_CASE_NO,
+                  "case_role": "대표" if g["no"] == FIRST_CASE_NO else "보조" if g["no"] in SUB_CASE_NOS else ""})
         out.append(g)
     out.sort(key=lambda g: g["date"], reverse=True)
 
@@ -129,7 +132,8 @@ def main(src, preselected=False):
     print(f"목록 {len(rows)}줄, 중복 {dropped}줄 뺌, {'목록 전부' if preselected else 'BR-G2 선별'} {len(out)}건 "
           f"(그중 BR-G2 해당 {sum(g['br_g2'] for g in out)}건) → {os.path.relpath(OUT, os.path.dirname(HERE))}")
     first = [g for g in out if g["first_case"]]
-    print(f"첫 사례 {FIRST_CASE_NO}: " + ("목록에 있음" if first else "목록에 없음 (번호 표기를 확인하세요)"))
+    print(f"대표 사례 {FIRST_CASE_NO}: " + ("목록에 있음" if first else "목록에 없음 (번호 표기를 확인하세요)"))
+    print("보조 사례: " + ", ".join(f"{n} {'있음' if any(g['no'] == n for g in out) else '없음'}" for n in SUB_CASE_NOS))
     return 0
 
 
