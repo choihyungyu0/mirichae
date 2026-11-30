@@ -1,4 +1,4 @@
-/* 빼곡 · 다음 할 일 패널 (actions.js). 지도·행정 화면 공용 */
+/* 미리채 · 다음 할 일 패널 (actions.js). 지도·행정 화면 공용 */
 .next-actions { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .next-actions h3 { margin: 0 0 8px; font-size: 15px; }
 .next-actions.compact h3 { font-size: 14px; }

@@ -1,6 +1,6 @@
 // 자동 생성 파일: web/judge.js 의 복사본이다. 여기를 고치지 말고 web/judge.js 를 고친 뒤 node server/scripts/sync-judge.js 를 실행할 것.
 /*
- * 빼곡 — 건물 판정 로직
+ * 미리채 — 건물 판정 로직
  *
  * 규칙 형식
  *   { 용도: ["08000"], 연면적: {min, max}, 층수: {min}, 세대수: {min}, 사용승인: {before: "1990-01-01"}, 위임: ["용도"] }

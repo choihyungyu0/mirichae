@@ -1,5 +1,5 @@
 /*
- * 빼곡 — 행정 화면
+ * 미리채 — 행정 화면
  *
  * 사각119·온지붕·필지 블랙박스의 행정 화면 구성을 법안 검토 업무에 맞게 옮겼다.
  *   - 역할(법안 검토 담당 / 결재·관리 / 관내 총괄): 첫 화면과 상황판 카드만 바꿈. 권한 차이 없음
@@ -46,7 +46,7 @@
   var PG_KEYS = ["todo", "doing", "hold", "done"];
   var CHECK = { yes: "맞음", no: "아님", unk: "확인 불가" };
   var ROLES = {
-    review: { label: "법안 검토 담당", start: "#/", desc: "법안별 영향 건물을 보고 검토서를 씁니다" },
+    review: { label: "건축과 정비 담당", start: "#/", desc: "법안별 영향 건물을 보고 검토서를 씁니다" },
     approve: { label: "결재·관리", start: "#/progress", desc: "검토가 어디까지 됐는지 보고 결재합니다" },
     chief: { label: "관내 총괄", start: "#/", desc: "분야별·전체 영향을 한눈에 봅니다" },
   };
@@ -721,7 +721,7 @@
       document.getElementById(p[0]).addEventListener("change", function (e) { s[p[1]] = e.target.value; s.page = 0; drawBillTable(); });
     });
     document.getElementById("f-csv").addEventListener("click", function () {
-      downloadCSV("빼곡_법안검토목록_" + stamp() + ".csv",
+      downloadCSV("미리채_법안검토목록_" + stamp() + ".csv",
         ["의안번호", "법안명", "소관위원회", "제안일", "심사 단계", "단계 날짜", "분야(자동 분류)", "분류 확인", "판정", "대상", "경계선", "비대상", "판정불가", "통과 가능성(모델 추정)", "통과 확률(모델 추정)", "진행", "의안정보시스템"],
         filteredBills().map(function (b) {
           var d = D.demos[b.no];
@@ -998,7 +998,7 @@
       document.getElementById("r-csv").addEventListener("click", function () {
         var rows = J.rows.filter(function (r) { return r.status === ui.roster.tab; });
         var c = checks[no] || {};
-        downloadCSV("빼곡_" + no + "_" + ui.roster.tab + "_건물명부_" + stamp() + ".csv",
+        downloadCSV("미리채_" + no + "_" + ui.roster.tab + "_건물명부_" + stamp() + ".csv",
           ["PNU", "주용도코드", "주용도", "연면적(㎡)", "지상층수", "사용승인일", "판정", "사유", "확인 결과"],
           rows.map(function (r) {
             var p = r.p;
@@ -1116,7 +1116,7 @@
       html += '<section class="doc-sec"><h2>5. 한계와 유의사항</h2><ul>' + R.limits.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") +
         "</ul>" + (R.memo ? "<p><b>담당 메모</b> " + esc(R.memo) + "</p>" : "") + "</section>";
       html += '<div class="sign doc-sec"><table><tr><th>담당</th><th>검토</th><th>결재</th></tr><tr><td></td><td></td><td></td></tr></table></div>';
-      html += '<p class="foot">출처: 열린국회정보 Open API(법안), 국토교통부 브이월드 건물통합정보·건축물대장 표제부(건물). 빼곡으로 만든 초안이며 건축물 데이터 기반 추정입니다. 확정은 담당자가 합니다.</p>';
+      html += '<p class="foot">출처: 열린국회정보 Open API(법안), 국토교통부 브이월드 건물통합정보·건축물대장 표제부(건물). 미리채로 만든 초안이며 건축물 데이터 기반 추정입니다. 확정은 담당자가 합니다.</p>';
       html += '<section class="attach"><h2>붙임. 대상·경계선 건물 목록</h2>';
       if (!R.hits.length) html += "<p>해당 건물 없음 (대상 0동, 경계선 0동).</p>";
       else {
@@ -1167,7 +1167,7 @@
     R.limits.forEach(function (l) { t("· " + l); });
     if (R.memo) t("담당 메모: " + R.memo);
     t("담당 ○○○    검토 ○○○    결재 ○○○");
-    t("출처: 열린국회정보 Open API(법안), 국토교통부 브이월드 건물통합정보·건축물대장 표제부(건물). 빼곡으로 만든 초안이며 건축물 데이터 기반 추정입니다. 확정은 담당자가 합니다.", "small");
+    t("출처: 열린국회정보 Open API(법안), 국토교통부 브이월드 건물통합정보·건축물대장 표제부(건물). 미리채로 만든 초안이며 건축물 데이터 기반 추정입니다. 확정은 담당자가 합니다.", "small");
     t("붙임. 대상·경계선 건물 목록", "head", true);
     if (!R.hits.length) t("해당 건물 없음 (대상 0동, 경계선 0동).");
     R.hits.forEach(function (r) {
@@ -1178,7 +1178,7 @@
     btn.disabled = true;
     btn.textContent = "만드는 중…";
     Hwpx.build(L, "법안 영향 검토서 " + b.no).then(function (blob) {
-      download("빼곡_법안영향검토서_" + b.no + "_" + stamp() + ".hwpx", blob);
+      download("미리채_법안영향검토서_" + b.no + "_" + stamp() + ".hwpx", blob);
     }).catch(function (e) { alert(e.message); }).then(function () {
       btn.disabled = false;
       btn.textContent = "한글(HWPX) 내려받기";
@@ -1215,7 +1215,7 @@
     Cloud.bindPanel();
 
     document.getElementById("pg-export").addEventListener("click", function () {
-      downloadCSV("빼곡_검토기록_" + stamp() + ".csv", ["의안번호", "법안명", "진행", "메모", "마지막 변경"],
+      downloadCSV("미리채_검토기록_" + stamp() + ".csv", ["의안번호", "법안명", "진행", "메모", "마지막 변경"],
         Object.keys(progress).map(function (no) {
           var p = progress[no], b = D.byNo[no];
           return [no, b ? b.name : "", PG[p.s] ? PG[p.s].label : p.s, p.memo || "", p.t || ""];
@@ -1425,7 +1425,7 @@
 
   // 처음 오면 역할을 고르게 한다 (사각119 첫 진입 화면)
   function welcome() {
-    var m = modal('<h3>빼곡 행정 화면</h3><p class="small" style="margin:0">국회 계류 법안이 ' + esc(D.region) +
+    var m = modal('<h3>미리채 행정 화면</h3><p class="small" style="margin:0">국회 계류 법안이 ' + esc(D.region) +
       " 건물에 미치는 영향을 검토하는 담당자 화면입니다. 역할은 첫 화면 순서만 바꾸며 권한 차이는 없습니다. 나중에 위쪽에서 바꿀 수 있습니다.</p>" +
       '<div class="role-pick">' + Object.keys(ROLES).map(function (k) {
         return '<button type="button" data-role="' + k + '"><b>' + ROLES[k].label + "</b><small>" + ROLES[k].desc + "</small></button>";

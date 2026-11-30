@@ -35,7 +35,7 @@ const CHECK_ONLY = process.argv.includes("--check");
 // BR-T1 금지어 (판정 표현). 이 목록은 빌드 스크립트에만 둔다 (화면 파일에 두면 검사에 걸림)
 const FORBIDDEN = ["위법", "불법 건축물", "불법건축물", "강제", "철거 대상"];
 // 화면에 쓰지 않는 모델·학습 관련 표현 (BR-T1 에 더함). 법안 제안이유 같은 원문 인용은 검사하지 않는다
-const TRAIN_WORDS = ["SimpleRNN", "신경망", "직접 학습", "수업", "과제"];
+const TRAIN_WORDS = ["SimpleRNN", "신경망", "직접 학습", "수업", "과제", "빼곡"];   // 빼곡: 옛 서비스 이름 (지금 이름은 미리채)
 
 // ---------------------------------------------------------------- 읽기 도우미
 function readJson(p) { return JSON.parse(fs.readFileSync(p, "utf8")); }
@@ -72,6 +72,13 @@ const EMD_ORDER = ["대명동", "봉덕동", "이천동"];
 const OLD_CUTOFF = "19961130";
 
 const { changeType, extract } = require(path.join(__dirname, "gosi_rules.js"));
+
+// 화면 표기용 고시번호: 「대구광역시고시 제2023 - 147 호」 → 「대구광역시 고시 제2023-147호」 (남구 고시도 같게).
+// 원문 대조용 원문(source.text·evidence)은 바꾸지 않는다
+function normNo(s) {
+  return String(s == null ? "" : s).replace(/대구광역시\s*(남구\s*)?고시\s*제\s*(\d{4})\s*-\s*(\d+)\s*호/g,
+    (m, ng, y, n) => "대구광역시 " + (ng ? "남구 " : "") + "고시 제" + y + "-" + n + "호");
+}
 
 // ---------------------------------------------------------------- 시작
 const numbers = readJson(path.join(DATA, "namgu_numbers.json"));
@@ -121,7 +128,8 @@ if (!CHECK_ONLY) {
     const ai = gosiAi.items[g.seq];
     if (ai) {
       item.read = { label: "AI 읽음 · 원문 대조 통과", model: gosiAi.model, read_at: ai.read_at, generated_at: gosiAi.generated_at,
-        fields: ai.fields, rejected: Object.keys(ai.rejected || {}).length };
+        fields: Object.fromEntries(Object.entries(ai.fields).map(([k, v]) => [k, Object.assign({}, v, { value: normNo(v.value) })])),
+        rejected: Object.keys(ai.rejected || {}).length };
       if (ai.fields.zone_name && !item.zone_ai) item.zone_ai = ai.fields.zone_name.value;
       if (ai.fields.change_type && ai.fields.change_type.value !== "확인 필요") item.change = ai.fields.change_type.value;
     }
@@ -264,7 +272,7 @@ if (!CHECK_ONLY) {
     const byId = Object.fromEntries(a.facts.map((f) => [f.id, f]));
     const S = [];
     a.sections.forEach((sec) => sec.lines.forEach((l, k) => {
-      S.push({ h: k === 0 ? sec.title : "", text: l.text, evidence: (l.facts || []).map((id) => byId[id]).filter(Boolean).map((f) => ({ kind: f.kind, text: f.text, id: f.id })) });
+      S.push({ h: k === 0 ? sec.title : "", text: normNo(l.text), evidence: (l.facts || []).map((id) => byId[id]).filter(Boolean).map((f) => ({ kind: f.kind, text: f.text, id: f.id })) });
     }));
     const inputs = [g.source.text, g.no, g.date];
     S.forEach((s) => { const r = Check.compare(s.text, inputs.concat(s.evidence.map((e) => e.text))); s.check = r.pass; s.missing = r.missing; });
@@ -293,7 +301,7 @@ if (!CHECK_ONLY) {
       ["고시", "토지이음 고시정보", "공식"],
       ["정비구역 속성", "브이월드 토지이용계획 속성(getLandUseAttr)", "공식"],
       ["구역 도형", "브이월드 지구단위계획구역·주거환경개선지구·시장정비구역", "공식"],
-      ["법안", "열린국회정보 (빼곡 수집분)", "공식"],
+      ["법안", "열린국회정보 (매일 자동 수집)", "공식"],
       ["판정·집계", "이 도구 계산", "계산"],
     ],
     crosscheck: cross.summary,
@@ -435,7 +443,7 @@ function scan(label, text) {
   text = text.replace(/이행강제금/g, "");   // 법령 용어(법안 제목 인용)는 판정 표현이 아님 (docs/decisions.md)
   FORBIDDEN.concat(TRAIN_WORDS).forEach((w) => { if (text.includes(w)) failures.push(`BR-T1 금지어 「${w}」: ${label}`); });
 }
-["index.html", "admin.html", "gosi.html", "app.js", "admin.js", "gosi.js", "actions.js", "vworld.js", "region.js", "admin.css", "style.css", "gosi.css"].filter((f) => fs.existsSync(path.join(WEB, f)))
+["index.html", "admin.html", "gosi.html", "app.js", "admin.js", "gosi.js", "actions.js", "vworld.js", "region.js", "admin.css", "style.css", "gosi.css", "actions.css", "cloud.js", "config.js", "hwpx.js", "judge.js", "similar.js", "tfidf.js", "logo.svg"].filter((f) => fs.existsSync(path.join(WEB, f)))
   .forEach((f) => scan("web/" + f, fs.readFileSync(path.join(WEB, f), "utf8")));
 scan("web/data/demo_rules.json", JSON.stringify(demoW.demos.map((d) => ({ t: d.title, n: d.rule_note, c: d.conclusion }))));
 fs.readdirSync(path.join(WEB, "namgu")).filter((f) => /\.(html|js|css)$/.test(f)).forEach((f) => scan("web/namgu/" + f, fs.readFileSync(path.join(WEB, "namgu", f), "utf8")));

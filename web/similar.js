@@ -1,5 +1,5 @@
 /*
- * 빼곡 — 법안 상세의 "비슷한 법안" · "비슷한 판정 법안"
+ * 미리채 — 법안 상세의 "비슷한 법안" · "비슷한 판정 법안"
  *
  * 서버(/api/similar)가 단어 유사도(TF-IDF, 요약문 전문) 또는 단어 + 의미 결합(TF-IDF 와 pgvector 순위의 RRF)으로 찾아 준다.
  * 어느 방법을 쓸지는 collect/compare_similar.py 의 측정 결과(web/data/similar_method.json)로 서버가 정한다.

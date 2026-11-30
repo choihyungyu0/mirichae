@@ -1,5 +1,5 @@
 /*
- * 빼곡 · 다음 할 일 (법안 상세 화면: 지도·행정 화면 공용)
+ * 미리채 · 다음 할 일 (법안 상세 화면: 지도·행정 화면 공용)
  *   1) 국회 의견서 초안: 관내 동수·적용 기준·근거 문구·의견 문단·판정불가 사유 → 미리보기 / 한글(HWPX) / 인쇄·PDF
  *   2) 현장 점검 목록: 대상+경계선 건물을 사용승인 연도 오래된 순(같으면 연면적 큰 순) → CSV / 한글(HWPX), 지도 순번 배지
  *
@@ -307,7 +307,7 @@
     var box = opts.el.querySelector(".next-actions");
     var ta = box.querySelector(".na-op");
     ta.addEventListener("input", function () { text = ta.value; saveOpinion(no, ta.value.trim() === auto ? "" : ta.value); });
-    var opHwpx = function (btn) { return hwpx(opinionLines(info()), "법안 영향 의견서 " + no, "빼곡_법안영향의견서_" + no + "_" + fileStamp() + ".hwpx", btn); };
+    var opHwpx = function (btn) { return hwpx(opinionLines(info()), "법안 영향 의견서 " + no, "미리채_법안영향의견서_" + no + "_" + fileStamp() + ".hwpx", btn); };
     var opPdf = function () { printDoc(opinionHtml(info()), "법안 영향 의견서 " + no); };
     box.addEventListener("click", function (e) {
       var btn = e.target.closest("button[data-na]");
@@ -317,8 +317,8 @@
       else if (k === "op-hwpx") opHwpx(btn);
       else if (k === "op-pdf") opPdf();
       else if (k === "reset") { text = auto; ta.value = auto; saveOpinion(no, ""); }
-      else if (k === "ck-csv") download("빼곡_현장점검목록_" + no + "_" + fileStamp() + ".csv", new Blob([checklistCsv(list)], { type: "text/csv;charset=utf-8" }));
-      else if (k === "ck-hwpx") hwpx(checklistLines(b, list, region), "현장 점검 목록 " + no, "빼곡_현장점검목록_" + no + "_" + fileStamp() + ".hwpx", btn);
+      else if (k === "ck-csv") download("미리채_현장점검목록_" + no + "_" + fileStamp() + ".csv", new Blob([checklistCsv(list)], { type: "text/csv;charset=utf-8" }));
+      else if (k === "ck-hwpx") hwpx(checklistLines(b, list, region), "현장 점검 목록 " + no, "미리채_현장점검목록_" + no + "_" + fileStamp() + ".hwpx", btn);
     });
     var cb = box.querySelector('input[data-na="badges"]');
     if (cb) cb.addEventListener("change", function () { opts.onBadges(cb.checked, list.slice(0, BADGE_N)); });

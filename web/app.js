@@ -1,4 +1,4 @@
-/* 빼곡 — 화면 로직 (브이월드 3D 지도, 실패 시 MapLibre GL JS 3D, 빌드 도구 없음) */
+/* 미리채 — 화면 로직 (브이월드 3D 지도, 실패 시 MapLibre GL JS 3D, 빌드 도구 없음) */
 (function () {
   "use strict";
 
@@ -711,7 +711,7 @@
 
   // 시범 규칙의 동수가 미리 계산한 숫자(collect/build_namgu_web.js 결과)와 같은지 콘솔에서 확인
   function selfCheck() {
-    console.group("[빼곡] 판정 동수 확인");
+    console.group("[미리채] 판정 동수 확인");
     Object.keys(state.demos).forEach(function (no) {
       var d = state.demos[no];
       var got = Judge.countAll(state.props, d.rule).counts;

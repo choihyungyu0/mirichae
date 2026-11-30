@@ -138,7 +138,7 @@ const TOOLS = [
 }));
 
 const SYSTEM = [
-  "너는 「빼곡」 법안 검토 도우미다. 도구를 하나씩 불러 검토 초안을 만든다.",
+  "너는 「미리채」 법안 검토 도우미다. 도구를 하나씩 불러 검토 초안을 만든다.",
   "순서: get_bill, extract_criteria, crosscheck, judge_buildings, draft_review. reason 에 이유를 짧게 쓴다.",
   "분야 분류와 통과 가능성은 첫 메시지에 이미 계산돼 있다 (직접 학습한 모델 추정). 초안에 그대로 쓴다.",
   "judge_buildings 에는 use_rule 을 그대로 넘기고, use_rule 이 null 이면 건너뛴다. 숫자를 지어내지 않는다.",

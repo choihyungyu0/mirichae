@@ -1,5 +1,5 @@
 /*
- * 빼곡 남구판 — 화면
+ * 미리채 남구판 — 화면
  *
  * 화면(WF): weekly 주간 보고 · gosi 고시 · bill 법안 · map 지도(+건물 카드) · draft 검토서 · dong 동별 요약 · std 산정 기준
  * 주소창 상태(NAV-02): ?tab=&gosi=&bill=&bld=  → 공유 링크로 같은 화면
@@ -734,7 +734,7 @@
     var n = D.numbers;
     var items = judged().concat(D.bills.filter(function (b) { return b.counts.대상 > 0; })).sort(byImpact);
     var h = '<h1>동별 요약</h1><p class="lead">법정동 3개(대명·봉덕·이천)별 대상 건물 수입니다. 행정동 13개 경계는 아직 넣지 않았습니다.</p>';
-    h += '<p class="print-only">빼곡 남구판 · 동별 영향 요약 · 기준일 ' + esc(D.meta.base_date) + " · 건축물 데이터 기반 추정, 확정은 담당자 · 출처: 토지이음, 브이월드, 건축HUB 건축물대장, 열린국회정보</p>";
+    h += '<p class="print-only">미리채 남구판 · 동별 영향 요약 · 기준일 ' + esc(D.meta.base_date) + " · 건축물 데이터 기반 추정, 확정은 담당자 · 출처: 토지이음, 브이월드, 건축HUB 건축물대장, 열린국회정보</p>";
     h += '<div class="btns"><button class="btn" type="button" id="btn-print-dong">인쇄 (A4 가로)</button></div>';
     h += '<div class="table-wrap"><table><thead><tr><th>고시·법안</th>' + EMDS.map(function (e) { return '<th class="n">' + e + "</th>"; }).join("") + '<th class="n">합계</th><th class="n">검산</th></tr></thead><tbody>';
     items.forEach(function (it) {
@@ -781,7 +781,7 @@
     if (mm.length) h += '<h3>두 기준이 다른 필지의 이유</h3><div class="table-wrap"><table><thead><tr><th>구역</th><th>지번</th><th>이유</th><th>설명</th></tr></thead><tbody>' +
       mm.map(function (x) { return "<tr><td>" + esc(x[0]) + '</td><td class="num">' + esc(x[1].jibun) + "</td><td>" + esc(x[1].reason) + '</td><td class="small">' + esc(x[1].note) + "</td></tr>"; }).join("") + "</tbody></table></div>";
     var cs = m.crosscheck || {};
-    h += '<h3>법안 기준 교차 확인 (빼곡)</h3><p class="small">법안 기준 항목을 규칙·AI·팀원 AI 세 출처로 대조한 결과: 교차 확인됨 ' + fmt(cs["교차 확인됨"]) + "건, 확인 필요 " + fmt(cs["확인 필요"]) + "건, 단일 출처 " + fmt(cs["단일 출처"]) + "건.</p></section>";
+    h += '<h3>법안 기준 교차 확인 (미리채)</h3><p class="small">법안 기준 항목을 규칙·AI·팀원 AI 세 출처로 대조한 결과: 교차 확인됨 ' + fmt(cs["교차 확인됨"]) + "건, 확인 필요 " + fmt(cs["확인 필요"]) + "건, 단일 출처 " + fmt(cs["단일 출처"]) + "건.</p></section>";
     h += '<section class="card"><h2 style="margin-top:0">한계 (판정불가·확인 필요 사유)</h2><ul>' +
       "<li>건축물대장과 맞추지 못한 건물 " + fmt(n.register.bldg_reg_na) + "동은 속성이 비어 법안 판정에서 판정불가입니다.</li>" +
       "<li>고시 " + fmt(n.gosi.total) + "건 중 구역을 확인한 시범 고시는 " + fmt(judged().length) + "건입니다. 나머지는 「구역 미확보」로 판정하지 않습니다.</li>" +
