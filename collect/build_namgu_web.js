@@ -414,6 +414,12 @@ demoW.demos.forEach((d) => {
   const c = Judge.countAll(mainW.features.map((f) => f.properties), d.rule).counts;
   eq("demo_rules.json " + d.bill_no + " 건수", c, d.counts);
 });
+// 상황판 결론 줄 (구역을 확인한 고시 N건이 남구 건물 M동에 닿습니다 · 반영 대기 K건)
+const judgedW = gosiW.filter((g) => g.status === "판정");
+eq("결론 줄 고시 수", judgedW.length, numbers.pilot_total.gosi);
+eq("결론 줄 건물 합계", judgedW.reduce((s, g) => s + g.counts.대상, 0), numbers.pilot_total.bldg);
+eq("결론 줄 반영 대기", judgedW.filter((g) => g.pending).length, numbers.pilot_total.pending);
+eq("결론 줄 건물 합계 = 사례 합", numbers.cases.reduce((s, c) => s + c.bldg_target, 0), numbers.pilot_total.bldg);
 const rep = gosiW.find((g) => g.role === "대표");
 eq("대표 사례", rep && rep.no, numbers.representative.gosi);
 

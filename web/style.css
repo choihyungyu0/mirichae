@@ -321,3 +321,6 @@ h2 { margin: 0; font-size: var(--fs-xs); font-weight: 700; color: var(--muted); 
 .verdict-line { margin: 8px 0 16px; font-size: 22px; font-weight: 750; line-height: 1.35; letter-spacing: -0.02em; color: var(--ink); }
 .verdict-line b { font-variant-numeric: tabular-nums; }
 .detail { background: #fff; }
+
+/* 고시를 고른 지도: 법안 분야 체크박스와 검색은 숨김 (고시를 닫으면 다시 보임) */
+body.gosi-mode .filters { display: none; }

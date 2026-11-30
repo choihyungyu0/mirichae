@@ -358,11 +358,22 @@
       ],
     }[role];
 
-    var html = '<p class="eyebrow">' + esc(ROLES[role].label) + ' 화면</p><h2>상황판</h2><p class="lead">' + esc(D.region) +
-      " 건축과 주간 보고 · 대구시·남구 고시와 국회 계류 법안이 남구 건물에 미치는 영향</p>";
-    // 맨 위: 이번 주 고시 → 대표 사례 요약 (data/namgu/gosi.json 을 받아 채움)
-    html += '<div id="gosi-slot"></div><div id="rep-slot"></div>';
-    setTimeout(fillGosiCard, 0);
+    // 머리말은 작은 한 줄만 두고, 결론 줄이 맨 위에 오게 한다
+    var html = '<h2 class="sr-only">상황판</h2><p class="eyebrow">' + esc(D.region) + " 건축과 주간 보고</p>";
+    // 맨 위: 결론 한 줄 + 구역을 확인한 고시 카드 (data/namgu/{numbers,gosi}.json 을 받아 채움, fillHome)
+    // 예전 「이번 주 고시」 표·대표 사례 칸(fillGosiCard)은 코드만 남김
+    html += '<div id="home-top"><p class="muted">불러오는 중…</p></div>';
+    setTimeout(fillHome, 0);
+    // 국회 법안 예보: 남구 영향(대상+경계선) 상위 3건만 한 줄씩
+    var top3 = judgedNos.map(function (no) { var c = D.demos[no].counts; return { no: no, hit: c.대상 + c.경계선 }; })
+      .filter(function (x) { return x.hit > 0; }).sort(function (a, b) { return b.hit - a.hit; }).slice(0, 3);
+    html += '<section class="home-sec" id="bill-forecast"><h3>국회 법안 예보<span class="aside">계류 법안 가운데 남구 건물에 닿는 수가 많은 순</span></h3><ol class="forecast">' +
+      top3.map(function (x) {
+        var d = D.demos[x.no], b = D.byNo[x.no];
+        return '<li><a href="#/bill/' + x.no + '">' + esc(d.title || (b ? b.name : x.no)) + '</a><span class="n">' + fmt(x.hit) + '동</span><span class="muted small">대상 ' +
+          fmt(d.counts.대상) + " · 경계선 " + fmt(d.counts.경계선) + (b && b.committee ? " · " + esc(b.committee) : "") + "</span></li>";
+      }).join("") + "</ol></section>";
+    html += '<details class="home-more" id="bills-more"><summary>법안 전체 보기<span class="muted small"> 판정한 법안 ' + fmt(judgedNos.length) + "건 · 새로 들어온 법안 · 지금 할 일</span></summary>";
     html += headline(judgedNos, judgedDone);
     html += '<div class="kpis' + (cards.length === 5 ? " five" : "") + '" id="kpis">' + cards.join("") + "</div>";
     html += newBillsCard();
@@ -409,6 +420,9 @@
     D.bills.forEach(function (b) { fieldCnt[b.field] = (fieldCnt[b.field] || 0) + 1; });
     var maxField = Math.max.apply(null, Object.keys(fieldCnt).map(function (k) { return fieldCnt[k]; }));
     var recent = D.bills.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).slice(0, 6);
+    html += "</details>";   // 법안 전체 보기 끝
+    // 「분야별 계류 법안」「최근 제안 법안」 카드는 상황판에서 숨긴다 (코드는 그대로, SHOW_SIDE_CARDS 로 다시 켬)
+    if (SHOW_SIDE_CARDS) {
     html += '<div class="grid2" style="margin-top:16px">';
     html += '<div class="card"><h3 style="margin-top:0">분야별 계류 법안</h3><table class="dt"><tbody>' +
       Object.keys(fieldCnt).sort(function (a, b) { return fieldCnt[b] - fieldCnt[a]; }).map(function (k) {
@@ -423,6 +437,7 @@
           esc(b.committee) + " · " + esc(fieldName(b.field)) + '</div></td><td class="num muted">' + esc(b.date) + "<br>" + pgMark(b.no) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
     html += "</div>";
+    }
     $view.innerHTML = html;
 
     $view.querySelectorAll("a[data-field]").forEach(function (a) {
@@ -525,7 +540,32 @@
   }
 
   // 매일 자동 수집으로 최근 7일 안에 처음 들어온 법안 (bills.json 의 added)
-  var SHOW_FORECAST = false;   // 상황판 예측 카드 셋(곧 통과·통과 가능성 구간·다음 주 발의량) 보이기
+  var SHOW_FORECAST = false;
+  var SHOW_SIDE_CARDS = false;   // 상황판 「분야별 계류 법안」「최근 제안 법안」 카드 보이기
+
+  // 상황판 맨 위: 결론 한 줄과 구역을 확인한 고시 카드. 숫자는 data/namgu/numbers.json(= data/namgu_numbers.json)
+  var homePromise = null;
+  function fillHome() {
+    if (!homePromise) homePromise = Promise.all([getJSON("data/namgu/numbers.json"), getJSON("data/namgu/gosi.json")]).catch(function () { homePromise = null; return null; });
+    homePromise.then(function (r) {
+      var box = document.getElementById("home-top");
+      if (!box || !r) return;
+      var N = r[0], G = r[1], P = N.pilot_total;
+      var d7 = new Date(); d7.setDate(d7.getDate() - 7);
+      var since = d7.getFullYear() + "-" + String(d7.getMonth() + 1).padStart(2, "0") + "-" + String(d7.getDate()).padStart(2, "0");
+      var fresh = G.filter(function (g) { return g.date >= since; }).length;
+      var judged = G.filter(function (g) { return g.status === "판정"; })
+        .sort(function (a, b) { return (a.role === "대표" ? -1 : 0) - (b.role === "대표" ? -1 : 0) || b.counts.대상 - a.counts.대상; });
+      box.innerHTML = '<section class="home-verdict" id="home-verdict"><p class="big">구역을 확인한 고시 <b>' + fmt(P.gosi) + "건</b>이 남구 건물 <b>" + fmt(P.bldg) + "동</b>에 닿습니다</p>" +
+        '<p class="sub">반영 대기 ' + fmt(P.pending) + "건 · 이번 주 새 고시 " + fmt(fresh) + "건 · 대구시·남구 고시 " + fmt(N.gosi.total) + '건 · <a href="gosi.html">고시 전체 보기</a></p></section>' +
+        '<div class="zone-cards" id="gosi-cards">' + judged.map(function (g) {
+          return '<a class="zone-card" href="gosi.html?gosi=' + encodeURIComponent(g.id) + '"><span class="img"><img src="img/zone_' + encodeURIComponent(g.id) + '.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\'"></span>' +
+            '<span class="t">' + esc(g.zone) + (g.role === "대표" ? ' <span class="b-rep">대표 사례</span>' : "") + "</span>" +
+            '<span class="n">' + fmt(g.counts.대상) + "동</span>" +
+            '<span class="m">' + esc(g.no.replace("대구광역시 ", "")) + (g.pending ? ' <span class="b-wait">반영 대기</span>' : "") + "</span></a>";
+        }).join("") + "</div>";
+    });
+  }   // 상황판 예측 카드 셋(곧 통과·통과 가능성 구간·다음 주 발의량) 보이기
 
   /** 남구 건물이 모두 판정불가인 법안의 이유: 「필요 속성 없음: 세대수」 또는 「시행령 위임: 용도·연면적」 */
   function unknownWhy(no) {

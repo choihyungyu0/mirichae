@@ -90,8 +90,21 @@ async function main() {
     await p.ev("(function(){try{localStorage.setItem('mirichae.tourSeen','1')}catch(e){}})()");
     say("1. 상황판");
     await p.go("admin.html?shot=1#/", 5000);
-    say("   대표 사례 카드: " + await p.ev("!!document.getElementById('rep-case')") + ", 이번 주 고시: " + await p.ev("!!document.getElementById('gosi-week')"));
+    say("   결론 줄: " + await p.ev("(document.querySelector('#home-verdict .big')||{}).textContent||'없음'"));
+    say("   작은 줄: " + await p.ev("(document.querySelector('#home-verdict .sub')||{}).textContent||'없음'"));
+    say("   고시 카드: " + await p.ev("[].map.call(document.querySelectorAll('#gosi-cards .zone-card'),function(a){return a.querySelector('.t').textContent+' '+a.querySelector('.n').textContent+(a.querySelector('img')&&a.querySelector('img').naturalWidth?' 그림':' 그림 없음')}).join(' / ')"));
+    say("   국회 법안 예보: " + await p.ev("document.querySelectorAll('#bill-forecast li').length") + "줄 · 법안 전체 보기 접힘: " + await p.ev("!!document.querySelector('#bills-more')&&!document.querySelector('#bills-more').open"));
+    say("   숨김: 분야별 카드 " + await p.ev("!/분야별 계류 법안/.test(document.getElementById('view').innerText)") + ", 사이드 박스 " + await p.ev("getComputedStyle(document.getElementById('side-progress')).display==='none'") + ", 실무/심사 전환 " + await p.ev("getComputedStyle(document.getElementById('mode')).display==='none'"));
+    await p.shot("01_dashboard_first");   // 첫 화면 1440×900 그대로
+    say("   하단 여백: " + await p.ev("(async function(){document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,1e7);document.querySelectorAll('*').forEach(function(e){var o=getComputedStyle(e).overflowY;if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight+2)e.scrollTop=1e7});await new Promise(function(r){setTimeout(r,400)});var band=document.querySelector('#status,.est-band');if(!band)return '띠 없음';var bt=band.getBoundingClientRect().top;" +
+      "var root=document.querySelector('#view')||document.querySelector('main')||document.body;var vis=function(e){var r=e.getBoundingClientRect();return r.height>0&&r.width>0&&getComputedStyle(e).position!=='fixed'&&!band.contains(e)};" +
+      "var last=0;[].forEach.call(root.children,function(c){if(vis(c)&&getComputedStyle(c).position!=='absolute')last=Math.max(last,c.getBoundingClientRect().bottom)});" +
+      "return (last<=bt+0.5?'가림 없음':'가림 '+Math.round(last-bt)+'px')+' (본문 끝 '+Math.round(last)+' / 띠 위 '+Math.round(bt)+')'})()"));
+    await p.ev("window.scrollTo(0,0)");
     await p.shot("01_dashboard", true);
+    await p.ev("document.querySelector('#gosi-cards .zone-card').click()");
+    await sleep(3000);
+    say("   첫 카드 누름 → " + await p.ev("location.pathname.split('/').pop()+location.search") + " · " + await p.ev("(document.querySelector('#gosi-verdict .big')||document.querySelector('#gosi-verdict')||{}).textContent.slice(0,40)"));
     say("2. 고시 탭 → 대명6동 44구역");
     const gosiHref = await p.ev("(document.querySelector('.page-tabs a[href=\"gosi.html\"]')||{}).href||''");
     say("   고시 탭 링크: " + gosiHref.replace(BASE, "/"));
@@ -100,6 +113,10 @@ async function main() {
     say("   목록의 대표 사례: " + repHref.trim().slice(0, 40));
     await p.go("gosi.html?gosi=" + REP, 3000);
     await p.shot("02_gosi_summary");
+    say("   하단 여백: " + await p.ev("(async function(){document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,1e7);document.querySelectorAll('*').forEach(function(e){var o=getComputedStyle(e).overflowY;if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight+2)e.scrollTop=1e7});await new Promise(function(r){setTimeout(r,400)});var band=document.querySelector('#status,.est-band');if(!band)return '띠 없음';var bt=band.getBoundingClientRect().top;" +
+      "var root=document.querySelector('#view')||document.querySelector('main')||document.body;var vis=function(e){var r=e.getBoundingClientRect();return r.height>0&&r.width>0&&getComputedStyle(e).position!=='fixed'&&!band.contains(e)};" +
+      "var last=0;[].forEach.call(root.children,function(c){if(vis(c)&&getComputedStyle(c).position!=='absolute')last=Math.max(last,c.getBoundingClientRect().bottom)});" +
+      "return (last<=bt+0.5?'가림 없음':'가림 '+Math.round(last-bt)+'px')+' (본문 끝 '+Math.round(last)+' / 띠 위 '+Math.round(bt)+')'})()"));
     await p.go("gosi.html?gosi=" + REP + "&tab=check", 2500);
     await p.shot("03_gosi_check");
     say("3. 3D 지도 (index.html?gosi=" + REP + ")");
@@ -112,6 +129,7 @@ async function main() {
     const c2 = await p.ev(CENTER_ZONE);
     if (c2.err) say("   구역 가운데 계산 실패: " + c2.err);
     else say("   구역 가운데(지도 안 좌표): " + Math.round(c2.x) + "," + Math.round(c2.y) + " / 지도 가운데 " + Math.round(c2.w / 2) + "," + Math.round(c2.h / 2) + " (차이 " + Math.round(Math.hypot(c2.x - c2.w / 2, c2.y - c2.h / 2)) + "px)");
+    say("   고시 고름: 분야 체크박스·검색 " + (await p.ev("getComputedStyle(document.querySelector('.filters')).display") === "none" ? "숨김" : "보임(문제)"));
     await p.ev("(function(){var p=document.querySelector('.lm-popup');if(p)p.remove()})()");
     await p.shot("04_map3d_rep_zone");
     say("4. 건물 카드");
@@ -126,6 +144,7 @@ async function main() {
       if (card.includes("대상")) break;
     }
     say("   건물 카드: " + card.replace(/\s+/g, " ").slice(0, 120));
+    say("   건물 카드 코드 문자(REG_): " + (/REG_/.test(card) ? "보임(문제)" : "없음"));
     await sleep(1000);
     await p.shot("05_map3d_bld_card");
     const draftLink = await p.ev("(document.querySelector('.lm-popup a[href*=\"#draft\"]')||{}).href||''");
@@ -137,6 +156,7 @@ async function main() {
     await p.ev("(function(){var b=document.querySelector('.fn');if(b)b.click()})()");
     await sleep(500);
     say("   각주 펼침: " + await p.ev("!!document.querySelector('.fn-body:not([hidden])')"));
+    say("   각주 라벨: " + await p.ev("(function(){var s={};document.querySelectorAll('.fn-body .kind').forEach(function(k){s[k.textContent.replace(/^\\S+\\.\\s*/,'')]=1});return Object.keys(s).join(', ')})()"));
     await p.shot("06_draft");
     say("6. 한글 내려받기");
     await p.ev("document.getElementById('btn-hwpx').click()");
@@ -148,6 +168,9 @@ async function main() {
       say("   파일 형식: " + (head === "PK" ? "zip(HWPX) 정상" : "zip 아님"));
     }
     say("   콘솔 오류: " + (p.events.console.filter((e) => !/favicon/.test(e)).slice(0, 4).join(" | ") || "없음"));
+    // 고시를 닫으면 체크박스·검색이 다시 보임
+    await p.go("index.html", 8000);
+    say("   고시 없이 연 지도: 분야 체크박스·검색 " + (await p.ev("getComputedStyle(document.querySelector('.filters')).display") === "none" ? "숨김(문제)" : "보임"));
     await p.close();
 
     say("7. 375폭");
@@ -156,6 +179,11 @@ async function main() {
       await m.go(u, ms);
       const r = await m.ev("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, viewer: !!(window.ws3d&&ws3d.viewer)})");
       say("   " + name + ": 가로 " + r.sw + "/" + r.cw + (r.sw > r.cw ? " 넘침" : " 넘침 없음") + (name === "3D 지도" ? ", 3D 지도 " + r.viewer : ""));
+      if (name !== "3D 지도") say("     하단 여백: " + await m.ev("(async function(){document.documentElement.style.scrollBehavior='auto';window.scrollTo(0,1e7);document.querySelectorAll('*').forEach(function(e){var o=getComputedStyle(e).overflowY;if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight+2)e.scrollTop=1e7});await new Promise(function(r){setTimeout(r,400)});var band=document.querySelector('#status,.est-band');if(!band)return '띠 없음';var bt=band.getBoundingClientRect().top;" +
+      "var root=document.querySelector('#view')||document.querySelector('main')||document.body;var vis=function(e){var r=e.getBoundingClientRect();return r.height>0&&r.width>0&&getComputedStyle(e).position!=='fixed'&&!band.contains(e)};" +
+      "var last=0;[].forEach.call(root.children,function(c){if(vis(c)&&getComputedStyle(c).position!=='absolute')last=Math.max(last,c.getBoundingClientRect().bottom)});" +
+      "return (last<=bt+0.5?'가림 없음':'가림 '+Math.round(last-bt)+'px')+' (본문 끝 '+Math.round(last)+' / 띠 위 '+Math.round(bt)+')'})()"));
+      if (name === "상황판") await m.shot("m_dashboard");
     }
     say("   경고창: " + (m.events.dialogs.join(" / ") || "없음"));
     await m.close();

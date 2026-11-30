@@ -141,7 +141,7 @@
       body += '<li class="' + (c.pass ? "" : "fail") + '">' + esc(s.text) + (c.pass ? "" : CHECK) +
         (fns.length ? ' <button type="button" class="fn" aria-expanded="false" aria-controls="fn-' + k + '" title="근거 보기">' + fns.join(",") + "</button>" : "") +
         '<div class="fn-body" id="fn-' + k + '" hidden>' + s.evidence.map(function (e, n) {
-          return '<p><span class="kind">' + fns[n] + ". " + esc(e.kind) + "</span>" + esc(e.text) + "</p>";
+          return '<p><span class="kind">' + fns[n] + ". " + esc(({ 계산: "계산 근거", 원문: "원문 근거" })[e.kind] || e.kind) + "</span>" + esc(e.text) + "</p>";
         }).join("") + "</div></li>";
     });
     if (open) body += "</ul>";

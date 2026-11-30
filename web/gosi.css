@@ -93,7 +93,7 @@ details.fold[open] > summary { margin-bottom: 8px; }
 
 /* 하단 고정 띠: 추정 문구 */
 .est-band { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 8px 16px; background: var(--ink); color: #fff; font-size: var(--fs-sm); text-align: center; z-index: 40; }
-body.has-est-band { padding-bottom: 40px; }
+body.has-est-band { padding-bottom: 64px; }   /* 하단 고정 띠(약 37px) 높이 + 여유, 본문 끝이 가려지지 않게 */
 
 @media (max-width: 860px) {
   .gosi-view { padding: 16px 16px 64px; }

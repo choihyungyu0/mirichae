@@ -20,10 +20,10 @@
   var memSeen = false;
 
   var STEPS = [
-    { page: "admin.html", hash: "#/", sel: "#gosi-week", title: "이번 주 고시",
-      text: "지난 7일 동안 나온 대구시·남구 고시를 먼저 보여 줍니다. 구역을 확인한 고시는 남구 건물 몇 동에 닿는지가 함께 나옵니다." },
-    { page: "admin.html", hash: "#/", sel: "#rep-case", title: "대표 사례",
-      text: "대명6동 44구역 고시입니다. 닿는 건물 수, 30년 넘은 건물 비율, 구역 도형이 최신인지를 한눈에 봅니다." },
+    { page: "admin.html", hash: "#/", sel: "#home-verdict", title: "이번 주 결론",
+      text: "상황판 맨 위 한 줄이 결론입니다. 구역을 확인한 고시가 남구 건물 몇 동에 닿는지, 이번 주 새 고시가 있는지 먼저 봅니다." },
+    { page: "admin.html", hash: "#/", sel: "#gosi-cards", title: "고시 카드",
+      text: "구역을 확인한 고시마다 3D 지도 그림과 닿는 건물 수가 있습니다. 대표 사례인 대명6동 44구역 카드를 누르면 고시 화면으로 갑니다." },
     { page: "gosi.html", query: "?gosi=" + REP, tab: "summary", sel: "#gosi-verdict", title: "결론부터 봅니다",
       text: "고시를 열면 맨 위에 「남구 건물 몇 동에 닿는지」가 크게 나옵니다. 오른쪽 그림을 누르면 3D 지도로 갑니다." },
     { page: "gosi.html", query: "?gosi=" + REP, tab: "check", sel: "#tab-panel", title: "원문 대조",

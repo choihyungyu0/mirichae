@@ -132,5 +132,10 @@
   "bldg_target_old30": 62,
   "bldg_target_useapr_known": 71,
   "bldg_target_old30_pct": 87.3
+ },
+ "pilot_total": {
+  "gosi": 3,
+  "bldg": 98,
+  "pending": 3
  }
 }

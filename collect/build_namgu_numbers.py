@@ -93,6 +93,9 @@ def main():
         "cases": [case(no) for no in ("대구광역시 고시 제2025-184호", "대구광역시 고시 제2026-25호", "대구광역시 고시 제2026-169호")],
     }
     out["representative"] = out["cases"][0]
+    # 상황판 결론 줄: 구역을 확인한 고시 수, 닿는 건물(대상) 합계, 반영 대기 수
+    out["pilot_total"] = {"gosi": len(out["cases"]), "bldg": sum(c["bldg_target"] for c in out["cases"]),
+                          "pending": sum(1 for c in out["cases"] if c["pending"])}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     print(json.dumps(out, ensure_ascii=False, indent=1))

@@ -402,8 +402,8 @@
         ' <span class="muted">(' + how + (p[e[2]] ? " " + Math.round(p[e[2]] * 100) + "%" : "") +
         ", 참고용 · 판정에 쓰지 않음)</span>"]);
     });
-    if (p.reg_flag === "REG_PARCEL") rows.push(["대장 연결", '<span class="muted">필지 대표값 (한 필지 여러 동 중 주건축물 값, REG_PARCEL)</span>']);
-    if (p.reg_flag === "REG_NA") rows.push(["대장 연결", '<span class="muted">건축물대장과 맞추지 못함 (REG_NA)</span>']);
+    if (p.reg_flag === "REG_PARCEL") rows.push(["대장 연결", '<span class="muted">필지 대표값 (한 필지 여러 동 중 주건축물 값)</span>']);
+    if (p.reg_flag === "REG_NA") rows.push(["대장 연결", '<span class="muted">건축물대장과 맞추지 못함</span>']);
     var html = '<div class="bcard"><h4>건물 속성</h4><table>' +
       rows.map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("") +
       "</table>";
@@ -593,7 +593,7 @@
   }
 
   function select(no) {
-    if (state.gosi && no) { state.gosi = null; if (vmap && vmap.setZones) vmap.setZones([]); setZoneLayer(null); history.replaceState(null, "", location.pathname + "?bill=" + no); }
+    if (state.gosi && no) { state.gosi = null; document.body.classList.remove("gosi-mode"); if (vmap && vmap.setZones) vmap.setZones([]); setZoneLayer(null); history.replaceState(null, "", location.pathname + "?bill=" + no); }
     state.selected = state.selected === no ? null : no;
     renderBills();
     renderDetail();
@@ -651,6 +651,7 @@
     j.경계선.forEach(function (i) { m[i] = "B"; });
     var zone = r[2].features.filter(function (f) { return f.properties.pilot === item.no; })[0] || null;
     state.gosi = { item: item, m: m, reasons: j.reasons || {}, zone: zone };
+    document.body.classList.add("gosi-mode");   // 고시를 고르면 법안 분야 체크박스·검색을 숨김
   }
   function setZoneLayer(zone) {
     if (!map || !map.getSource) return;
