@@ -71,3 +71,6 @@
 - Vercel 환경변수는 VWORLD_KEY, OPENAI_API_KEY 두 개만 넣었다(운영·미리보기). DATA_GO_KR_KEY 는 배포 화면에서 쓰지 않아 넣지 않았다. 값은 출력하지 않았고, 붙여 넣을 때 줄바꿈이 섞일 수 있어 서버가 키 앞뒤 공백을 지운다.
 - 서버 함수가 읽는 공개 데이터 주소를 같은 배포의 data/ (https://mirichae.vercel.app/data/)로 바꾸고, 서버 함수 허용 주소에 mirichae.vercel.app 과 localhost:3400 을 더했다.
 - GitHub Actions 는 레포에서 꺼 둔 채로 둔다. 그래서 pages.yml 자동 배포와 매일 수집은 돌지 않는다.
+- 배포 주소 확인은 collect/verify_deploy.js 로 한다(화면 없는 크롬, WebGL 켬, 실제 시간 대기). 상황판 → 고시 → 대명6동 44구역 → 3D 지도 → 건물 카드 → 검토서 → 한글 내려받기와 375폭 가로 넘침을 보고, 브이월드 경고창이 뜨면 문구를 남기고 멈춘다. 결과는 docs/screens_deploy/verify_log.txt.
+- 제안서용 캡처(docs/screens_deploy/)는 PC 1440폭. 3D 지도는 고른 고시 구역에 맞춰 시작하므로 대표 사례 구역 가운데가 지도 영역 가운데와 일치한다(측정 차이 0px). 카메라를 따로 옮기지 않았다.
+- 고시 상세 표의 고시일만 오른쪽 정렬돼 보이던 것을 왼쪽 정렬로 맞췄다.
