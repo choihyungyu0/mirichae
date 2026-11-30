@@ -218,7 +218,7 @@
   // 법안 1건의 출처별 기준 표 (우리 AI / 규칙 기반 / 팀원 AI)
   function crossTable(items, withNo) {
     return '<div class="table-wrap"><table class="dt"><thead><tr>' + (withNo ? "<th>법안</th>" : "") +
-      "<th>기준</th><th>우리 AI</th><th>규칙 기반</th><th>팀원 AI</th><th>판정</th><th>메모</th></tr></thead><tbody>" +
+      "<th>기준</th><th>AI 추출 1</th><th>규칙 기반</th><th>AI 추출 2</th><th>판정</th><th>메모</th></tr></thead><tbody>" +
       items.map(function (it) {
         return "<tr>" + (withNo ? '<td style="white-space:nowrap"><a href="#/bill/' + esc(it.no) + '">' + esc(it.no) + "</a></td>" : "") +
           '<td style="white-space:nowrap">' + esc(it.attr) + "</td><td>" + xcCell(it.ours) + "</td><td>" + xcCell(it.rule) + "</td><td>" +
@@ -339,7 +339,7 @@
       review: [
         kpi("지금 검토할 법안", fmt(judgedNos.length - judgedDone) + "건", "판정했고 아직 검토 완료 전"),
         kpi("검토 중", fmt(cnt.doing) + "건", "보류 " + fmt(cnt.hold) + "건"),
-        kpi("사창동에 영향 있는 법안", fmt(hitBills) + "건", "대상·경계선 1동 이상 · 최대 " + fmt(hitMax) + "동"),
+        kpi(D.region + "에 영향 있는 법안", fmt(hitBills) + "건", "대상·경계선 1동 이상 · 최대 " + fmt(hitMax) + "동"),
         kpi("기준 확인 대기", fmt(waitCnt.crit) + "건", "건물 기준 후보가 있고 아직 판정 전", true),
         kpi("건물 기준 없음", fmt(waitCnt.none) + "건", "절차·금융 등, 자동 판단"),
       ],
@@ -350,27 +350,29 @@
         kpi("미검토", fmt(cnt.todo) + "건", "계류 법안 " + fmt(D.bills.length) + "건 중"),
       ],
       chief: [
-        kpi("계류 법안", fmt(D.bills.length) + "건", "22대 국회 · 건축·주거·안전 분야"),
+        kpi("계류 법안", fmt(D.bills.length) + "건", "22대 국회 · 건축·주택·도시계획·정비 분야"),
         kpi("판정한 법안", fmt(judgedNos.length) + "건", methodSummary()),
-        kpi("사창동에 영향 있는 법안", fmt(hitBills) + "건", "판정한 " + fmt(judgedNos.length) + "건 중 · 최대 " + fmt(hitMax) + "동"),
+        kpi(D.region + "에 영향 있는 법안", fmt(hitBills) + "건", "판정한 " + fmt(judgedNos.length) + "건 중 · 최대 " + fmt(hitMax) + "동"),
         kpi("검토 진척률", judgedNos.length ? Math.round(judgedDone / judgedNos.length * 100) + "%" : "-", "판정한 법안 중 검토 완료", true),
       ],
     }[role];
 
     var html = '<p class="eyebrow">' + esc(ROLES[role].label) + ' 화면</p><h2>상황판</h2><p class="lead">' + esc(D.region) +
-      " 기준 · 국회 계류 법안이 우리 동네 건물에 미치는 영향</p>";
+      " 건축과 주간 보고 · 대구시·남구 고시와 국회 계류 법안이 남구 건물에 미치는 영향</p>";
     html += headline(judgedNos, judgedDone);
     html += '<div class="kpis' + (cards.length === 5 ? " five" : "") + '" id="kpis">' + cards.join("") + "</div>";
+    html += '<div id="gosi-slot"></div>';
     html += newBillsCard();
     html += nearPassCard();
     html += passTierSummary();
     html += '<div id="volume-slot"></div><div id="cloud-stats-slot"></div>';
+    setTimeout(fillGosiCard, 0);
 
     html += '<h3 id="todo-h">지금 할 일<span class="aside">순서는 검토 순서에만 씁니다. 법 적용 여부를 정하지 않습니다.</span></h3><div class="todo-cards" id="todo-cards">' +
       todoList().map(function (t, i) {
         return '<article class="todo"><div class="top-line"><span class="rank">' + (i + 1) + "순위</span>" + pgMark(t.no) + "</div>" +
           '<p class="act">' + esc(t.act) + "</p>" +
-          '<ul class="facts"><li><span>법안</span><b>' + esc(t.name) + "</b></li><li><span>사창동</span>" + esc(t.why) + "</li>" +
+          '<ul class="facts"><li><span>법안</span><b>' + esc(t.name) + "</b></li><li><span>" + esc(D.region) + "</span>" + esc(t.why) + "</li>" +
           (passTier(D.byNo[t.no] || {}) ? "<li><span>통과 가능성</span>" + esc(tierText(passTier(D.byNo[t.no]))) + "</li>" : "") + "</ul>" +
           "<details><summary>근거 보기</summary><p><b>어디부터</b> " + esc(t.from) + "</p><p><b>근거</b> " + esc(t.basis) + "</p></details>" +
           '<div class="foot"><span>의안 ' + esc(t.no) + '</span><a class="btn ghost" href="#/bill/' + t.no + '">법안 열기</a></div></article>';
@@ -448,7 +450,7 @@
       '<div class="muted small">' + esc(monthDay(f.week_start)) + " ~ " + esc(monthDay(addDays(f.week_start, 6))) + " 주 · 의원 발의</div></div>" +
       volumeChart(v.recent, f) + "</div>" +
       (cmp ? '<p class="small vol-rmse">' + esc(cmp) + "</p>" : "") +
-      '<p class="muted small vol-note">팀이 직접 학습한 SimpleRNN 추정 · 지난 ' + esc(v.look_back) + "주 건수만 보고 다음 주를 맞힘 · " +
+      '<p class="muted small vol-note">직접 학습한 SimpleRNN 추정 · 지난 ' + esc(v.look_back) + "주 건수만 보고 다음 주를 맞힘 · " +
       "명절·휴회·임기 시작 같은 국회 일정은 모름 · 자료 기준일 " + esc(ymd(v.data_cutoff)) + "</p></div>";
   }
   // 최근 주 실제 건수 선 + 다음 주 예측 점 (작은 SVG)
@@ -480,7 +482,7 @@
     if (!T.length) return "";
     var cnt = {};
     D.bills.forEach(function (b) { var t = passTier(b); if (t) cnt[t.name] = (cnt[t.name] || 0) + 1; });
-    return '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">통과 가능성 구간</h3><p class="muted small">팀이 직접 학습한 신경망 추정 · 제안한 날 알 수 있는 정보만 사용 · 반영률은 21대 국회 나중에 낸 법안으로 검증한 값 · 법안의 좋고 나쁨과 무관</p><ul class="facts">' +
+    return '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">통과 가능성 구간</h3><p class="muted small">직접 학습한 신경망 추정 · 제안한 날 알 수 있는 정보만 사용 · 반영률은 21대 국회 나중에 낸 법안으로 검증한 값 · 법안의 좋고 나쁨과 무관</p><ul class="facts">' +
       T.map(function (t) { return "<li><span>" + esc(tierText(t)) + "</span><b>" + fmt(cnt[t.name] || 0) + "건</b></li>"; }).join("") + "</ul></div>";
   }
   function nearPassCard() {
@@ -509,6 +511,36 @@
   }
 
   // 매일 자동 수집으로 최근 7일 안에 처음 들어온 법안 (bills.json 의 added)
+  // 상황판 맨 앞: 고시 주간 보고 (data/namgu/gosi.json). 지난 7일 새 고시 + 구역을 확인한 시범 고시
+  var gosiPromise = null;
+  function fillGosiCard() {
+    var slot = document.getElementById("gosi-slot");
+    if (!slot) return;
+    if (!gosiPromise) gosiPromise = getJSON("data/namgu/gosi.json").catch(function () { gosiPromise = null; return null; });
+    gosiPromise.then(function (G) {
+      if (!G || !document.getElementById("gosi-slot")) return;
+      var d = new Date(); d.setDate(d.getDate() - 7);
+      var since = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      var fresh = G.filter(function (g) { return g.date >= since; });
+      var judged = G.filter(function (g) { return g.status === "판정"; }).sort(function (a, b) { return (a.role === "대표" ? -1 : 0) - (b.role === "대표" ? -1 : 0) || b.counts.대상 - a.counts.대상; });
+      var latest = G.reduce(function (a, g) { return g.date > a ? g.date : a; }, "");
+      var html = '<div class="card" id="gosi-week" style="margin-top:16px"><h3 style="margin-top:0">이번 주 고시' +
+        '<span class="aside">대구시·남구 고시 ' + fmt(G.length) + "건 · 최근 7일 새 고시 " + fmt(fresh.length) + "건</span></h3>";
+      html += fresh.length ? '<p style="margin:0 0 8px">새 고시 <b>' + fmt(fresh.length) + "건</b>이 올라왔습니다.</p>"
+        : '<p class="muted" style="margin:0 0 8px">지난주 새 고시는 없습니다 (가장 최근 고시 ' + esc(latest) + "). 구역을 확인한 시범 고시를 영향 큰 순으로 보여 줍니다.</p>";
+      html += '<table class="dt"><thead><tr><th>고시</th><th>변경</th><th class="num">대상</th><th class="num">확인 필요</th></tr></thead><tbody>' +
+        fresh.concat(judged).map(function (g) {
+          return '<tr><td class="title"><a href="gosi.html?gosi=' + encodeURIComponent(g.id) + '">' + esc(g.zone || g.title) + "</a>" +
+            (g.role ? ' <span class="tag' + (g.role === "대표" ? " done" : "") + '">' + esc(g.role) + " 사례</span>" : "") +
+            (g.pending ? ' <span class="tag wait" title="구역 도형 고시일이 이번 고시보다 이릅니다">반영 대기</span>' : "") +
+            '<div class="muted small">' + esc(g.no) + " · " + esc(g.date) + '</div></td><td>' + esc(g.change) + "</td>" +
+            '<td class="num">' + (g.counts ? fmt(g.counts.대상) + "동" : "-") + '</td><td class="num">' + (g.counts ? fmt(g.counts.경계선) + "동" : "-") + "</td></tr>";
+        }).join("") + "</tbody></table>" +
+        '<p class="muted small" style="margin:8px 0 0"><a href="gosi.html">고시 전체 ' + fmt(G.length) + "건 보기</a> · 구역 자료가 없는 고시는 판정하지 않습니다.</p></div>";
+      document.getElementById("gosi-slot").innerHTML = html;
+    });
+  }
+
   function newBillsCard() {
     var d = new Date();
     d.setDate(d.getDate() - 7);
@@ -604,7 +636,7 @@
     var s = ui.bills;
     var committees = Array.from(new Set(D.bills.map(function (b) { return b.committee; }))).sort();
     var html = '<h2>법안 검토 목록</h2><p class="lead">계류 법안 ' + fmt(D.bills.length) +
-      "건. 기본 순서는 통과에 가까운 심사 단계 순입니다. 판정한 법안은 사창동 건물 동수가 함께 나옵니다. 체크한 법안은 진행 상태를 한꺼번에 바꿀 수 있습니다.</p>";
+      "건. 기본 순서는 통과에 가까운 심사 단계 순입니다. 판정한 법안은 " + esc(D.region) + " 건물 동수가 함께 나옵니다. 체크한 법안은 진행 상태를 한꺼번에 바꿀 수 있습니다.</p>";
     var stageCnt = {};
     D.bills.forEach(function (b) { if (b.stage) stageCnt[b.stage] = (stageCnt[b.stage] || 0) + 1; });
     var nearN = D.bills.filter(Judge.isNearPass).length, openN = D.bills.filter(function (b) { return b.in_progress === true; }).length;
@@ -689,7 +721,7 @@
     var allOn = rows.length && rows.every(function (b) { return s.sel[b.no]; });
     var html = '<table class="dt"><thead><tr><th class="chk no-print"><input type="checkbox" id="sel-all"' + (allOn ? " checked" : "") +
       ' aria-label="이 쪽 모두 선택"></th>' + th("no", "의안번호") + th("name", "법안명") + th("committee", "위원회") +
-      th("date", "제안일") + th("stage", "심사 단계") + th("field", "분야") + th("impact", "사창동 영향") + th("pass", "통과 가능성", "num") + th("pg", "진행") + "</tr></thead><tbody>";
+      th("date", "제안일") + th("stage", "심사 단계") + th("field", "분야") + th("impact", D.region + " 영향") + th("pass", "통과 가능성", "num") + th("pg", "진행") + "</tr></thead><tbody>";
     html += rows.map(function (b) {
       var d = D.demos[b.no];
       var impact = d
@@ -786,7 +818,7 @@
   // 분야 분류에 쓰는 모델 (노트북이 검증 성적이 높은 쪽을 고름)
   function fieldModelText() {
     var m = D.fieldModel || {};
-    var name = m.model === "logreg" ? "팀 자체 학습 로지스틱 회귀" : m.model === "nn" ? "팀 자체 Keras 신경망" : "팀 자체 학습 모델";
+    var name = m.model === "logreg" ? "자체 학습 로지스틱 회귀" : m.model === "nn" ? "자체 Keras 신경망" : "자체 학습 모델";
     return m.cv_mean_logreg != null && m.cv_mean_nn != null
       ? name + " (검증 정확도 로지스틱 회귀 " + m.cv_mean_logreg.toFixed(3) + " · 신경망 " + m.cv_mean_nn.toFixed(3) + ", 높은 쪽 사용)" : name;
   }
@@ -985,9 +1017,9 @@
       비대상: "기준에 해당하지 않음", 판정불가: "속성이 비어 있거나 시행령 위임으로 확정 불가" };
     var limits = [
       "판정 결과는 건축물 데이터(브이월드 건물통합정보, 건축물대장 표제부) 기반 추정이며 법률 판단이 아닙니다.",
-      "건축물대장 속성이 비어 있는 건물은 판정불가로 둡니다 (사창동 전체 2,448동 중 약 13.4%).",
+      "건축물대장 속성이 비어 있는 건물은 판정불가로 둡니다 (" + D.region + " 전체 " + fmt(D.total) + "동 중 " + fmt(D.regNa) + "동, 약 " + D.regNaPct + "%).",
       "법률이 용도·규모를 시행령에 위임한 경우, 나머지 기준을 충족해도 확정하지 않고 판정불가로 둡니다.",
-      "법안 용어(예: 물류터미널)는 건축법 시행령 별표1과 팀 코드표로 주용도 코드(창고시설)에 옮겼습니다. 세부용도는 자료에 없어 더 좁히지 못합니다.",
+      "법안 용어(예: 물류터미널)는 건축법 시행령 별표1과 용도 코드표로 주용도 코드(창고시설)에 옮겼습니다. 세부용도는 자료에 없어 더 좁히지 못합니다.",
       "현장 확인 전 자료이므로, 대상 건물 통보 등 행정 조치에 바로 쓰지 마십시오.",
     ];
     var hits = J.rows.filter(function (r) { return r.status === "대상" || r.status === "경계선"; });
@@ -1041,7 +1073,7 @@
       html += '<section class="doc-sec"><h2>5. 한계와 유의사항</h2><ul>' + R.limits.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") +
         "</ul>" + (R.memo ? "<p><b>담당 메모</b> " + esc(R.memo) + "</p>" : "") + "</section>";
       html += '<div class="sign doc-sec"><table><tr><th>담당</th><th>검토</th><th>결재</th></tr><tr><td></td><td></td><td></td></tr></table></div>';
-      html += '<p class="foot">출처: 열린국회정보 Open API(법안), 국토교통부 브이월드 건물통합정보·건축물대장 표제부(건물). 빼곡 시제품으로 만든 초안이며 담당자 검토가 필요합니다.</p>';
+      html += '<p class="foot">출처: 열린국회정보 Open API(법안), 국토교통부 브이월드 건물통합정보·건축물대장 표제부(건물). 빼곡으로 만든 초안이며 건축물 데이터 기반 추정입니다. 확정은 담당자가 합니다.</p>';
       html += '<section class="attach"><h2>붙임. 대상·경계선 건물 목록</h2>';
       if (!R.hits.length) html += "<p>해당 건물 없음 (대상 0동, 경계선 0동).</p>";
       else {
@@ -1092,7 +1124,7 @@
     R.limits.forEach(function (l) { t("· " + l); });
     if (R.memo) t("담당 메모: " + R.memo);
     t("담당 ○○○    검토 ○○○    결재 ○○○");
-    t("출처: 열린국회정보 Open API(법안), 국토교통부 브이월드 건물통합정보·건축물대장 표제부(건물). 빼곡 시제품으로 만든 초안이며 담당자 검토가 필요합니다.", "small");
+    t("출처: 열린국회정보 Open API(법안), 국토교통부 브이월드 건물통합정보·건축물대장 표제부(건물). 빼곡으로 만든 초안이며 건축물 데이터 기반 추정입니다. 확정은 담당자가 합니다.", "small");
     t("붙임. 대상·경계선 건물 목록", "head", true);
     if (!R.hits.length) t("해당 건물 없음 (대상 0동, 경계선 0동).");
     R.hits.forEach(function (r) {
@@ -1128,7 +1160,7 @@
       '<button type="button" class="btn ghost" id="pg-export">CSV 내보내기</button>' +
       '<label class="btn ghost" style="cursor:pointer">CSV 가져오기<input type="file" id="pg-import" accept=".csv,text/csv" hidden></label></div>' +
       '<p class="small muted" id="pg-msg"></p>';
-    html += '<div class="table-wrap"><table class="dt"><thead><tr><th>진행</th><th>의안번호</th><th>법안명</th><th>사창동 영향</th><th>인계 메모</th><th>마지막 변경</th></tr></thead><tbody>' +
+    html += '<div class="table-wrap"><table class="dt"><thead><tr><th>진행</th><th>의안번호</th><th>법안명</th><th>' + esc(D.region) + ' 영향</th><th>인계 메모</th><th>마지막 변경</th></tr></thead><tbody>' +
       (active.map(function (b) {
         var p = progress[b.no] || {}, d = D.demos[b.no];
         return "<tr><td>" + pgMark(b.no) + "</td><td>" + esc(b.no) + '</td><td class="title"><a href="#/bill/' + b.no + '">' + esc(b.name) +
@@ -1202,7 +1234,7 @@
       return esc(no) + " " + esc(d.title) + ": 미리 계산 " + STATUSES.map(function (s) { return fmt(d.counts[s]); }).join(" / ") + " — 법안 상세를 열면 화면에서 다시 계산해 일치 여부를 표시";
     }).join("<br>");
     html += card("V-01", "판정 재현", "채택", "Python(collect/build_web_data.py)과 화면(judge.js)이 같은 규칙. 지도 화면도 열 때마다 콘솔에서 대조.<br>" + checksHtml) +
-      card("V-02", "판정불가 비율", "참고", "사창동 2,448동 중 건축물대장 미연계 약 13.4%(328동). 판정한 법안마다 판정불가가 커지는 원인") +
+      card("V-02", "판정불가 비율", "참고", D.region + " " + fmt(D.total) + "동 중 건축물대장 미연계 약 " + D.regNaPct + "%(" + fmt(D.regNa) + "동). 판정한 법안마다 판정불가가 커지는 원인") +
       card("V-03", "분야 자동 분류 확신도", "참고", "확신도 0.9 이상 " + fmt(hi) + "건 · " + CONF_LOW + " 미만(분류 확인 필요) " + fmt(lo) + "건 (전체 " + fmt(D.bills.length) + "건). 낮은 법안은 분야 필터에서 빠지거나 잘못 들어갈 수 있음") +
       card("V-04", "기준 추출", "보류", "판정한 법안 " + judgedNos.length + "건 — " + methodSummary() + ". AI 추출 건은 원문 문구·수치를 자동 대조했지만 담당자 검토 전. 나머지 " + fmt(D.bills.length - judgedNos.length) + "건은 AI 추출(원문 수치 자동 대조) 단계에서 판정 예정") +
       card("V-05", "질의 도우미 답의 숫자", "채택", "서버가 답에 나온 숫자를 근거 자료와 대조해, 근거에 없는 숫자는 경고로 표시");
@@ -1223,7 +1255,7 @@
       });
       var sum = X.statuses.map(function (s) { return s + " " + fmt(X.summary[s] || 0) + "건"; }).join(" · ");
       box.innerHTML = card("V-06", "기준 교차 확인", "참고",
-        "우리 AI 추출 · 규칙 기반(criteria_rule.csv) · 팀원 AI 추출(PR #20, 미검토)을 법안 × 기준 종류마다 비교. " +
+        "AI 추출 1 · 규칙 기반(criteria_rule.csv) · AI 추출 2(미검토)를 법안 × 기준 종류마다 비교. " +
         "출처 중 하나라도 있는 법안 " + fmt(Object.keys(X.bills).length) + "건, " + sum + ".<br>" +
         "판정한 " + judgedNos.length + "건 중 기준 전부 교차 확인됨 " + allOk + "건 · 일부만 " + someOk + "건. " + esc(XC_NOTE)) +
         '<p class="small muted" style="margin:0 0 8px">판정한 법안의 기준만 보입니다 <span class="tag wait">AI 추출 · 사람 확인 전</span></p>' +
@@ -1243,7 +1275,7 @@
       "</tbody></table></div>" +
       "<h3>한계</h3><div class=\"note-box\"><ul style=\"margin:0;padding-left:18px\">" +
       "<li>판정 결과는 추정이며 법률 판단이 아닙니다. 현장 확인 전 자료입니다.</li>" +
-      "<li>사창동 건물의 약 13.4%는 건축물대장 속성이 비어 판정불가입니다.</li>" +
+      "<li>" + esc(D.region) + " 건물의 약 " + D.regNaPct + "%(" + fmt(D.regNa) + "동)는 건축물대장과 맞추지 못해 판정불가입니다.</li>" +
       "<li>주용도 코드와 법안 용어의 대응은 검증 전입니다.</li>" +
       "<li>질의 도우미는 AI 답변입니다. 답 아래 근거 법안을 반드시 확인하세요.</li>" +
       "<li>이 화면은 시연용으로 공개되어 있습니다. 도입 시에는 행정망 내부에서만 씁니다. 건물명·소유자 등 개인정보는 처음부터 수집하지 않습니다.</li>" +
@@ -1420,8 +1452,8 @@
     panel.classList.remove("hidden");
     document.getElementById("ask-fab").classList.add("hidden");
     var ex = askBill
-      ? [askBill + " 법안이 사창동에 미치는 영향은?", "이 법안의 판정불가는 왜 많아?", "이 법안 검토 때 확인할 점은?"]
-      : ["소방 분야에서 최근 제안된 법안은?", "판정한 법안 결과를 요약해 줘", "노후 건축물 안전점검 관련 법안은?"];
+      ? [askBill + " 법안이 " + D.region + "에 미치는 영향은?", "이 법안의 판정불가는 왜 많아?", "이 법안 검토 때 확인할 점은?"]
+      : ["정비사업 분야에서 최근 제안된 법안은?", "판정한 법안 결과를 요약해 줘", "노후 건축물 안전점검 관련 법안은?"];
     document.getElementById("ask-ex").innerHTML = ex.map(function (q) { return '<button type="button">' + esc(q) + "</button>"; }).join("");
     document.querySelectorAll("#ask-ex button").forEach(function (b) {
       b.addEventListener("click", function () { ask(b.textContent); });
@@ -1436,7 +1468,7 @@
     var m = location.hash.match(/^#\/(?:bill|print)\/(\d+)$/);
     openAsk(m ? m[1] : null);
   });
-  // 전체 화면: 화면 전체를 덮는 크기로 키우고 글자를 18px 이상으로 (발표·회의용). Esc 로 원래 크기
+  // 전체 화면: 화면 전체를 덮는 크기로 키우고 글자를 18px 이상으로 (회의·보고용). Esc 로 원래 크기
   var fullBtn = document.getElementById("ask-full");
   function setAskFull(on) {
     panel.classList.toggle("full", on);
@@ -1758,8 +1790,9 @@
 
   applyPrefs();
   Promise.all([getJSON("data/bills.json"), getJSON("data/demo_rules.json")]).then(function (res) {
-    D.fields = res[0].fields;
-    D.bills = res[0].bills;
+    // 건축·주택·도시계획·정비 분야 법안만 (web/region.js, docs/decisions.md)
+    D.fields = window.REGION ? REGION.keepFields(res[0].fields) : res[0].fields;
+    D.bills = window.REGION ? res[0].bills.filter(REGION.keepBill) : res[0].bills;
     if (typeof res[0].review_threshold === "number") CONF_LOW = res[0].review_threshold;
     D.fieldModel = res[0].field_model || {};
     D.passTiers = res[0].pass_tiers || [];
@@ -1769,7 +1802,9 @@
     });
     D.region = res[1].region;
     D.total = res[1].total;
-    res[1].demos.forEach(function (d) { D.demos[d.bill_no] = d; });
+    D.regNa = res[1].reg_na;
+    D.regNaPct = res[1].reg_na_pct;
+    res[1].demos.forEach(function (d) { if (D.byNo[d.bill_no]) D.demos[d.bill_no] = d; });
     document.getElementById("st-bills").textContent = fmt(D.bills.length);
     document.getElementById("st-bldg").textContent = fmt(D.total);
     document.getElementById("hdr-bldg").textContent = fmt(D.total);

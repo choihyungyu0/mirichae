@@ -1,7 +1,7 @@
 /*
  * 빼곡 — 브이월드 WebGL 3D 지도 (버전 3.0)
  *
- * 브이월드 3D 건물 모델 위에 사창동 건물 바닥면을 판정·노후도 색으로 덧칠한다.
+ * 브이월드 3D 건물 모델 위에 대상 지역(대구 남구) 건물 바닥면을 판정·노후도 색으로 덧칠한다.
  * 브이월드 3.0은 Cesium 기반이라 ws3d.viewer(Cesium Viewer)와 Cesium 문법을 그대로 쓴다.
  * API 키가 없거나 지도를 띄우지 못하면 app.js 가 기본 3D 지도(MapLibre)로 돌아간다.
  */
@@ -123,9 +123,12 @@
    * opts.onMove  function() 지도를 움직이기 시작할 때
    * opts.realModels  true 면 브이월드 실제 3D 건물 모델 위에 색을 덧칠 (무거움).
    *                  기본(false)은 실제 건물·지형을 끄고 항공사진 위에 층수 높이 상자 건물만 세운다 (가벼움).
-   * 반환: { ready: Promise, add(buildings, boundary, colorOf, heightOf), recolor(colorOf) }
+   * opts.center  [경도, 위도] 첫 위치 (없으면 REGION.center)
+   * 반환: { ready: Promise, add(buildings, boundary, colorOf, heightOf, focus), recolor(colorOf), setZones(features) }
+   *   focus: [minx, miny, maxx, maxy] 처음 보여 줄 범위 (예: 고른 고시 구역). 없으면 경계 전체
    */
   function create(opts) {
+    var startAt = opts.center || (global.REGION && global.REGION.center) || [128.583, 35.84];
     var viewer = null;
     var layer = null;
     var classify = false;
@@ -136,7 +139,7 @@
       var map = new vw.Map();
       map.setOption({
         mapId: opts.mapId,
-        initPosition: new vw.CameraPosition(new vw.CoordZ(127.462, 36.621, 900), new vw.Direction(0, -38, 0)),
+        initPosition: new vw.CameraPosition(new vw.CoordZ(startAt[0], startAt[1] - 0.03, 2500), new vw.Direction(0, -38, 0)),
         logo: true,
         navigation: true,
       });
@@ -224,7 +227,7 @@
       if (changed) viewer.scene.requestRender();
     }
 
-    function add(buildings, boundary, colorOf, heightOf) {
+    function add(buildings, boundary, colorOf, heightOf, focus) {
       layer = new BuildingLayer(viewer, buildings, colorOf, heightOf, classify);
 
       var bb = null;
@@ -245,9 +248,12 @@
       // 동 경계 남쪽에서 북쪽을 비스듬히 내려다보기.
       // 브이월드가 시작하고 몇 초 뒤(기기마다 다름) 카메라를 제멋대로 옮기므로,
       // 사용자가 조작하기 전까지는 시점이 벗어나면 다시 맞춘다.
+      if (focus) bb = focus;
       if (bb) {
         var cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2;
-        var pitch = -38, h = 900;
+        // 보여 줄 범위가 넓을수록 높이 올린다 (구역 하나 약 600m, 남구 전체 약 6km)
+        var span = Math.max((bb[2] - bb[0]) * 90000, (bb[3] - bb[1]) * 111000);
+        var pitch = -38, h = Math.max(600, Math.min(6000, span * 0.9));
         var back = h / Math.tan((-pitch * Math.PI) / 180) / 111000;
         var home = function () {
           viewer.camera.cancelFlight();
@@ -315,6 +321,26 @@
 
     function recolor(colorOf) { if (layer) layer.recolor(colorOf); }
 
+    // 고시 구역 경계선 (실선). features: GeoJSON Feature 목록, 빈 배열이면 지움
+    var zoneEnts = [];
+    function setZones(features, color) {
+      if (!viewer) return;
+      zoneEnts.forEach(function (e) { viewer.entities.remove(e); });
+      zoneEnts = [];
+      (features || []).forEach(function (f) {
+        polygonsOf(f.geometry).forEach(function (poly) {
+          zoneEnts.push(viewer.entities.add({
+            polyline: {
+              positions: Cesium.Cartesian3.fromDegreesArray(flat(poly[0])),
+              width: 4, clampToGround: true,
+              material: Cesium.Color.fromCssColorString(color || "#1d4e89"),
+            },
+          }));
+        });
+      });
+      viewer.scene.requestRender();
+    }
+
     // 현장 점검 순번 배지: list = [{lon, lat, h, text}] (빈 배열이면 지움). 건물에 가려지지 않게 깊이 검사를 끈다
     var badgeEnts = [];
     function setBadges(list) {
@@ -336,7 +362,7 @@
       viewer.scene.requestRender();
     }
 
-    return { ready: ready, add: add, recolor: recolor, setBadges: setBadges, classify: function () { return classify; } };
+    return { ready: ready, add: add, recolor: recolor, setBadges: setBadges, setZones: setZones, classify: function () { return classify; } };
   }
 
   global.VWorldMap = { create: create, BuildingLayer: BuildingLayer };

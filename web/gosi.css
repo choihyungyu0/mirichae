@@ -1,0 +1,38 @@
+/* 고시 화면 (admin.css 위에 얹는 몇 줄) */
+.gosi-view { max-width: 1280px; margin: 0 auto; padding: 20px 24px 48px; }
+.gosi-grid { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.gosi-list { list-style: none; margin: 0; padding: 0; max-height: calc(100vh - 170px); overflow-y: auto; }
+.gosi-list li a { display: block; padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.gosi-list li a:hover, .gosi-list li a[aria-current="true"] { background: var(--accent-soft); }
+.gosi-list .meta { display: block; color: var(--muted); font-size: 12.5px; }
+.gosi-detail > .card + .card { margin-top: 12px; }
+.gosi-detail h2 { margin: 2px 0 6px; }
+.facts-tbl { width: 100%; border-collapse: collapse; }
+.facts-tbl th { width: 7em; text-align: left; color: var(--muted); font-weight: 600; padding: 4px 8px 4px 0; vertical-align: top; }
+.facts-tbl td { padding: 4px 0; }
+.mini-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.mini-kpis .kpi .value.t { color: var(--s-target); }
+.mini-kpis .kpi .value.n { color: #a16a00; }
+.draft-body .sec { margin: 14px 0 4px; font-weight: 700; }
+.draft-body ul { margin: 0; padding-left: 0; list-style: none; }
+.draft-body li { margin: 3px 0 3px 1em; }
+.draft-body li.fail { background: var(--warn-soft); }
+.draft-foot { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.src-tag { font-size: 12px; }
+.body-quote { white-space: pre-wrap; }
+@media (max-width: 860px) {
+  .gosi-view { padding: 14px 12px 40px; }
+  .gosi-grid { grid-template-columns: minmax(0, 1fr); }
+  .gosi-detail { order: -1; }
+  .gosi-list { max-height: 50vh; }
+  .top .demo-chip { display: none; }
+}
+@media print {
+  .gosi-grid { display: block; }
+  .gosi-side, .no-print, .btns { display: none !important; }
+  .gosi-view { padding: 0; }
+}
+
+/* 표 첫 칸(항목)은 줄바꿈하지 않고, 좁은 화면에서는 표를 옆으로 넘긴다 */
+.gosi-detail .dt td:first-child, .gosi-detail .dt th { white-space: nowrap; }
+@media (max-width: 860px) { .gosi-detail .dt { min-width: 560px; } }

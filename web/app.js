@@ -36,7 +36,9 @@
     props: [],
     badges: /[?&]rank=1(&|$)/.test(location.search), // 현장 점검 순번 배지 (행정 화면 "지도에서 순번 보기"는 ?rank=1)
     badgeList: [],     // 배지를 붙일 점검 목록 상위 건물 [{rank, idx}]
+    gosi: null,        // ?gosi=<토지이음 seq> 로 들어오면 고른 고시 {item, m: 건물 순번 → "T"|"B", reasons, zone}
   };
+  var REGION_NAME = window.REGION ? REGION.name : "남구";
 
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) {
@@ -78,6 +80,11 @@
   //   기본        브이월드 항공사진 + 층수 높이 상자 건물 (가벼움)
   //   ?map=real  브이월드 실제 3D 건물 모델 + 바닥면 색 덧칠 (무거움)
   //   ?map=basic MapLibre 흑백 지도 + 상자 건물 (브이월드를 받지 않음)
+  // 지도 위 마지막 사용자 조작 시각 (건물 카드를 닫을지 정할 때 씀)
+  var lastUserInput = 0;
+  ["pointerdown", "wheel", "touchstart"].forEach(function (t) {
+    document.getElementById("map").addEventListener(t, function () { lastUserInput = Date.now(); }, { passive: true, capture: true });
+  });
   var wantBasic = /[?&]map=basic(&|$)/.test(location.search);
   var wantReal = /[?&]map=real(&|$)/.test(location.search);
   if (window.vw && window.vw.Map && window.VWorldMap && !wantBasic) {
@@ -89,7 +96,8 @@
       mapId: "map",
       realModels: wantReal,
       onPick: showVWorldPopup,
-      onMove: function () { var p = document.querySelector(".lm-popup"); if (p) p.remove(); },
+      // 사용자가 지도를 움직이면 건물 카드를 닫는다. 브이월드가 스스로 카메라를 맞추는 움직임(시작 후 시점 맞추기 등)으로는 닫지 않는다
+      onMove: function () { var p = document.querySelector(".lm-popup"); if (p && lastUserInput > (p._openedAt || 0)) p.remove(); },
     });
   }
 
@@ -113,7 +121,7 @@
           paint: { "raster-saturation": -1, "raster-contrast": -0.15, "raster-brightness-min": 0.08 },
         }],
       },
-      center: [127.462, 36.6345],
+      center: window.REGION ? REGION.center : [128.583, 35.84],
       zoom: 15,
       pitch: VIEW_3D.pitch,
       bearing: VIEW_3D.bearing,
@@ -154,7 +162,9 @@
       return vmap.ready.then(function () {
         vmap.add(state.buildings, bnd,
           function (i) { return state.buildings.features[i].properties._color; },
-          function (i) { return state.buildings.features[i].properties._h; });
+          function (i) { return state.buildings.features[i].properties._h; },
+          state.gosi && state.gosi.zone ? bboxOfGeom(state.gosi.zone.geometry) : null);
+        if (state.gosi && state.gosi.zone && vmap.setZones) vmap.setZones([state.gosi.zone]);
         renderLegend();
         drawBadges();
       }).catch(function (err) {
@@ -253,10 +263,13 @@
   // 브이월드 지도의 건물 속성 카드
   function showVWorldPopup(i, pos) {
     var old = document.querySelector(".lm-popup");
+    // 한 번 누른 것이 두 번 들어오고 두 번째 고르기가 빈 곳으로 나오는 경우가 있어, 방금 연 카드는 빈 곳 클릭으로 닫지 않는다
+    if (i === null && old && Date.now() - (old._openedAt || 0) < 700) return;
     if (old) old.remove();
     if (i === null) return;
     var div = document.createElement("div");
     div.className = "lm-popup";
+    div._openedAt = Date.now();
     div.innerHTML = '<button type="button" class="close" aria-label="닫기">×</button>' + buildingCard(state.props[i]);
     $("map").parentNode.appendChild(div);
     var wrap = $("map").getBoundingClientRect();
@@ -293,7 +306,19 @@
     return state.selected && state.demos[state.selected] ? state.demos[state.selected] : null;
   }
 
+  // 고시 판정 색: 대상 빨강, 확인 필요 주황, 나머지는 옅게
+  function gosiColor(p) {
+    var c = state.gosi.m[p._k];
+    return c === "T" ? STATUS_COLOR.대상 : c === "B" ? STATUS_COLOR.경계선 : STATUS_COLOR.비대상;
+  }
+  function bboxOfGeom(g) {
+    var b = [Infinity, Infinity, -Infinity, -Infinity];
+    (function walk(c) { if (typeof c[0] === "number") { b[0] = Math.min(b[0], c[0]); b[1] = Math.min(b[1], c[1]); b[2] = Math.max(b[2], c[0]); b[3] = Math.max(b[3], c[1]); } else c.forEach(walk); })(g.coordinates);
+    return b;
+  }
+
   function colorFor(p) {
+    if (state.gosi) return gosiColor(p);
     var demo = currentDemo();
     if (!demo) return ageBin(p).color;
     var r = Judge.judge(p, demo.rule);
@@ -324,6 +349,8 @@
       ["구조", Judge.isEmpty(p.strct_cd) ? val(null) : esc(Judge.structName(p.strct_cd))],
       ["PNU", val(p.pnu)],
     ];
+    // 남구 건축물대장 결합본에는 구조 칸이 없다 → 칸이 없으면 줄을 뺀다 (값이 빈 것과 구분)
+    if (!("strct_cd" in p)) rows.splice(4, 1);
     // 세대수는 건축물대장 표제부에만 있어(동별 값) 있을 때만 보인다
     if (!Judge.isEmpty(p.hhld_cnt)) rows.splice(5, 0, ["세대수", src("hhld_cnt", fmt(p.hhld_cnt) + "세대")]);
     // 속성이 빈 건물: 신경망 추정 구간 (notebooks/building_imputation.ipynb). 판정에는 쓰지 않음
@@ -338,10 +365,19 @@
         ' <span class="muted">(' + how + (p[e[2]] ? " " + Math.round(p[e[2]] * 100) + "%" : "") +
         ", 참고용 · 판정에 쓰지 않음)</span>"]);
     });
+    if (p.reg_flag === "REG_PARCEL") rows.push(["대장 연결", '<span class="muted">필지 대표값 (한 필지 여러 동 중 주건축물 값, REG_PARCEL)</span>']);
+    if (p.reg_flag === "REG_NA") rows.push(["대장 연결", '<span class="muted">건축물대장과 맞추지 못함 (REG_NA)</span>']);
     var html = '<div class="bcard"><h4>건물 속성</h4><table>' +
       rows.map(function (r) { return "<tr><th>" + r[0] + "</th><td>" + r[1] + "</td></tr>"; }).join("") +
       "</table>";
-    if (demo) {
+    if (state.gosi) {
+      var g = state.gosi, c = g.m[p._k];
+      var st = c === "T" ? "대상" : c === "B" ? "확인 필요" : "해당 없음";
+      html += '<div class="verdict"><b style="color:' + (c === "T" ? STATUS_COLOR.대상 : c === "B" ? STATUS_COLOR.경계선 : "inherit") + '">' + st +
+        "</b> · " + esc(g.item.zone) + (g.reasons[p._k] ? '<br><span class="muted">' + esc(g.reasons[p._k]) + "</span>" : "") + "</div>" +
+        '<p class="small" style="margin:6px 0 0"><a href="gosi.html?gosi=' + encodeURIComponent(g.item.id) + '">고시 상세</a>' +
+        (c ? ' · <a href="gosi.html?gosi=' + encodeURIComponent(g.item.id) + '#draft">검토서 초안</a>' : "") + "</p>";
+    } else if (demo) {
       var r = Judge.judge(p, demo.rule);
       html += '<div class="verdict"><b style="color:' + STATUS_COLOR[r.status] + '">' + r.status +
         "</b> · " + esc(r.reason) + "</div>";
@@ -352,7 +388,14 @@
   function renderLegend() {
     var demo = currentDemo();
     var html;
-    if (demo) {
+    if (state.gosi) {
+      var gc = state.gosi.item.counts;
+      html = "<h4>고시 구역 판정</h4>" +
+        '<div class="row" title="토지이용계획 정비구역 속성과 구역 도형이 모두 해당"><span class="sw" style="background:' + STATUS_COLOR.대상 + '"></span>대상<span class="n">' + fmt(gc.대상) + "동</span></div>" +
+        '<div class="row" title="두 기준 중 하나만 해당"><span class="sw" style="background:' + STATUS_COLOR.경계선 + '"></span>확인 필요<span class="n">' + fmt(gc.경계선) + "동</span></div>" +
+        '<div class="row"><span class="sw" style="background:' + STATUS_COLOR.비대상 + '"></span>해당 없음</div>' +
+        '<div class="row"><span class="sw" style="background:transparent;border:2px solid #1d4e89"></span>구역 경계 (브이월드 ' + esc(state.gosi.item.zone_kind || "") + "구역)</div>";
+    } else if (demo) {
       var c = Judge.countAll(state.props, demo.rule).counts;
       html = "<h4>판정 결과</h4>" + Judge.STATUSES.map(function (s) {
         return '<div class="row" title="' + STATUS_DESC[s] + '"><span class="sw" style="background:' +
@@ -378,7 +421,7 @@
 
   var colorKey = null;   // 지금 칠한 색 기준 (노후도 / 판정 시범 번호)
   function restyle() {
-    var key = currentDemo() ? state.selected : "age";
+    var key = state.gosi ? "gosi:" + state.gosi.item.id : currentDemo() ? state.selected : "age";
     if (key === colorKey) { renderLegend(); return; }
     colorKey = key;
     if (state.buildings) {
@@ -427,7 +470,7 @@
   function renderBills() {
     var list = filteredBills();
     $("bill-count").textContent = "법안 " + fmt(list.length) + "건 / 전체 " + fmt(state.bills.length) + "건";
-    // 판정한 법안을 맨 위로, 그중 사창동 영향(대상+경계선)이 큰 순
+    // 판정한 법안을 맨 위로, 그중 남구 영향(대상+경계선)이 큰 순
     var weight = function (b) { var d = state.demos[b.no]; return d ? 1 + d.counts.대상 + d.counts.경계선 : 0; };
     list.sort(function (a, b) { return weight(b) - weight(a); });
     $("bill-list").innerHTML = list.map(function (b) {
@@ -448,7 +491,25 @@
     return JSON.stringify(rule).replace(/,"/g, ', "').replace(/:/g, ": ");
   }
 
+  function renderGosiDetail() {
+    var el = $("detail"), g = state.gosi.item;
+    el.innerHTML = '<button class="close" type="button" aria-label="닫기">×</button>' +
+      '<p class="muted small" style="margin:0">' + esc(g.kind) + " · " + esc(g.no) + " · " + esc(g.date) + "</p>" +
+      "<h3>" + esc(g.zone) + "</h3>" +
+      '<div class="b-meta"><span class="badge">' + esc(g.change) + "</span>" + (g.role ? '<span class="badge demo">' + esc(g.role) + " 사례</span>" : "") +
+      (g.pending ? '<span class="badge uncertain" title="구역 도형 고시일 ' + esc(g.zone_gosi_date) + '">반영 대기</span>' : "") + "</div>" +
+      '<div class="judge-box"><h4>구역 판정 (' + REGION_NAME + " 건물)</h4>" +
+      '<div class="counts"><div><b>' + fmt(g.counts.대상) + '</b><span><i style="background:' + STATUS_COLOR.대상 + '"></i>대상</span></div>' +
+      '<div><b>' + fmt(g.counts.경계선) + '</b><span><i style="background:' + STATUS_COLOR.경계선 + '"></i>확인 필요</span></div></div>' +
+      '<p class="note">토지이용계획 정비구역 속성과 브이월드 구역 도형이 모두 해당하면 대상, 하나만 해당하면 확인 필요입니다.' +
+      (g.pending ? " 구역 도형은 " + esc(g.zone_gosi_date) + " 고시 기준이라 이번 고시 변경이 아직 반영되지 않았을 수 있습니다." : "") + "</p></div>" +
+      '<p><a href="gosi.html?gosi=' + encodeURIComponent(g.id) + '">고시 상세 · 원문 대조 표</a> · <a href="gosi.html?gosi=' + encodeURIComponent(g.id) + '#draft">검토서 초안</a></p>';
+    el.classList.remove("hidden");
+    el.querySelector(".close").addEventListener("click", function () { location.href = location.pathname; });
+  }
+
   function renderDetail() {
+    if (state.gosi && !state.selected) { renderGosiDetail(); return; }
     var el = $("detail");
     var b = state.bills.find(function (x) { return x.no === state.selected; });
     if (!b) { el.classList.add("hidden"); el.innerHTML = ""; return; }
@@ -465,7 +526,7 @@
       var c = res.counts;
       var reasonLines = Object.keys(res.reasons).filter(function (k) { return k.indexOf("판정불가|") === 0; })
         .map(function (k) { return k.split("|")[1] + " " + fmt(res.reasons[k]) + "동"; }).join(" · ");
-      html += '<div class="judge-box"><h4>판정 (사창동 ' + fmt(state.props.length) + "동)</h4>" +
+      html += '<div class="judge-box"><h4>판정 (' + REGION_NAME + " " + fmt(state.props.length) + "동)</h4>" +
         '<p class="method">기준 추출: ' + esc(demo.method || "사람 추출") + "</p>" +
         '<div class="quote">' + esc(demo.source_text) + "</div>" +
         '<div class="rule">' + esc(ruleText(demo.rule)) + "</div>" +
@@ -487,7 +548,7 @@
     state.badgeList = [];
     if (demo && window.NextActions) {
       var na = NextActions.render({
-        el: $("na-box"), bill: b, demo: demo, props: state.props, region: "사창동", compact: true, badges: state.badges,
+        el: $("na-box"), bill: b, demo: demo, props: state.props, region: REGION_NAME, compact: true, badges: state.badges,
         onBadges: function (on, top) { state.badges = on; state.badgeList = top; drawBadges(); },
       });
       state.badgeList = na.list.slice(0, NextActions.BADGE_N);
@@ -496,6 +557,7 @@
   }
 
   function select(no) {
+    if (state.gosi && no) { state.gosi = null; if (vmap && vmap.setZones) vmap.setZones([]); setZoneLayer(null); history.replaceState(null, "", location.pathname + "?bill=" + no); }
     state.selected = state.selected === no ? null : no;
     renderBills();
     renderDetail();
@@ -543,22 +605,48 @@
     });
   }
 
+  // 고시 화면의 「3D 지도에서 보기」(?gosi=토지이음 seq)
+  var wantGosi = (location.search.match(/[?&]gosi=(\d+)/) || [])[1] || null;
+  function setGosi(r) {
+    var item = r[0].filter(function (g) { return g.id === wantGosi && g.status === "판정"; })[0];
+    if (!item) return;
+    var j = r[1].g[item.id], m = {};
+    j.대상.forEach(function (i) { m[i] = "T"; });
+    j.경계선.forEach(function (i) { m[i] = "B"; });
+    var zone = r[2].features.filter(function (f) { return f.properties.pilot === item.no; })[0] || null;
+    state.gosi = { item: item, m: m, reasons: j.reasons || {}, zone: zone };
+  }
+  function setZoneLayer(zone) {
+    if (!map || !map.getSource) return;
+    var data = { type: "FeatureCollection", features: zone ? [zone] : [] };
+    if (map.getSource("zone")) map.getSource("zone").setData(data);
+    else {
+      map.addSource("zone", { type: "geojson", data: data });
+      map.addLayer({ id: "zone", type: "line", source: "zone", paint: { "line-color": "#1d4e89", "line-width": 4 } });
+    }
+  }
+
   Promise.all([
     getJSON("data/buildings.geojson"),
     getJSON("data/boundary.geojson"),
     getJSON("data/bills.json"),
     getJSON("data/demo_rules.json"),
+    wantGosi ? Promise.all([getJSON("data/namgu/gosi.json"), getJSON("data/namgu/judge.json"), getJSON("data/namgu/zones.json")]).catch(function () { return null; }) : null,
   ]).then(function (res) {
     var bldg = res[0], bnd = res[1], bills = res[2], demo = res[3];
 
-    state.fields = bills.fields;
+    // 건축·주택·도시계획·정비 분야 법안만 (web/region.js, docs/decisions.md)
+    state.fields = window.REGION ? REGION.keepFields(bills.fields) : bills.fields;
     if (typeof bills.review_threshold === "number") CONF_LOW = bills.review_threshold;
-    state.bills = bills.bills;
+    state.bills = window.REGION ? bills.bills.filter(REGION.keepBill) : bills.bills;
     state.bills.forEach(function (b) { b._q = (b.name + " " + b.no + " " + b.summary + " " + b.committee).toLowerCase(); });
     Object.keys(state.fields).forEach(function (k) { state.checked.add(Number(k)); });
     state.checked.add(null); // 분야 예측이 없는 법안
-    demo.demos.forEach(function (d) { state.demos[d.bill_no] = d; });
-    state.props = bldg.features.map(function (f) { return f.properties; });
+    var shown = {};
+    state.bills.forEach(function (b) { shown[b.no] = true; });
+    demo.demos.forEach(function (d) { if (shown[d.bill_no]) state.demos[d.bill_no] = d; });
+    state.props = bldg.features.map(function (f, i) { f.properties._k = i; return f.properties; });
+    if (res[4]) setGosi(res[4]);
     $("bldg-total").textContent = fmt(state.props.length);
 
     // 지도용 사본: 원래 속성은 state.props 에 두고, 지도에는 번호·높이·색만 싣는다
@@ -570,8 +658,9 @@
       }),
     };
 
-    colorKey = "age";
+    colorKey = state.gosi ? "gosi:" + state.gosi.item.id : "age";
     renderFields();
+    if (state.gosi) renderDetail();
     renderBills();
     renderLegend();
     selfCheck();
@@ -604,11 +693,13 @@
       paint: { "line-color": "#102038", "line-width": 2, "line-dasharray": [3, 2] },
     });
 
-    // 경계에 맞춰 보기
+    // 경계(남구 법정동 전체)에 맞춰 보기. 고시를 골랐으면 그 구역에 맞춘다
     var b = new maplibregl.LngLatBounds();
-    (function walk(c) { if (typeof c[0] === "number") b.extend(c); else c.forEach(walk); })(
-      bnd.features[0].geometry.coordinates);
+    var walkB = function (c) { if (typeof c[0] === "number") b.extend(c); else c.forEach(walkB); };
+    if (state.gosi && state.gosi.zone) walkB(state.gosi.zone.geometry.coordinates);
+    else bnd.features.forEach(function (f) { walkB(f.geometry.coordinates); });
     map.fitBounds(b, { padding: 30, pitch: VIEW_3D.pitch, bearing: VIEW_3D.bearing, duration: 0 });
+    if (state.gosi) setZoneLayer(state.gosi.zone);
 
     map.on("click", "bldg", function (e) {
       var p = state.props[e.features[0].properties._i];
@@ -618,7 +709,7 @@
     map.on("mouseleave", "bldg", function () { map.getCanvas().style.cursor = ""; });
   }
 
-  // 판정 시범 2건의 동수가 중간보고 숫자(build_web_data.py 결과)와 같은지 콘솔에서 확인
+  // 시범 규칙의 동수가 미리 계산한 숫자(collect/build_namgu_web.js 결과)와 같은지 콘솔에서 확인
   function selfCheck() {
     console.group("[빼곡] 판정 동수 확인");
     Object.keys(state.demos).forEach(function (no) {
@@ -628,7 +719,7 @@
       console.log((ok ? "✅ 일치" : "❌ 불일치") + " " + no + " " + d.title, { judge_js: got, expected: d.counts });
       if (no === "2220631") {
         var maxArea = Math.max.apply(null, state.props.map(function (p) { return Number(p.totalarea) || 0; }));
-        console.log("   사창동 최대 연면적 " + fmt(Math.round(maxArea)) + "㎡ (기대 " + fmt(d.max_totalarea) + "㎡) · 대상 " + got.대상 + "동 · 경계선 " + got.경계선 + "동");
+        console.log("   " + REGION_NAME + " 최대 연면적 " + fmt(Math.round(maxArea)) + "㎡ (기대 " + fmt(d.max_totalarea) + "㎡) · 대상 " + got.대상 + "동 · 경계선 " + got.경계선 + "동");
       }
       if (no === "2220895") {
         var n2 = state.props.filter(function (p) { return !Judge.isEmpty(p.grnd_flr) && p.grnd_flr >= 2; }).length;

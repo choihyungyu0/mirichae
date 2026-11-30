@@ -97,7 +97,7 @@
     var c = S.counts, t = c.대상, n = c.경계선, u = c.판정불가;
     var deleg = demo.rule.위임 && demo.rule.위임.length;
     var out = [];
-    region = region || "사창동";
+    region = region || (typeof window !== "undefined" && window.REGION ? window.REGION.name : "남구");
     if (t + n === 0) {
       out.push(region + "에는 이 법안의 기준을 충족하거나 근접한 건물이 없어, 관내 건축물에 대한 직접 영향은 크지 않을 것으로 보입니다.");
     } else if (n > 0) {
@@ -119,7 +119,7 @@
   /** 의견서 내용 (미리보기·HWPX·PDF 공통). info = {bill, demo, S, opinion, region, dept} */
   function opinionModel(info) {
     var b = info.bill, demo = info.demo, S = info.S, c = S.counts;
-    var region = info.region || "사창동";
+    var region = info.region || (typeof window !== "undefined" && window.REGION ? window.REGION.name : "남구");
     return {
       title: "법안 영향 의견서 (초안)",
       sub: region + " 건축물 대상 · 작성일 " + (info.date || today()) + " · 부서 " + (info.dept || "○○○"),
@@ -178,7 +178,7 @@
   }
   function checklistLines(bill, list, region) {
     var L = [{ text: "현장 점검 목록", style: "title" },
-      { text: bill.name + " (의안 " + bill.no + ") · " + (region || "사창동") + " 대상·경계선 " + fmt(list.length) + "동 · 작성일 " + today(), style: "small" },
+      { text: bill.name + " (의안 " + bill.no + ") · " + (region || (typeof window !== "undefined" && window.REGION ? window.REGION.name : "남구")) + " 대상·경계선 " + fmt(list.length) + "동 · 작성일 " + today(), style: "small" },
       { text: "정렬: 사용승인 연도가 오래된 순, 같으면 연면적 큰 순. 건물명·소유자는 넣지 않습니다.", style: "small" },
       { text: CHECK_HEADER.join(" · "), style: "head" }];
     checklistRows(list).forEach(function (r) { L.push({ text: r.join(" · ") }); });
@@ -262,7 +262,7 @@
    *   badges(지도: 현재 배지 표시 여부), onBadges(fn(on, list)) }
    */
   function render(opts) {
-    var b = opts.bill, demo = opts.demo, no = b.no, region = opts.region || "사창동";
+    var b = opts.bill, demo = opts.demo, no = b.no, region = opts.region || (typeof window !== "undefined" && window.REGION ? window.REGION.name : "남구");
     var S = summarize(opts.props, demo.rule);
     var list = inspectionList(opts.props, demo.rule);
     var auto = opinionAuto(S, demo, region);
