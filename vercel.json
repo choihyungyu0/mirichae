@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node server/scripts/vercel-build.js",
+  "outputDirectory": "public",
+  "installCommand": "echo no-install",
+  "framework": null,
+  "functions": { "api/*.js": { "maxDuration": 30 } },
+  "git": { "deploymentEnabled": { "main": true } }
+}

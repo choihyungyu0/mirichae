@@ -62,3 +62,12 @@
 - 질의 도우미·검토 에이전트(server/)가 AI에 주는 첫 지시문의 서비스 이름도 「미리채」로 바꿨다(답에 옛 이름이 나오지 않게). judge.js·tfidf.js 의 서버 사본은 다시 만들어 맞췄다.
 - 상단 역할 선택과 상황판 제목의 「법안 검토 담당」을 「건축과 정비 담당」으로 바꿨다.
 - 화면에 보이는 고시번호는 「대구광역시 고시 제2023-147호」「대구광역시 남구 고시 제2026-25호」처럼 띄어쓰기를 맞춘다(AI 읽은 값, AI 초안 문장). 원문 대조용 원문과 근거 문구는 그대로 둔다.
+
+## 2026-11-30 Vercel 배포 (mirichae.vercel.app)
+
+- Vercel 프로젝트 mirichae 하나에 화면(web/)과 서버 함수를 함께 둔다. GitHub 레포 choihyungyu0/mirichae 와 연결해 main 에 push 하면 배포된다.
+- 빌드(server/scripts/vercel-build.js)는 web/ 를 public/ 으로 복사하고 지도 키(VWORLD_KEY)를 index.html 한 곳에만 넣는다. 다른 화면 파일에 키가 들어가면 빌드를 멈춘다. 키가 없으면 빌드를 멈춘다(키 없는 화면이 배포되지 않게).
+- 서버 함수는 루트 api/ 에 server/api/*.js 를 그대로 부르는 파일을 두어 같은 주소(/api/ask 등)에서 돈다. 화면은 같은 주소의 /api 만 부른다(예전 ppaegok-api 주소 대신). AI 키(OPENAI_API_KEY)는 Vercel 환경변수에만 있고 화면 파일에는 없다. 브이월드는 화면에서 3D 지도만 부르고, 그 밖의 브이월드 호출은 화면에 없다.
+- Vercel 환경변수는 VWORLD_KEY, OPENAI_API_KEY 두 개만 넣었다(운영·미리보기). DATA_GO_KR_KEY 는 배포 화면에서 쓰지 않아 넣지 않았다. 값은 출력하지 않았고, 붙여 넣을 때 줄바꿈이 섞일 수 있어 서버가 키 앞뒤 공백을 지운다.
+- 서버 함수가 읽는 공개 데이터 주소를 같은 배포의 data/ (https://mirichae.vercel.app/data/)로 바꾸고, 서버 함수 허용 주소에 mirichae.vercel.app 과 localhost:3400 을 더했다.
+- GitHub Actions 는 레포에서 꺼 둔 채로 둔다. 그래서 pages.yml 자동 배포와 매일 수집은 돌지 않는다.

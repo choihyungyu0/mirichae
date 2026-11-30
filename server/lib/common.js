@@ -11,9 +11,12 @@
 const fs = require("fs");
 const path = require("path");
 
-const DATA_BASE = process.env.DATA_BASE || "https://cbnu-lawmap.github.io/law-impact-map/data/";
+// 공개 데이터: 화면과 같은 배포(mirichae.vercel.app)의 data/ 를 읽는다. 다른 곳은 DATA_BASE 로 바꾼다
+const DATA_BASE = process.env.DATA_BASE || "https://mirichae.vercel.app/data/";
 
 const ALLOWED = [
+  "https://mirichae.vercel.app",
+  "http://localhost:3400",
   "https://cbnu-lawmap.github.io",
   "http://localhost:8000",
   "http://localhost:8766",

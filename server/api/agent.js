@@ -168,7 +168,7 @@ const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 function llmConfig(env = process.env) {
   const base = String(env.AGENT_LLM_BASE_URL || "").trim().replace(/\/+$/, "");
   const model = env.AGENT_LLM_MODEL || env.OPENAI_MODEL || "gpt-4o-mini";
-  if (!base) return { provider: "openai", url: OPENAI_URL, model, key: env.OPENAI_API_KEY || "", ready: !!env.OPENAI_API_KEY };
+  if (!base) return { provider: "openai", url: OPENAI_URL, model, key: (env.OPENAI_API_KEY || "").trim(), ready: !!(env.OPENAI_API_KEY || "").trim() };
   const url = /\/chat\/completions$/.test(base) ? base : base + "/chat/completions";
   return { provider: "custom", url, model, key: env.AGENT_LLM_KEY || "", ready: true };
 }

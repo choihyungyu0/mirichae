@@ -1,0 +1,9 @@
+# Vercel 에 올리지 않을 것 (화면은 web/, 함수는 api/·server/ 만 쓴다)
+.env*
+**/.env*
+.claude
+video
+data/gosi_raw
+notebooks
+*.log
+*_log.txt

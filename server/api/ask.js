@@ -138,7 +138,7 @@ module.exports = async function handler(req, res) {
     const ctx = context(D, picked);
     const r = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.OPENAI_API_KEY },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + String(process.env.OPENAI_API_KEY).trim() },
       body: JSON.stringify({
         model: MODEL,
         temperature: 0.2,

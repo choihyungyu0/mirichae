@@ -24,7 +24,8 @@
 (function () {
   "use strict";
 
-  var API_BASE = "https://ppaegok-api.vercel.app";
+  // 서버 함수(/api/*)는 화면과 같은 배포에 있다 (mirichae.vercel.app). AI·키가 필요한 호출은 모두 서버 함수로만 한다
+  var API_BASE = "";
   // 로컬 시험용: localhost 에서 연 화면만 ?api=http://localhost:포트 로 서버를 바꿀 수 있다
   (function () {
     var m = location.search.match(/[?&]api=([^&]+)/);
@@ -914,7 +915,7 @@
 
   // 비슷한 법안 (web/similar.js). 질의 도우미를 끄면 외부 서버에 묻지 않고 화면 안에서 계산
   function fillSimilar(no) {
-    Similar.fill(no, { api: prefs.ai ? API_BASE : null, D: D });
+    Similar.fill(no, { api: prefs.ai ? (API_BASE || location.origin) : null, D: D });
   }
 
   function viewBill(no) {

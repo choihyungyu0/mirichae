@@ -40,3 +40,8 @@ Thumbs.db
 
 # 고시 원문 PDF (토지이음에서 받은 것, 커밋하지 않음)
 data/gosi_raw/
+
+# Vercel 빌드 결과 (server/scripts/vercel-build.js 가 web/ 를 복사하고 지도 키를 넣음)
+public/
+.vercel
+.env*
