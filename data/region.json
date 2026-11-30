@@ -1,0 +1,1 @@
+{"area": "남구", "note": "지역 모드. 남구면 build_web_data.py 는 건물·경계·시범 규칙 파일을 쓰지 않고, collect/build_namgu_web.js 가 남구 데이터를 만든다"}

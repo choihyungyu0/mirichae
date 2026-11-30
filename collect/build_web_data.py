@@ -37,6 +37,23 @@ DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(ROOT, "web", "data")
 
 EMD = "사창동"
+# 지역 모드 (환경변수 AREA 가 먼저, 없으면 data/region.json 의 area). 「남구」 모드에서는
+#   web/data/buildings.geojson · boundary.geojson · demo_rules.json 을 쓰지 않는다 (사창동으로 덮어쓰지 않게).
+#   이 세 파일과 web/data/namgu/ 는 collect/build_namgu_web.js 가 남구 원자료로 만든다.
+#   이 스크립트는 법안 파일(bills.json · summaries.json · crosscheck.json 등)만 갱신한다.
+def _area():
+    if os.environ.get("AREA"):
+        return os.environ["AREA"].strip()
+    p = os.path.join(DATA, "region.json")
+    if os.path.exists(p):
+        try:
+            with open(p, encoding="utf-8-sig") as f:
+                return (json.load(f).get("area") or EMD).strip()
+        except (ValueError, OSError):
+            pass
+    return EMD
+AREA = _area()
+REGION_OWNED = {"buildings.geojson", "boundary.geojson", "demo_rules.json"} if AREA != EMD else set()
 KEEP = ["pnu", "usability", "totalarea", "grnd_flr", "useapr_day", "strct_cd"]
 FIELD_NAMES = {
     1: "소방·화재", 2: "재난·안전관리", 3: "건축물 안전·노후·유지관리",
@@ -72,6 +89,9 @@ def pass_tier(p, tiers):
 
 
 def dump(obj, name):
+    if name in REGION_OWNED:
+        print(f"  {AREA} 모드: {name} 는 쓰지 않음 (collect/build_namgu_web.js 가 만듦)")
+        return
     path = os.path.join(OUT, name)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
