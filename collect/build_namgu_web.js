@@ -69,37 +69,7 @@ const EMD = { "2720010100": "이천동", "2720010200": "봉덕동", "2720010300"
 const EMD_ORDER = ["대명동", "봉덕동", "이천동"];
 const OLD_CUTOFF = "19961130";
 
-// ---------------------------------------------------------------- 고시 변경 종류 (GSI-04)
-function changeType(title) {
-  if (/준공|사용검사/.test(title)) return "준공";
-  if (/해제/.test(title)) return "해제·연장";
-  if (/인가/.test(title)) return "인가";
-  if (/변경|정정/.test(title)) return "변경";
-  if (/지정|결정/.test(title)) return "지정";
-  return "확인 필요";
-}
-
-// ---------------------------------------------------------------- 고시 읽기 규칙 (GSI-02, 규칙 추출)
-// 원문에서 구역명·대표 지번·이전 고시·면적을 뽑는다. 근거 문구는 원문 부분 문자열 그대로 (BR-A1 로 다시 확인)
-function extract(text) {
-  const flat = text.replace(/\s+/g, " ");
-  const out = [];
-  const zone = flat.match(/[「『]([^」』]*(?:구역|지구))[」』]/);
-  if (zone) out.push({ field: "구역명", value: zone[1], evidence: zone[0] });
-  const jb = flat.match(/\(?((?:대명|봉덕|이천)\d*동)\s*(\d+(?:-\d+)?)번지\)?\s*(?:일원|의)?/);
-  if (jb) out.push({ field: "대표 지번", value: jb[1] + " " + jb[2] + "번지", evidence: jb[0].trim(), flag: "PARCEL_RANGE" });
-  const prev = [];
-  const re = /대구광역시\s?고시\s?제(\d{4}-\d+)호\s*\(([^)]*)\)/g;
-  let m;
-  while ((m = re.exec(flat))) prev.push({ no: m[1], date: m[2], evidence: m[0] });
-  const seen = {};
-  prev.forEach((p) => { if (!seen[p.no]) { seen[p.no] = 1; out.push({ field: "이전 고시", value: "제" + p.no + "호 (" + p.date.trim() + ")", evidence: p.evidence }); } });
-  const law = flat.match(/「도시 및 주거환경\s?정비법」\s?제[^,]*?따라 ([^,]*?(?:지정|변경지정)[^,]*?)하고/);
-  if (law) out.push({ field: "근거 법령", value: "도시 및 주거환경정비법", evidence: law[0] });
-  const area = flat.match(/번지 일원 ([\d,]+\.\d)/) || flat.match(/(?:변경 )([\d,]+\.\d)/);
-  if (area) out.push({ field: "구역 면적(㎡)", value: area[1], evidence: area[0] });
-  return out;
-}
+const { changeType, extract } = require(path.join(__dirname, "gosi_rules.js"));
 
 // ---------------------------------------------------------------- 시작
 const numbers = readJson(path.join(DATA, "namgu_numbers.json"));
@@ -129,6 +99,10 @@ const flrVworld = new Set(bcsv.filter((r) => r.grnd_flr_src === "vworld").map((r
 
 let failures = [];
 const warn = [];
+const readOpt = (p, d) => (fs.existsSync(p) ? readJson(p) : d);
+const gosiAi = readOpt(path.join(DATA, "gosi_ai.json"), { items: {} });
+const bodies = readOpt(path.join(DATA, "gosi_bodies.json"), {});
+const draftsAi = readOpt(path.join(DATA, "gosi_drafts_ai.json"), { drafts: {} });
 
 if (!CHECK_ONLY) {
   // ------------------------------------------------------------ 고시
@@ -141,6 +115,16 @@ if (!CHECK_ONLY) {
       link: "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=" + g.seq,
       role: g.case_role || "", status: "구역 미확보", counts: null,
     };
+    // AI 읽기 결과 (collect/ai_read_gosi.js). 원문 대조를 통과한 값만 들어 있다
+    const ai = gosiAi.items[g.seq];
+    if (ai) {
+      item.read = { label: "AI 읽음 · 원문 대조 통과", model: gosiAi.model, read_at: ai.read_at, generated_at: gosiAi.generated_at,
+        fields: ai.fields, rejected: Object.keys(ai.rejected || {}).length };
+      if (ai.fields.zone_name && !item.zone_ai) item.zone_ai = ai.fields.zone_name.value;
+      if (ai.fields.change_type && ai.fields.change_type.value !== "확인 필요") item.change = ai.fields.change_type.value;
+    }
+    const bd = bodies[g.seq];
+    if (bd && bd.body) item.body = { text: bd.body, fetched_at: bd.fetched_at, attachments: bd.attachments || [] };
     if (pilotNos.includes(g.no)) {
       const c = numbers.cases.find((x) => x.gosi === g.no);
       const rows = gj.filter((r) => r.pilot_gosi === g.no);
@@ -259,8 +243,30 @@ if (!CHECK_ONLY) {
       footer: "자동 생성 초안이며 건축물 데이터 기반 추정입니다. 확정은 담당자가 합니다. 출처: 토지이음 고시, 브이월드 토지이용계획·지구단위계획구역, 국토교통부 건축HUB 건축물대장. 기준일 " + numbers.base_date,
     };
   }
+  // AI 초안 (collect/ai_draft_gosi.js, 자동 검사 통과분만 저장됨) → 없으면 규칙 문장 기본 초안 (LLM_FALLBACK)
+  function aiDraft(g) {
+    const a = draftsAi.drafts[g.id];
+    if (!a) return null;
+    const byId = Object.fromEntries(a.facts.map((f) => [f.id, f]));
+    const S = [];
+    a.sections.forEach((sec) => sec.lines.forEach((l, k) => {
+      S.push({ h: k === 0 ? sec.title : "", text: l.text, evidence: (l.facts || []).map((id) => byId[id]).filter(Boolean).map((f) => ({ kind: f.kind, text: f.text, id: f.id })) });
+    }));
+    const inputs = [g.source.text, g.no, g.date];
+    S.forEach((s) => { const r = Check.compare(s.text, inputs.concat(s.evidence.map((e) => e.text))); s.check = r.pass; s.missing = r.missing; });
+    return {
+      gosi: g.id, no: g.no, title: g.no + " 남구 영향 검토서 (초안)", status: "AI 초안", method: "AI 초안 · 자동 검사 통과",
+      model: draftsAi.model, generated_at: draftsAi.generated_at, style: "개조식",
+      base_date: numbers.base_date, sentences: S, pass: S.every((s) => s.check),
+      footer: "AI가 쓴 초안이며 건축물 데이터 기반 추정임. 확정은 담당자가 함. 출처: 토지이음 고시, 브이월드 토지이용계획·지구단위계획구역, 국토교통부 건축HUB 건축물대장. 기준일 " + numbers.base_date + " · 초안 생성일 " + draftsAi.generated_at,
+    };
+  }
   const drafts = {};
-  gosi.filter((g) => g.status === "판정").forEach((g) => { drafts[g.id] = draftFor(g); });
+  gosi.filter((g) => g.status === "판정").forEach((g) => {
+    const a = aiDraft(g);
+    if (a && a.pass) drafts[g.id] = a;
+    else { const d = draftFor(g); d.status = "기본 문장"; d.method = "기본 문장 (LLM_FALLBACK, AI 초안 없음 또는 검사 탈락)"; drafts[g.id] = d; }
+  });
 
   // ------------------------------------------------------------ 메타
   const latestGosi = gosiAll.reduce((a, g) => (g.date > a ? g.date : a), "");
@@ -292,6 +298,47 @@ if (!CHECK_ONLY) {
   write("drafts.json", drafts);
   write("zones.json", zones);
   console.log("화면 데이터 생성: web/data/namgu/{numbers,meta,gosi,bills,judge,drafts,zones}.json");
+
+  // ------------------------------------------------------------ 원래 빼곡 화면(web/index.html·admin.html)용 남구 데이터
+  // 건물: buildings.min.json 순서 그대로 (고시 판정 judge.json 의 순번과 같음). 판정 규칙이 읽는 속성 이름(빼곡 판정 규칙)으로 바꾼다
+  //   usability(주용도 코드) totalarea useapr_day grnd_flr hhld_cnt pnu, reg = 건축물대장 값을 쓴 속성 이름, reg_flag
+  const REG_ATTR = [["usability", "main_purps_cd"], ["totalarea", "totarea"], ["grnd_flr", "grnd_flr"], ["useapr_day", "useapr_day"], ["hhld_cnt", "hhld_cnt"]];
+  const mainB = {
+    type: "FeatureCollection",
+    features: feats.map((f) => {
+      const p = f.properties;
+      const q = { pnu: p.pnu, id: p.id };
+      REG_ATTR.forEach(([k, src]) => { q[k] = p[src] == null ? null : p[src]; });
+      if (p.reg_flag !== "REG_NA") {
+        q.reg = REG_ATTR.map((r) => r[0]).filter((k) => q[k] != null && !(k === "grnd_flr" && flrVworld.has(p.id)));
+      }
+      if (p.reg_flag) q.reg_flag = p.reg_flag;
+      return { type: "Feature", geometry: f.geometry, properties: q };
+    }),
+  };
+  fs.writeFileSync(path.join(WEB, "data", "buildings.geojson"), JSON.stringify(mainB));
+  // 경계: 남구 법정동 3개
+  fs.writeFileSync(path.join(WEB, "data", "boundary.geojson"), fs.readFileSync(path.join(OUT, "dong.json")));
+  // 시범 법안 규칙: 빼곡(사창동) 원본 규칙은 그대로, 건수·결론만 남구 건물로 다시 계산
+  const demoSrc = JSON.parse(fs.readFileSync(path.join(DATA, "demo_rules_sachang.json"), "utf8").replace(/^\uFEFF/, ""));
+  const mProps = mainB.features.map((f) => f.properties);
+  const maxArea = Math.max.apply(null, mProps.map((p) => Number(p.totalarea) || 0));
+  const twoF = mProps.filter((p) => !Judge.isEmpty(p.grnd_flr) && p.grnd_flr >= 2).length;
+  const demoOut = {
+    region: "남구", region_full: "대구광역시 남구", total: mProps.length,
+    reg_na: numbers.register.bldg_reg_na, reg_na_pct: Math.round(1000 * numbers.register.bldg_reg_na / numbers.buildings.total) / 10,
+    demos: demoSrc.demos.map((d) => {
+      const c = Judge.countAll(mProps, d.rule).counts;
+      const o = Object.assign({}, d, { counts: c });
+      o.rule_note = String(d.rule_note || "").replace(/\([^)]*사창동[^)]*\)/g, "").replace(/사창동/g, "남구");
+      o.conclusion = "남구 " + fmt(mProps.length) + "동 중 대상 " + fmt(c.대상) + "동, 경계선 " + fmt(c.경계선) + "동, 판정불가 " + fmt(c.판정불가) + "동";
+      if (d.max_totalarea !== undefined) o.max_totalarea = Math.round(maxArea);
+      if (d.candidates_2f_plus !== undefined) o.candidates_2f_plus = twoF;
+      return o;
+    }),
+  };
+  fs.writeFileSync(path.join(WEB, "data", "demo_rules.json"), JSON.stringify(demoOut, null, 1));
+  console.log("원래 화면 데이터 생성: web/data/{buildings.geojson, boundary.geojson, demo_rules.json} (남구)");
 }
 
 // ================================================================ 검사
@@ -321,6 +368,18 @@ numbers.cases.forEach((c) => {
   eq(c.zone + " 대상 필지", g.parcels.대상, c.parcels_target);
   eq(c.zone + " 판정 목록 길이", judgeW.g[g.id].대상.length, c.bldg_target);
 });
+const mainW = readJson(path.join(WEB, "data", "buildings.geojson"));
+const demoW = readJson(path.join(WEB, "data", "demo_rules.json"));
+eq("web/data/buildings.geojson 건물 수", mainW.features.length, numbers.buildings.total);
+EMD_ORDER.forEach((e) => eq("web/data/buildings.geojson " + e, mainW.features.filter((f) => EMD[f.properties.pnu.slice(0, 10)] === e).length, numbers.buildings.by_emd[e]));
+eq("web/data/buildings.geojson 대장 없음", mainW.features.filter((f) => f.properties.reg_flag === "REG_NA").length, numbers.register.bldg_reg_na);
+const mk = mainW.features.filter((f) => f.properties.useapr_day);
+eq("web/data/buildings.geojson 30년 이상", mk.filter((f) => f.properties.useapr_day <= OLD_CUTOFF).length, numbers.old30.count);
+eq("demo_rules.json 지역 건물 수", demoW.total, numbers.buildings.total);
+demoW.demos.forEach((d) => {
+  const c = Judge.countAll(mainW.features.map((f) => f.properties), d.rule).counts;
+  eq("demo_rules.json " + d.bill_no + " 건수", c, d.counts);
+});
 const rep = gosiW.find((g) => g.role === "대표");
 eq("대표 사례", rep && rep.no, numbers.representative.gosi);
 
@@ -346,8 +405,12 @@ function scan(label, text) {
   text = text.replace(/이행강제금/g, "");   // 법령 용어(법안 제목 인용)는 판정 표현이 아님 (docs/decisions.md)
   FORBIDDEN.forEach((w) => { if (text.includes(w)) failures.push(`BR-T1 금지어 「${w}」: ${label}`); });
 }
+["index.html", "admin.html", "gosi.html", "app.js", "admin.js", "gosi.js", "actions.js", "vworld.js"].filter((f) => fs.existsSync(path.join(WEB, f)))
+  .forEach((f) => scan("web/" + f, fs.readFileSync(path.join(WEB, f), "utf8")));
+scan("web/data/demo_rules.json", JSON.stringify(demoW.demos.map((d) => ({ t: d.title, n: d.rule_note, c: d.conclusion }))));
 fs.readdirSync(path.join(WEB, "namgu")).filter((f) => /\.(html|js|css)$/.test(f)).forEach((f) => scan("web/namgu/" + f, fs.readFileSync(path.join(WEB, "namgu", f), "utf8")));
 gosiW.forEach((g) => scan("gosi " + g.no, JSON.stringify(Object.assign({}, g, { source: null, extract: (g.extract || []).map((e) => Object.assign({}, e, { evidence: "" })) }))));
+Object.values(draftsW).forEach((d) => { if (/[—–]/.test(JSON.stringify(d.sentences.map((s) => s.h + s.text)))) failures.push("BR-T1 대시(—) 사용: 초안 " + d.no); });
 Object.values(draftsW).forEach((d) => scan("초안 " + d.no, JSON.stringify(d.sentences.map((s) => ({ h: s.h, text: s.text })).concat([d.footer]))));
 scan("meta.json", JSON.stringify(W("meta.json")));
 scan("bills.json", JSON.stringify(W("bills.json").map((b) => ({ title: b.title, rule_note: b.rule_note }))));
