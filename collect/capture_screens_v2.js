@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * 화면 캡처 → docs/screens_v2/ (브이월드 3D 지도까지 실제로 그린 뒤 찍는다)
+ * 화면 캡처 → docs/screens_v3/ (OUT_DIR 로 바꿀 수 있음) (브이월드 3D 지도까지 실제로 그린 뒤 찍는다)
  *
  *   1) node server/scripts/web-local.js        (http://localhost:3400, 브이월드 키가 이 주소로 등록됨)
  *   2) node collect/capture_screens_v2.js
@@ -16,7 +16,7 @@ const path = require("path");
 
 const CHROME = process.env.CHROME || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const BASE = process.env.BASE || "http://localhost:3400/";
-const OUT = path.resolve(__dirname, "..", "docs", "screens_v2");
+const OUT = path.resolve(__dirname, "..", "docs", process.env.OUT_DIR || "screens_v3");
 const PORT = 9333;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -89,6 +89,8 @@ async function main() {
       }
       let params = { format: "png" };
       if (s.full) {
+        // 전체 페이지를 한 장으로 찍으면 화면 아래에 붙은 하단 띠가 페이지 중간에 찍힌다 → 찍을 때만 띠를 페이지 맨 아래에 둔다
+        await c.send("Runtime.evaluate", { expression: "(function(){var s=document.getElementById('status');if(s){s.style.position='static';document.body.style.paddingBottom='0'}})()" });
         const m = await c.send("Page.getLayoutMetrics");
         const cs = m.result.cssContentSize || m.result.contentSize;
         params = { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: s.vp.width, height: Math.min(cs.height, 4000), scale: 1 } };
