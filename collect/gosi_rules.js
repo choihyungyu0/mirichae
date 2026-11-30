@@ -1,0 +1,39 @@
+/*
+ * 빼곡 남구판 — 고시 규칙 읽기 (빌드와 AI 읽기 비교가 함께 쓴다)
+ *   changeType(제목) → 지정 / 변경 / 해제·연장 / 인가 / 준공 / 확인 필요
+ *   extract(원문) → [{field, value, evidence}] 구역명·대표 지번·이전 고시·근거 법령·구역 면적
+ */
+"use strict";
+// ---------------------------------------------------------------- 고시 변경 종류 (GSI-04)
+function changeType(title) {
+  if (/준공|사용검사/.test(title)) return "준공";
+  if (/해제/.test(title)) return "해제·연장";
+  if (/인가/.test(title)) return "인가";
+  if (/변경|정정/.test(title)) return "변경";
+  if (/지정|결정/.test(title)) return "지정";
+  return "확인 필요";
+}
+
+// ---------------------------------------------------------------- 고시 읽기 규칙 (GSI-02, 규칙 추출)
+// 원문에서 구역명·대표 지번·이전 고시·면적을 뽑는다. 근거 문구는 원문 부분 문자열 그대로 (BR-A1 로 다시 확인)
+function extract(text) {
+  const flat = text.replace(/\s+/g, " ");
+  const out = [];
+  const zone = flat.match(/[「『]([^」』]*(?:구역|지구))[」』]/);
+  if (zone) out.push({ field: "구역명", value: zone[1], evidence: zone[0] });
+  const jb = flat.match(/\(?((?:대명|봉덕|이천)\d*동)\s*(\d+(?:-\d+)?)번지\)?\s*(?:일원|의)?/);
+  if (jb) out.push({ field: "대표 지번", value: jb[1] + " " + jb[2] + "번지", evidence: jb[0].trim(), flag: "PARCEL_RANGE" });
+  const prev = [];
+  const re = /대구광역시\s?고시\s?제(\d{4}-\d+)호\s*\(([^)]*)\)/g;
+  let m;
+  while ((m = re.exec(flat))) prev.push({ no: m[1], date: m[2], evidence: m[0] });
+  const seen = {};
+  prev.forEach((p) => { if (!seen[p.no]) { seen[p.no] = 1; out.push({ field: "이전 고시", value: "제" + p.no + "호 (" + p.date.trim() + ")", evidence: p.evidence }); } });
+  const law = flat.match(/「도시 및 주거환경\s?정비법」\s?제[^,]*?따라 ([^,]*?(?:지정|변경지정)[^,]*?)하고/);
+  if (law) out.push({ field: "근거 법령", value: "도시 및 주거환경정비법", evidence: law[0] });
+  const area = flat.match(/번지 일원 ([\d,]+\.\d)/) || flat.match(/(?:변경 )([\d,]+\.\d)/);
+  if (area) out.push({ field: "구역 면적(㎡)", value: area[1], evidence: area[0] });
+  return out;
+}
+
+module.exports = { changeType, extract };
