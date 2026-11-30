@@ -359,14 +359,19 @@
 
     var html = '<p class="eyebrow">' + esc(ROLES[role].label) + ' 화면</p><h2>상황판</h2><p class="lead">' + esc(D.region) +
       " 건축과 주간 보고 · 대구시·남구 고시와 국회 계류 법안이 남구 건물에 미치는 영향</p>";
+    // 맨 위: 이번 주 고시 → 대표 사례 요약 (data/namgu/gosi.json 을 받아 채움)
+    html += '<div id="gosi-slot"></div><div id="rep-slot"></div>';
+    setTimeout(fillGosiCard, 0);
     html += headline(judgedNos, judgedDone);
     html += '<div class="kpis' + (cards.length === 5 ? " five" : "") + '" id="kpis">' + cards.join("") + "</div>";
-    html += '<div id="gosi-slot"></div>';
     html += newBillsCard();
-    html += nearPassCard();
-    html += passTierSummary();
-    html += '<div id="volume-slot"></div><div id="cloud-stats-slot"></div>';
-    setTimeout(fillGosiCard, 0);
+    // 「곧 통과할 수 있는 법안」「통과 가능성 구간」「다음 주 예상 발의량」은 상황판에서 숨긴다 (코드는 그대로, SHOW_FORECAST 로 다시 켬)
+    if (SHOW_FORECAST) {
+      html += nearPassCard();
+      html += passTierSummary();
+      html += '<div id="volume-slot"></div>';
+    }
+    html += '<div id="cloud-stats-slot"></div>';
 
     html += '<h3 id="todo-h">지금 할 일<span class="aside">순서는 검토 순서에만 씁니다. 법 적용 여부를 정하지 않습니다.</span></h3><div class="todo-cards" id="todo-cards">' +
       todoList().map(function (t, i) {
@@ -382,14 +387,22 @@
     html += '<div class="table-wrap"><table class="dt"><thead><tr><th>의안번호</th><th>법안</th>' +
       STATUSES.map(function (s) { return '<th class="num">' + s + "</th>"; }).join("") +
       "<th>분포</th><th>진행</th><th></th></tr></thead><tbody>";
-    judgedNos.forEach(function (no) {
+    var judgedRow = function (no, note) {
       var d = D.demos[no], b = D.byNo[no];
-      html += "<tr><td>" + esc(no) + '</td><td class="title"><a href="#/bill/' + no + '">' + esc(b ? b.name : no) +
-        '</a><div class="muted small">' + esc(d.title) + "</div></td>" +
+      return "<tr><td>" + esc(no) + '</td><td class="title"><a href="#/bill/' + no + '">' + esc(b ? b.name : no) +
+        '</a><div class="muted small">' + esc(d.title) + (note ? " · " + esc(note) : "") + "</div></td>" +
         STATUSES.map(function (s) { return '<td class="num">' + fmt(d.counts[s]) + "</td>"; }).join("") +
         "<td>" + statusBar(d.counts, D.total) + "</td><td>" + pgMark(no) + '</td><td><a class="btn ghost" href="#/print/' + no + '">검토서</a></td></tr>';
-    });
+    };
+    var allUnk = judgedNos.filter(function (no) { return D.demos[no].counts.판정불가 === D.total; });
+    judgedNos.filter(function (no) { return allUnk.indexOf(no) < 0; }).forEach(function (no) { html += judgedRow(no); });
     html += "</tbody></table></div>";
+    if (allUnk.length) {
+      html += '<details class="card" id="all-unknown" style="margin-top:8px"><summary><b>' + esc(D.region) + " 데이터로 판정 불가</b> " +
+        '<span class="muted small">' + fmt(allUnk.length) + "건 · " + esc(D.region) + " 건물 " + fmt(D.total) + "동이 모두 판정불가</span></summary>" +
+        '<div class="table-wrap" style="margin-top:8px"><table class="dt"><tbody>' +
+        allUnk.map(function (no) { return judgedRow(no, D.region + " 데이터로 판정 불가(" + unknownWhy(no) + ")"); }).join("") + "</tbody></table></div></details>";
+    }
 
     var fieldCnt = {};
     D.bills.forEach(function (b) { fieldCnt[b.field] = (fieldCnt[b.field] || 0) + 1; });
@@ -416,7 +429,7 @@
     });
     var more = document.getElementById("near-more");
     if (more) more.addEventListener("click", function () { ui.bills.stage = "near"; ui.bills.page = 0; });
-    fillVolumeCard();
+    if (SHOW_FORECAST) fillVolumeCard();
     Cloud.fillStats("cloud-stats-slot"); // AI 초안 N건 중 사람 수정 M건 (키가 없으면 그리지 않음)
   }
 
@@ -445,12 +458,12 @@
         (r.simple_rnn < r.naive_last_week ? "이 예측의 오차가 더 작음" : "지난주 값이 더 정확함") + ", 지난 시험 기간 기준)";
     }
     return '<div class="card vol-card" id="vol-card"><div class="near-head"><h3>다음 주 예상 발의량 (국토교통위원회)</h3>' +
-      '<span class="tag check" title="신경망 추정값입니다. 국회 일정에 따라 크게 빗나갈 수 있습니다">예측·참고용</span></div>' +
+      '<span class="tag check" title="통계 모델 추정값입니다. 국회 일정에 따라 크게 빗나갈 수 있습니다">예측·참고용</span></div>' +
       '<div class="vol-body"><div><div class="near-count" id="vol-num">약 ' + fmt(n) + "건</div>" +
       '<div class="muted small">' + esc(monthDay(f.week_start)) + " ~ " + esc(monthDay(addDays(f.week_start, 6))) + " 주 · 의원 발의</div></div>" +
       volumeChart(v.recent, f) + "</div>" +
       (cmp ? '<p class="small vol-rmse">' + esc(cmp) + "</p>" : "") +
-      '<p class="muted small vol-note">직접 학습한 SimpleRNN 추정 · 지난 ' + esc(v.look_back) + "주 건수만 보고 다음 주를 맞힘 · " +
+      '<p class="muted small vol-note">발의량 추정 모델 · 지난 ' + esc(v.look_back) + "주 건수만 보고 다음 주를 맞힘 · " +
       "명절·휴회·임기 시작 같은 국회 일정은 모름 · 자료 기준일 " + esc(ymd(v.data_cutoff)) + "</p></div>";
   }
   // 최근 주 실제 건수 선 + 다음 주 예측 점 (작은 SVG)
@@ -482,7 +495,7 @@
     if (!T.length) return "";
     var cnt = {};
     D.bills.forEach(function (b) { var t = passTier(b); if (t) cnt[t.name] = (cnt[t.name] || 0) + 1; });
-    return '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">통과 가능성 구간</h3><p class="muted small">직접 학습한 신경망 추정 · 제안한 날 알 수 있는 정보만 사용 · 반영률은 21대 국회 나중에 낸 법안으로 검증한 값 · 법안의 좋고 나쁨과 무관</p><ul class="facts">' +
+    return '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">통과 가능성 구간</h3><p class="muted small">통계 모델 추정 · 제안한 날 알 수 있는 정보만 사용 · 반영률은 21대 국회 나중에 낸 법안으로 검증한 값 · 법안의 좋고 나쁨과 무관</p><ul class="facts">' +
       T.map(function (t) { return "<li><span>" + esc(tierText(t)) + "</span><b>" + fmt(cnt[t.name] || 0) + "건</b></li>"; }).join("") + "</ul></div>";
   }
   function nearPassCard() {
@@ -511,6 +524,26 @@
   }
 
   // 매일 자동 수집으로 최근 7일 안에 처음 들어온 법안 (bills.json 의 added)
+  var SHOW_FORECAST = false;   // 상황판 예측 카드 셋(곧 통과·통과 가능성 구간·다음 주 발의량) 보이기
+
+  /** 남구 건물이 모두 판정불가인 법안의 이유: 「필요 속성 없음: 세대수」 또는 「시행령 위임: 용도·연면적」 */
+  function unknownWhy(no) {
+    var d = D.demos[no];
+    if (d.unknown_why) return d.unknown_why;   // collect/build_namgu_web.js 가 남구 건물로 미리 계산
+    if (!D.props) {
+      if (d.rule.위임 && d.rule.위임.length) return "시행령 위임: " + d.rule.위임.join("·");
+      return "필요 속성 없음";
+    }
+    var res = Judge.countAll(D.props, d.rule).reasons, why = {};
+    Object.keys(res).forEach(function (k) {
+      var r = k.split("|")[1] || "";
+      var m = r.match(/^속성 없음\((.+)\)$/), w = r.match(/^시행령 위임\((.+)\)$/);
+      if (m) why["필요 속성 없음: " + m[1]] = 1;
+      else if (w) why["시행령 위임: " + w[1]] = 1;
+    });
+    return Object.keys(why).join(", ") || "필요 속성 없음";
+  }
+
   // 상황판 맨 앞: 고시 주간 보고 (data/namgu/gosi.json). 지난 7일 새 고시 + 구역을 확인한 시범 고시
   var gosiPromise = null;
   function fillGosiCard() {
@@ -538,6 +571,16 @@
         }).join("") + "</tbody></table>" +
         '<p class="muted small" style="margin:8px 0 0"><a href="gosi.html">고시 전체 ' + fmt(G.length) + "건 보기</a> · 구역 자료가 없는 고시는 판정하지 않습니다.</p></div>";
       document.getElementById("gosi-slot").innerHTML = html;
+      var r = G.filter(function (g) { return g.role === "대표"; })[0], rs = document.getElementById("rep-slot");
+      if (r && rs) {
+        rs.innerHTML = '<div class="card" id="rep-case" style="margin-top:12px"><h3 style="margin-top:0">대표 사례 · ' + esc(r.zone) +
+          '<span class="aside">' + esc(r.no) + " · " + esc(r.date) + "</span></h3>" +
+          '<div class="kpis"><div class="kpi"><div class="label">대상 건물</div><div class="value">' + fmt(r.counts.대상) + '동</div><div class="sub">토지이용계획·구역 도형 모두 해당</div></div>' +
+          '<div class="kpi"><div class="label">30년 이상</div><div class="value">' + (r.old30.pct == null ? "-" : r.old30.pct + "%") + '</div><div class="sub">사용승인일 있는 ' + fmt(r.old30.known) + "동 중 " + fmt(r.old30.count) + "동</div></div>" +
+          '<div class="kpi' + (r.pending ? " alert" : "") + '"><div class="label">구역 도형</div><div class="value">' + esc(r.pending || "최신") + '</div><div class="sub">도형 기준일 ' + esc(r.zone_gosi_date) + "</div></div></div>" +
+          '<p class="muted small" style="margin:8px 0 0"><a href="gosi.html?gosi=' + encodeURIComponent(r.id) + '">고시 상세</a> · <a href="index.html?gosi=' + encodeURIComponent(r.id) +
+          '">3D 지도</a> · <a href="gosi.html?gosi=' + encodeURIComponent(r.id) + '#draft">검토서 초안</a></p></div>';
+      }
     });
   }
 
@@ -679,7 +722,7 @@
     });
     document.getElementById("f-csv").addEventListener("click", function () {
       downloadCSV("빼곡_법안검토목록_" + stamp() + ".csv",
-        ["의안번호", "법안명", "소관위원회", "제안일", "심사 단계", "단계 날짜", "분야(자동 분류)", "분류 확인", "판정", "대상", "경계선", "비대상", "판정불가", "통과 가능성(신경망 추정)", "통과 확률(신경망 추정)", "진행", "의안정보시스템"],
+        ["의안번호", "법안명", "소관위원회", "제안일", "심사 단계", "단계 날짜", "분야(자동 분류)", "분류 확인", "판정", "대상", "경계선", "비대상", "판정불가", "통과 가능성(모델 추정)", "통과 확률(모델 추정)", "진행", "의안정보시스템"],
         filteredBills().map(function (b) {
           var d = D.demos[b.no];
           return [b.no, b.name, b.committee, b.date, b.stage || "", b.stage_date || "", fieldName(b.field), lowConf(b) ? "확인 필요" : "", d ? "판정함" : WAIT_LABEL[waitKind(b)]]
@@ -780,7 +823,7 @@
       " · " + stageTag(b, true) + " · " + fieldTag(b) + " · " + pgMark(b.no) +
       (D.demos[b.no] ? ' · <span class="tag' + (isAI(b.no) ? " wait" : " done") + '">기준 ' + esc(isAI(b.no) ? "AI 추출 · 담당자 검토 전" : "사람 추출") + "</span>" : "") + "</p>" + passLine(b);
   }
-  // 통과 가능성: notebooks/pass_prediction.ipynb 의 신경망 추정 (21대 국회 처리 결과로 학습)
+  // 통과 가능성: notebooks/pass_prediction.ipynb 의 모델 추정 (21대 국회 처리 결과로 학습)
   // 확률은 3단계(낮음·보통·높음)로 묶어 보여 준다. 구간 경계와 구간별 실제 반영 비율은 노트북 10-3절
   // (시간 분리 시험: 21대 먼저 낸 80%로 학습 → 나중에 낸 20%)에서 정해 bills.json 의 pass_tiers 로 들어온다
   function passTier(b) {
@@ -802,7 +845,7 @@
   function passCell(b) {
     var t = passTier(b);
     if (!t) return esc(passPct(b));
-    return '<span class="pass-tier pass-' + ({ 낮음: "lo", 보통: "mid", 높음: "hi" }[t.name] || "mid") + '" title="신경망 추정 ' +
+    return '<span class="pass-tier pass-' + ({ 낮음: "lo", 보통: "mid", 높음: "hi" }[t.name] || "mid") + '" title="모델 추정 ' +
       Math.round(b.pass_prob * 100) + "% · 비슷한 과거 법안 반영률 " + Math.round(t.actual_rate * 100) + '%">' + esc(tierLabel(t)) +
       ' <span class="muted small">' + Math.round(t.actual_rate * 100) + "%</span></span>";
   }
@@ -810,17 +853,17 @@
     if (b.pass_prob == null) return "";
     var t = passTier(b);
     var head = t ? "통과 가능성 " + tierText(t) : "통과 가능성 " + passPct(b);
-    var tip = "신경망 추정 확률 " + Math.round(b.pass_prob * 100) + "%" +
+    var tip = "모델 추정 확률 " + Math.round(b.pass_prob * 100) + "%" +
       (t ? " · 구간과 실제 반영률은 21대 나중에 낸 법안(먼저 낸 법안으로 학습한 시간 분리 시험)에서 정함" : "");
     return '<p class="small muted" style="margin-top:-6px" title="' + esc(tip) + '">' + esc(head) +
-      " · 신경망 추정 · 제안한 날 알 수 있는 정보만 사용 · 21대 국회 처리 결과로 학습 · 법안의 좋고 나쁨과 무관</p>";
+      " · 모델 추정 · 제안한 날 알 수 있는 정보만 사용 · 21대 국회 처리 결과로 학습 · 법안의 좋고 나쁨과 무관</p>";
   }
   // 분야 분류에 쓰는 모델 (노트북이 검증 성적이 높은 쪽을 고름)
   function fieldModelText() {
     var m = D.fieldModel || {};
-    var name = m.model === "logreg" ? "자체 학습 로지스틱 회귀" : m.model === "nn" ? "자체 Keras 신경망" : "자체 학습 모델";
+    var name = m.model === "logreg" ? "로지스틱 회귀 모델" : m.model === "nn" ? "다층 분류 모델" : "분류 모델";
     return m.cv_mean_logreg != null && m.cv_mean_nn != null
-      ? name + " (검증 정확도 로지스틱 회귀 " + m.cv_mean_logreg.toFixed(3) + " · 신경망 " + m.cv_mean_nn.toFixed(3) + ", 높은 쪽 사용)" : name;
+      ? name + " (검증 정확도 로지스틱 회귀 " + m.cv_mean_logreg.toFixed(3) + " · 다층 모델 " + m.cv_mean_nn.toFixed(3) + ", 높은 쪽 사용)" : name;
   }
   function isAI(no) { return /^AI/.test((D.demos[no] && D.demos[no].method) || ""); }
   // 판정한 법안의 기준 추출 방법 요약 (예: "사람 추출 2건 · AI 추출 24건(검토 전)")

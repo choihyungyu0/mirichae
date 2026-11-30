@@ -337,7 +337,7 @@
 
   function buildingCard(p) {
     var demo = currentDemo();
-    // 값 출처: 브이월드 → 건축물대장 표제부(p.reg 에 채운 속성 이름) → 그래도 비면 신경망 추정(참고용)
+    // 값 출처: 브이월드 → 건축물대장 표제부(p.reg 에 채운 속성 이름) → 그래도 비면 모델 추정(참고용)
     function src(attr, html) {
       return p.reg && p.reg.indexOf(attr) >= 0 ? html + ' <span class="muted">(건축물대장 표제부)</span>' : html;
     }
@@ -353,14 +353,14 @@
     if (!("strct_cd" in p)) rows.splice(4, 1);
     // 세대수는 건축물대장 표제부에만 있어(동별 값) 있을 때만 보인다
     if (!Judge.isEmpty(p.hhld_cnt)) rows.splice(5, 0, ["세대수", src("hhld_cnt", fmt(p.hhld_cnt) + "세대")]);
-    // 속성이 빈 건물: 신경망 추정 구간 (notebooks/building_imputation.ipynb). 판정에는 쓰지 않음
+    // 속성이 빈 건물: 모델 추정 구간 (notebooks/building_imputation.ipynb). 판정에는 쓰지 않음
     // [속성, 구간 이름 키, 확률 키, 카드 이름, 넣을 자리(그 속성 줄 바로 아래)]
-    // 방법(est_*_m)은 노트북이 대상마다 더 잘 맞는 쪽으로 고름: 신경망 또는 이웃 8동 다수결
+    // 방법(est_*_m)은 노트북이 대상마다 더 잘 맞는 쪽으로 고름: 모델 또는 이웃 8동 다수결
     [["useapr_day", "est_year", "est_year_p", "추정 사용승인 연대", 4, "est_year_m"],
      ["grnd_flr", "est_flr", "est_p", "추정 지상층수", 3, "est_flr_m"],
      ["totalarea", "est_area", "est_area_p", "추정 연면적", 2, "est_area_m"]].forEach(function (e) {
       if (!Judge.isEmpty(p[e[0]]) || Judge.isEmpty(p[e[1]])) return;
-      var how = p[e[5]] === "이웃 8동 다수결" ? "이웃 8동 다수결" : "신경망 추정";
+      var how = p[e[5]] === "이웃 8동 다수결" ? "이웃 8동 다수결" : "모델 추정";
       rows.splice(e[4], 0, [e[3], esc(p[e[1]]) +
         ' <span class="muted">(' + how + (p[e[2]] ? " " + Math.round(p[e[2]] * 100) + "%" : "") +
         ", 참고용 · 판정에 쓰지 않음)</span>"]);

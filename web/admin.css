@@ -248,7 +248,7 @@ table.dt { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .tag.wait.crit { color: var(--warn); border-color: var(--warn-line); background: var(--warn-soft); }
 .tag.check { border-color: var(--warn-line); background: var(--warn-soft); color: var(--warn); font-weight: 600; }
 .tag .sub { color: var(--muted); }
-/* 통과 가능성 3단계 (신경망 추정). 색은 약하게: 법안의 좋고 나쁨이 아니라 추정 구간 */
+/* 통과 가능성 3단계 (모델 추정). 색은 약하게: 법안의 좋고 나쁨이 아니라 추정 구간 */
 .pass-tier { white-space: nowrap; }
 .pass-tier.pass-hi { color: var(--accent-ink); font-weight: 600; }
 .pass-tier.pass-mid { color: var(--ink-2); }
@@ -268,7 +268,7 @@ table.dt { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .near-more { margin: 8px 0 0; }
 .near-dist { margin: 10px 0 0; }
 
-/* 상황판: 다음 주 예상 발의량 (RNN 추정, 참고용) */
+/* 상황판: 다음 주 예상 발의량 (모델 추정, 참고용) */
 .vol-card { margin-top: 16px; }
 .vol-body { display: grid; grid-template-columns: minmax(150px, auto) minmax(0, 1fr); gap: 16px; align-items: center; margin: 8px 0 4px; }
 .vol-chart { display: block; width: 100%; max-width: 520px; height: auto; justify-self: end; }
@@ -569,3 +569,8 @@ body.ask-full-on { overflow: hidden; }
 .sim-list { list-style: none; margin: 8px 0 0; padding: 0; }
 .sim-list li { padding: 7px 0; border-bottom: 1px solid var(--line); }
 .sim-list li:last-child { border-bottom: 0; }
+
+/* 작은 화면: 하단 띠(30px) 안에 질의 도우미 버튼이 들어가게 (버튼이 띠보다 커서 화면 아래로 2~3px 넘쳤음) */
+@media (max-width: 760px) {
+  .status .ask-fab { padding-top: 3px; padding-bottom: 3px; line-height: 1.2; }
+}

@@ -34,6 +34,8 @@ const CHECK_ONLY = process.argv.includes("--check");
 
 // BR-T1 금지어 (판정 표현). 이 목록은 빌드 스크립트에만 둔다 (화면 파일에 두면 검사에 걸림)
 const FORBIDDEN = ["위법", "불법 건축물", "불법건축물", "강제", "철거 대상"];
+// 화면에 쓰지 않는 모델·학습 관련 표현 (BR-T1 에 더함). 법안 제안이유 같은 원문 인용은 검사하지 않는다
+const TRAIN_WORDS = ["SimpleRNN", "신경망", "직접 학습", "수업", "과제"];
 
 // ---------------------------------------------------------------- 읽기 도우미
 function readJson(p) { return JSON.parse(fs.readFileSync(p, "utf8")); }
@@ -137,6 +139,18 @@ if (!CHECK_ONLY) {
       });
       judgeG[g.seq] = { 대상: tgt, 경계선: near, 판정불가: [], reasons };
       item.by_emd = byEmd({ 대상: tgt, 경계선: near, 판정불가: [] });
+      // 대상 건물 구성: 주용도 상위 3개, 사용승인 연대별 동수 (0인 항목은 넣지 않음)
+      const useCnt = {}, decCnt = {};
+      tgt.forEach((i) => {
+        const p = feats[i].properties;
+        if (p.main_purps_cd) { const n = Judge.useName(p.main_purps_cd); useCnt[n] = (useCnt[n] || 0) + 1; }
+        if (p.useapr_day) { const y = Number(String(p.useapr_day).slice(0, 4)); const d = y < 1970 ? "1960년대 이전" : (Math.floor(y / 10) * 10) + "년대"; decCnt[d] = (decCnt[d] || 0) + 1; }
+      });
+      item.profile = {
+        use_top: Object.keys(useCnt).sort((a, b) => useCnt[b] - useCnt[a]).slice(0, 3).map((k) => ({ name: k, count: useCnt[k] })),
+        use_kinds: Object.keys(useCnt).length,
+        decades: Object.keys(decCnt).sort().map((k) => ({ decade: k, count: decCnt[k] })),
+      };
       const src = sources[g.no];
       const ext = extract(src.text);
       ext.forEach((e) => { e.check = Check.contains(src.text, e.evidence); });
@@ -334,6 +348,18 @@ if (!CHECK_ONLY) {
       o.conclusion = "남구 " + fmt(mProps.length) + "동 중 대상 " + fmt(c.대상) + "동, 경계선 " + fmt(c.경계선) + "동, 판정불가 " + fmt(c.판정불가) + "동";
       if (d.max_totalarea !== undefined) o.max_totalarea = Math.round(maxArea);
       if (d.candidates_2f_plus !== undefined) o.candidates_2f_plus = twoF;
+      // 남구 건물이 모두 판정불가: 이유 (필요 속성 없음: ○○ / 시행령 위임: ○○)
+      if (c.판정불가 === mProps.length) {
+        const why = {};
+        Object.keys(Judge.countAll(mProps, d.rule).reasons).forEach((k) => {
+          const r = k.split("|")[1] || "";
+          let m = r.match(/^속성 없음\((.+)\)$/);
+          if (m) why["필요 속성 없음: " + m[1]] = 1;
+          m = r.match(/^시행령 위임\((.+)\)$/);
+          if (m) why["시행령 위임: " + m[1]] = 1;
+        });
+        o.unknown_why = Object.keys(why).join(", ") || "필요 속성 없음";
+      }
       return o;
     }),
   };
@@ -395,7 +421,11 @@ Object.values(draftsW).forEach((d) => {
     const r = Check.compare(s.text, inputs.concat(d.sentences.flatMap((x) => x.evidence.map((e) => e.text))));
     if (!r.pass) failures.push(`BR-A1 ${d.no} 초안 문장에 입력에 없는 값 ${r.missing.join(",")}: ${s.text}`);
     s.evidence.filter((e) => e.kind === "원문").forEach((e) => {
-      if (!Check.contains(gosiW.find((g) => g.id === d.gosi).source.text, e.text)) failures.push(`BR-A1 ${d.no} 원문 근거가 원문에 없음: ${e.text}`);
+      // 「이전 고시 이력: 발췌1, 발췌2」처럼 여러 발췌를 묶은 근거는 발췌마다 원문에 있는지 본다
+      const parts = e.text.startsWith("이전 고시 이력: ") ? e.text.slice(10).split(", ") : [e.text];
+      parts.forEach((q) => {
+        if (!Check.contains(gosiW.find((g) => g.id === d.gosi).source.text, q)) failures.push(`BR-A1 ${d.no} 원문 근거가 원문에 없음: ${q}`);
+      });
     });
   });
 });
@@ -403,9 +433,9 @@ Object.values(draftsW).forEach((d) => {
 // ---- BR-T1 금지어: 화면 파일과 화면 데이터 (고시 원문 인용 source.text·evidence 는 제외)
 function scan(label, text) {
   text = text.replace(/이행강제금/g, "");   // 법령 용어(법안 제목 인용)는 판정 표현이 아님 (docs/decisions.md)
-  FORBIDDEN.forEach((w) => { if (text.includes(w)) failures.push(`BR-T1 금지어 「${w}」: ${label}`); });
+  FORBIDDEN.concat(TRAIN_WORDS).forEach((w) => { if (text.includes(w)) failures.push(`BR-T1 금지어 「${w}」: ${label}`); });
 }
-["index.html", "admin.html", "gosi.html", "app.js", "admin.js", "gosi.js", "actions.js", "vworld.js"].filter((f) => fs.existsSync(path.join(WEB, f)))
+["index.html", "admin.html", "gosi.html", "app.js", "admin.js", "gosi.js", "actions.js", "vworld.js", "region.js", "admin.css", "style.css", "gosi.css"].filter((f) => fs.existsSync(path.join(WEB, f)))
   .forEach((f) => scan("web/" + f, fs.readFileSync(path.join(WEB, f), "utf8")));
 scan("web/data/demo_rules.json", JSON.stringify(demoW.demos.map((d) => ({ t: d.title, n: d.rule_note, c: d.conclusion }))));
 fs.readdirSync(path.join(WEB, "namgu")).filter((f) => /\.(html|js|css)$/.test(f)).forEach((f) => scan("web/namgu/" + f, fs.readFileSync(path.join(WEB, "namgu", f), "utf8")));
