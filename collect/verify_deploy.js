@@ -16,7 +16,7 @@ const path = require("path");
 
 const CHROME = process.env.CHROME || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const BASE = process.env.BASE || "https://mirichae.vercel.app/";
-const OUT = path.resolve(__dirname, "..", "docs", "screens_deploy");
+const OUT = path.resolve(__dirname, "..", "docs", process.env.OUT_DIR || "screens_deploy");
 const DL = fs.mkdtempSync(path.join(os.tmpdir(), "mirichae-dl-"));
 const PORT = 9335;
 const REP = "624563";
@@ -85,6 +85,9 @@ async function main() {
   try {
     for (let n = 0; n < 40; n++) { await sleep(250); if (await fetch("http://127.0.0.1:" + PORT + "/json/version").then(() => true).catch(() => false)) break; }
     const p = await open(PC);
+    // 첫 방문 둘러보기가 캡처를 가리지 않게 본 것으로 표시 (둘러보기 장면은 collect/verify_tour.js 가 따로 찍음)
+    await p.go("gosi.html", 1500);
+    await p.ev("(function(){try{localStorage.setItem('mirichae.tourSeen','1')}catch(e){}})()");
     say("1. 상황판");
     await p.go("admin.html?shot=1#/", 5000);
     say("   대표 사례 카드: " + await p.ev("!!document.getElementById('rep-case')") + ", 이번 주 고시: " + await p.ev("!!document.getElementById('gosi-week')"));
@@ -96,8 +99,9 @@ async function main() {
     const repHref = await p.ev("(document.querySelector('.gosi-list a[href=\"?gosi=" + REP + "\"]')||{}).textContent||''");
     say("   목록의 대표 사례: " + repHref.trim().slice(0, 40));
     await p.go("gosi.html?gosi=" + REP, 3000);
-    await p.shot("02_gosi_rep");
-    await p.shot("03_gosi_check_table", true);
+    await p.shot("02_gosi_summary");
+    await p.go("gosi.html?gosi=" + REP + "&tab=check", 2500);
+    await p.shot("03_gosi_check");
     say("3. 3D 지도 (index.html?gosi=" + REP + ")");
     await p.go("index.html?gosi=" + REP, 45000);
     if (p.events.dialogs.length) { stop = "브이월드 경고창: " + p.events.dialogs.join(" / "); throw new Error(stop); }
@@ -127,8 +131,12 @@ async function main() {
     const draftLink = await p.ev("(document.querySelector('.lm-popup a[href*=\"#draft\"]')||{}).href||''");
     say("5. 검토서 (카드의 링크: " + draftLink.replace(BASE, "/") + ")");
     await p.go("gosi.html?gosi=" + REP + "#draft", 3000);
-    const badge = await p.ev("(document.querySelector('#draft h3 .tag')||{}).textContent||''");
-    say("   초안 배지: " + badge);
+    const badge = await p.ev("(document.querySelector('.draft-meta')||{}).textContent||''");
+    say("   초안 표시: " + badge);
+    // 첫 문장 각주를 펼친 장면
+    await p.ev("(function(){var b=document.querySelector('.fn');if(b)b.click()})()");
+    await sleep(500);
+    say("   각주 펼침: " + await p.ev("!!document.querySelector('.fn-body:not([hidden])')"));
     await p.shot("06_draft");
     say("6. 한글 내려받기");
     await p.ev("document.getElementById('btn-hwpx').click()");

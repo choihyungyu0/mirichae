@@ -1,0 +1,37 @@
+/* 미리채 둘러보기 (스포트라이트 투어) · 지도·행정 화면·고시 화면이 함께 씀 */
+.help-btn {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2, #c9d0da); background: #fff;
+  color: var(--ink, #102038); font: inherit; font-weight: 700; cursor: pointer; line-height: 1; flex: none;
+}
+.help-btn:hover { background: var(--bg, #f4f6f8); }
+.mt-layer { position: fixed; inset: 0; z-index: 2147483000; }   /* 지도 범례·브이월드 단추보다 위 */
+.mt-shade { position: fixed; inset: 0; background: rgba(16, 32, 56, 0.55); }
+.mt-hole {
+  position: fixed; border-radius: 8px; box-shadow: 0 0 0 9999px rgba(16, 32, 56, 0.55); outline: 2px solid #fff;
+  transition: left .2s, top .2s, width .2s, height .2s; pointer-events: none;
+}
+.mt-layer.has-hole .mt-shade { display: none; }
+.mt-pop {
+  position: fixed; width: 340px; max-width: calc(100vw - 32px); background: #fff; color: var(--ink, #102038);
+  border-radius: 12px; padding: 16px 16px 16px; box-shadow: 0 16px 40px rgba(16, 32, 56, 0.28); font-size: 15px; line-height: 1.6;
+}
+.mt-pop .mt-step { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: var(--accent, #0d6670); }
+.mt-pop h3 { margin: 0 0 8px; font-size: 17px; line-height: 1.4; }
+.mt-pop p.mt-text { margin: 0; color: var(--ink-2, #3c4a5e); }
+.mt-dots { display: flex; gap: 6px; margin: 16px 0 0; }
+.mt-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-2, #c9d0da); }
+.mt-dots i.on { background: var(--ink, #102038); }
+.mt-nav { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.mt-nav .sp { flex: 1; }
+.mt-nav button { font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; padding: 8px 16px; cursor: pointer; border: 1px solid var(--line-2, #c9d0da); background: #fff; color: var(--ink, #102038); }
+.mt-nav button.mt-next { background: var(--ink, #102038); border-color: var(--ink, #102038); color: #fff; }
+.mt-nav button.mt-skip { border: 0; padding: 8px 4px; color: var(--muted, #5d6878); font-weight: 500; }
+.mt-nav button:disabled { opacity: .4; cursor: default; }
+.mt-nav button:focus-visible { outline: 2px solid var(--accent, #0d6670); outline-offset: 2px; }
+.mt-wait { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line-2, #c9d0da); border-top-color: var(--ink, #102038); border-radius: 50%; animation: mt-spin 0.8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+@keyframes mt-spin { to { transform: rotate(360deg); } }
+/* 작은 화면: 말풍선을 하단 시트로 */
+@media (max-width: 760px) {
+  .mt-pop { left: 0 !important; right: 0; bottom: 0; top: auto !important; width: auto; max-width: none; border-radius: 16px 16px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+}
+@media print { .mt-layer { display: none !important; } }
