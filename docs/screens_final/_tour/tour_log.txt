@@ -1,6 +1,6 @@
-[PC] 1 / 7 「이번 주 고시」 admin.html?tour=1 · 대상 잡힘 · 말풍선 · 점 7
+[PC] 1 / 7 「이번 주 결론」 admin.html?tour=1 · 대상 잡힘 · 말풍선 · 점 7
 [PC]   1단계 「이전」 꺼짐: true
-[PC] 2 / 7 「대표 사례」 admin.html?tour=1 · 대상 잡힘 · 말풍선 · 점 7
+[PC] 2 / 7 「고시 카드」 admin.html?tour=1 · 대상 잡힘 · 말풍선 · 점 7
 [PC]   이전 → 1 / 7
 [PC] 3 / 7 「결론부터 봅니다」 gosi.html?gosi=624563 · 대상 잡힘 · 말풍선 · 점 7
 [PC] 4 / 7 「원문 대조」 gosi.html?gosi=624563&tab=check · 대상 잡힘 · 말풍선 · 점 7
@@ -13,10 +13,10 @@
 [PC] ESC: 닫힘
 [PC] ? 버튼: 1 / 7
 [PC] 건너뛰기: 닫힘
-[PC] 스크립트 오류: 없음
-[375] 1 / 7 「이번 주 고시」 admin.html?tour=1 · 대상 잡힘 · 하단 시트 · 점 7
+[PC] 스크립트 오류: Uncaught TypeError: Cannot read properties of undefined (reading 'scene') 
+[375] 1 / 7 「이번 주 결론」 admin.html?tour=1 · 대상 잡힘 · 하단 시트 · 점 7
 [375]   1단계 「이전」 꺼짐: true
-[375] 2 / 7 「대표 사례」 admin.html?tour=1 · 대상 잡힘 · 하단 시트 · 점 7
+[375] 2 / 7 「고시 카드」 admin.html?tour=1 · 대상 잡힘 · 하단 시트 · 점 7
 [375]   이전 → 1 / 7
 [375] 3 / 7 「결론부터 봅니다」 gosi.html?gosi=624563 · 대상 잡힘 · 하단 시트 · 점 7
 [375] 4 / 7 「원문 대조」 gosi.html?gosi=624563&tab=check · 대상 잡힘 · 하단 시트 · 점 7

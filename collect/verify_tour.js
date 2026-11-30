@@ -31,7 +31,10 @@ async function tab(vp) {
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
     if (m.id && wait[m.id]) { wait[m.id](m); delete wait[m.id]; return; }
-    if (m.method === "Runtime.exceptionThrown") errors.push(m.params.exceptionDetails.text + " " + ((m.params.exceptionDetails.exception || {}).description || "").split("\n")[0]);
+    if (m.method === "Runtime.exceptionThrown") {   // 오류 문장 + 난 곳(파일:줄)
+      const d = m.params.exceptionDetails, f = d.stackTrace && d.stackTrace.callFrames[0];
+      errors.push(d.text + " " + ((d.exception || {}).description || "").split("\n")[0] + " @ " + ((f && f.url) || d.url || "").split("/").pop().split("?")[0] + ":" + ((f ? f.lineNumber : d.lineNumber) + 1));
+    }
     if (m.method === "Page.javascriptDialogOpening") { errors.push("경고창: " + m.params.message); send("Page.handleJavaScriptDialog", { accept: true }); }
   };
   const send = (method, params) => new Promise((res) => { const i = ++id; wait[i] = res; ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
