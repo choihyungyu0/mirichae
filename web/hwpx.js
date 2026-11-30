@@ -1,5 +1,5 @@
 /*
- * 미리채 — 최소 구조 HWPX(한글 문서) 만들기
+ * 미리채 · 최소 구조 HWPX(한글 문서) 만들기
  * 온지붕(slate-roof-gyeongsan) web/app/admin/hwpx.ts 를 빌드 도구 없는 자바스크립트로 옮김.
  * 표 없이 문단만 쓴다. 필요할 때 JSZip(cdnjs)을 불러온다.
  *

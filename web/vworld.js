@@ -1,5 +1,5 @@
 /*
- * 미리채 — 브이월드 WebGL 3D 지도 (버전 3.0)
+ * 미리채 · 브이월드 WebGL 3D 지도 (버전 3.0)
  *
  * 브이월드 3D 건물 모델 위에 대상 지역(대구 남구) 건물 바닥면을 판정·노후도 색으로 덧칠한다.
  * 브이월드 3.0은 Cesium 기반이라 ws3d.viewer(Cesium Viewer)와 Cesium 문법을 그대로 쓴다.
@@ -321,6 +321,26 @@
 
     function recolor(colorOf) { if (layer) layer.recolor(colorOf); }
 
+    // 범위 bb=[minx,miny,maxx,maxy] 를 남쪽에서 비스듬히 내려다보게 카메라를 옮긴다 (둘러보기·다시 맞추기)
+    function view(bb) {
+      if (!viewer || !bb) return;
+      var cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2;
+      var span = Math.max((bb[2] - bb[0]) * 90000, (bb[3] - bb[1]) * 111000);
+      var pitch = -38, h = Math.max(600, Math.min(6000, span * 0.9));
+      var back = h / Math.tan((-pitch * Math.PI) / 180) / 111000;
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(cx, cy - back, h),
+        orientation: { heading: 0, pitch: Cesium.Math.toRadians(pitch), roll: 0 }, duration: 0.8,
+      });
+    }
+    // 경위도·높이 → 지도 안 화면 좌표 {x, y} (못 구하면 null)
+    function toScreen(lon, lat, h) {
+      if (!viewer) return null;
+      var T = Cesium.SceneTransforms, f = T.wgs84ToWindowCoordinates || T.worldToWindowCoordinates;
+      var p = f(viewer.scene, Cesium.Cartesian3.fromDegrees(lon, lat, h || 0));
+      return p ? { x: p.x, y: p.y } : null;
+    }
+
     // 고시 구역 경계선 (실선). features: GeoJSON Feature 목록, 빈 배열이면 지움
     var zoneEnts = [];
     function setZones(features, color) {
@@ -362,7 +382,7 @@
       viewer.scene.requestRender();
     }
 
-    return { ready: ready, add: add, recolor: recolor, setBadges: setBadges, setZones: setZones, classify: function () { return classify; } };
+    return { ready: ready, add: add, recolor: recolor, setBadges: setBadges, setZones: setZones, view: view, toScreen: toScreen, classify: function () { return classify; } };
   }
 
   global.VWorldMap = { create: create, BuildingLayer: BuildingLayer };

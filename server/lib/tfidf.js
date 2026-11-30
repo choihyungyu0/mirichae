@@ -1,6 +1,6 @@
 // 자동 생성 파일: web/tfidf.js 의 복사본이다. 여기를 고치지 말고 web/tfidf.js 를 고친 뒤 node server/scripts/sync-tfidf.js 를 실행할 것.
 /*
- * 미리채 — 비슷한 법안 찾기 (단어 유사도, TF-IDF)
+ * 미리채 · 비슷한 법안 찾기 (단어 유사도, TF-IDF)
  *
  * 화면(web/admin.html)과 서버(server/lib/tfidf.js, 자동 복사본)가 같은 계산을 쓴다.
  * 의미 검색(pgvector, Supabase)이 안 될 때의 대체 방법이다.

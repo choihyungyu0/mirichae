@@ -1,5 +1,5 @@
 /*
- * 미리채 남구판 — 화면
+ * 미리채 남구판 · 화면
  *
  * 화면(WF): weekly 주간 보고 · gosi 고시 · bill 법안 · map 지도(+건물 카드) · draft 검토서 · dong 동별 요약 · std 산정 기준
  * 주소창 상태(NAV-02): ?tab=&gosi=&bill=&bld=  → 공유 링크로 같은 화면

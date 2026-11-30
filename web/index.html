@@ -9,6 +9,7 @@
   <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="actions.css" />
+  <link rel="stylesheet" href="tour.css" />
 </head>
 <body>
   <header class="top">
@@ -24,6 +25,7 @@
     <p class="tagline">고시·법안이 남구 어느 건물에 닿는지 미리 보는 건축 행정 도구</p>
     <div class="top-right">
       <span class="region-chip" title="대상 지역"><i class="dot" aria-hidden="true"></i><span>대구광역시 남구 · 건물 <b id="bldg-total">-</b>동</span></span>
+      <button type="button" class="help-btn" data-tour-help aria-label="사용법 다시 보기" title="사용법 다시 보기">?</button>
     </div>
   </header>
 
@@ -73,6 +75,7 @@
   <script src="hwpx.js"></script>
   <script src="actions.js"></script>
   <script src="vworld.js"></script>
+  <script src="tour.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

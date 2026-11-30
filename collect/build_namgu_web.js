@@ -35,7 +35,7 @@ const CHECK_ONLY = process.argv.includes("--check");
 // BR-T1 금지어 (판정 표현). 이 목록은 빌드 스크립트에만 둔다 (화면 파일에 두면 검사에 걸림)
 const FORBIDDEN = ["위법", "불법 건축물", "불법건축물", "강제", "철거 대상"];
 // 화면에 쓰지 않는 모델·학습 관련 표현 (BR-T1 에 더함). 법안 제안이유 같은 원문 인용은 검사하지 않는다
-const TRAIN_WORDS = ["SimpleRNN", "신경망", "직접 학습", "수업", "과제", "빼곡"];   // 빼곡: 옛 서비스 이름 (지금 이름은 미리채)
+const TRAIN_WORDS = ["SimpleRNN", "신경망", "직접 학습", "수업", "과제", "빼곡", "—", "–"];   // 대시 문자도 화면에 쓰지 않음   // 빼곡: 옛 서비스 이름 (지금 이름은 미리채)
 
 // ---------------------------------------------------------------- 읽기 도우미
 function readJson(p) { return JSON.parse(fs.readFileSync(p, "utf8")); }
@@ -443,7 +443,7 @@ function scan(label, text) {
   text = text.replace(/이행강제금/g, "");   // 법령 용어(법안 제목 인용)는 판정 표현이 아님 (docs/decisions.md)
   FORBIDDEN.concat(TRAIN_WORDS).forEach((w) => { if (text.includes(w)) failures.push(`BR-T1 금지어 「${w}」: ${label}`); });
 }
-["index.html", "admin.html", "gosi.html", "app.js", "admin.js", "gosi.js", "actions.js", "vworld.js", "region.js", "admin.css", "style.css", "gosi.css", "actions.css", "cloud.js", "config.js", "hwpx.js", "judge.js", "similar.js", "tfidf.js", "logo.svg"].filter((f) => fs.existsSync(path.join(WEB, f)))
+["index.html", "admin.html", "gosi.html", "app.js", "admin.js", "gosi.js", "actions.js", "vworld.js", "region.js", "admin.css", "style.css", "gosi.css", "actions.css", "cloud.js", "config.js", "hwpx.js", "judge.js", "similar.js", "tfidf.js", "logo.svg", "tour.js", "tour.css"].filter((f) => fs.existsSync(path.join(WEB, f)))
   .forEach((f) => scan("web/" + f, fs.readFileSync(path.join(WEB, f), "utf8")));
 scan("web/data/demo_rules.json", JSON.stringify(demoW.demos.map((d) => ({ t: d.title, n: d.rule_note, c: d.conclusion }))));
 fs.readdirSync(path.join(WEB, "namgu")).filter((f) => /\.(html|js|css)$/.test(f)).forEach((f) => scan("web/namgu/" + f, fs.readFileSync(path.join(WEB, "namgu", f), "utf8")));

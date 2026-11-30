@@ -1,4 +1,4 @@
-/* 미리채 남구판 — 종이색 바탕, 잉크색 글자, 강조 1색(남색). 판정 4색은 지도·범례·건수에서만 */
+/* 미리채 남구판 · 종이색 바탕, 잉크색 글자, 강조 1색(남색). 판정 4색은 지도·범례·건수에서만 */
 @font-face {
   font-family: "Pretendard";
   src: url("../fonts/PretendardVariable.woff2") format("woff2-variations");

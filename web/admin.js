@@ -1,5 +1,5 @@
 /*
- * 미리채 — 행정 화면
+ * 미리채 · 행정 화면
  *
  * 사각119·온지붕·필지 블랙박스의 행정 화면 구성을 법안 검토 업무에 맞게 옮겼다.
  *   - 역할(법안 검토 담당 / 결재·관리 / 관내 총괄): 첫 화면과 상황판 카드만 바꿈. 권한 차이 없음
@@ -565,8 +565,8 @@
       html += '<table class="dt"><thead><tr><th>고시</th><th>변경</th><th class="num">대상</th><th class="num">확인 필요</th></tr></thead><tbody>' +
         fresh.concat(judged).map(function (g) {
           return '<tr><td class="title"><a href="gosi.html?gosi=' + encodeURIComponent(g.id) + '">' + esc(g.zone || g.title) + "</a>" +
-            (g.role ? ' <span class="tag' + (g.role === "대표" ? " done" : "") + '">' + esc(g.role) + " 사례</span>" : "") +
-            (g.pending ? ' <span class="tag wait" title="구역 도형 고시일이 이번 고시보다 이릅니다">반영 대기</span>' : "") +
+            (g.role === "대표" ? ' <span class="b-rep">대표 사례</span>' : "") +
+            (g.pending ? ' <span class="b-wait" title="구역 도형 기준일이 이번 고시보다 이릅니다">반영 대기</span>' : "") +
             '<div class="muted small">' + esc(g.no) + " · " + esc(g.date) + '</div></td><td>' + esc(g.change) + "</td>" +
             '<td class="num">' + (g.counts ? fmt(g.counts.대상) + "동" : "-") + '</td><td class="num">' + (g.counts ? fmt(g.counts.경계선) + "동" : "-") + "</td></tr>";
         }).join("") + "</tbody></table>" +
@@ -578,7 +578,7 @@
           '<span class="aside">' + esc(r.no) + " · " + esc(r.date) + "</span></h3>" +
           '<div class="kpis"><div class="kpi"><div class="label">대상 건물</div><div class="value">' + fmt(r.counts.대상) + '동</div><div class="sub">토지이용계획·구역 도형 모두 해당</div></div>' +
           '<div class="kpi"><div class="label">30년 이상</div><div class="value">' + (r.old30.pct == null ? "-" : r.old30.pct + "%") + '</div><div class="sub">사용승인일 있는 ' + fmt(r.old30.known) + "동 중 " + fmt(r.old30.count) + "동</div></div>" +
-          '<div class="kpi' + (r.pending ? " alert" : "") + '"><div class="label">구역 도형</div><div class="value">' + esc(r.pending || "최신") + '</div><div class="sub">도형 기준일 ' + esc(r.zone_gosi_date) + "</div></div></div>" +
+          '<div class="kpi"><div class="label">구역 도형' + (r.pending ? ' <span class="b-wait">반영 대기</span>' : "") + '</div><div class="value">' + esc(r.pending ? "갱신 전" : "최신") + '</div><div class="sub">도형 기준일 ' + esc(r.zone_gosi_date) + "</div></div></div>" +
           '<p class="muted small" style="margin:8px 0 0"><a href="gosi.html?gosi=' + encodeURIComponent(r.id) + '">고시 상세</a> · <a href="index.html?gosi=' + encodeURIComponent(r.id) +
           '">3D 지도</a> · <a href="gosi.html?gosi=' + encodeURIComponent(r.id) + '#draft">검토서 초안</a></p></div>';
       }
@@ -805,7 +805,7 @@
 
   function pager(page, pages, total) {
     if (pages <= 1) return "";
-    return '<div class="pager no-print"><span class="muted">' + fmt(total) + "건 중 " + fmt(page * PAGE + 1) + "–" +
+    return '<div class="pager no-print"><span class="muted">' + fmt(total) + "건 중 " + fmt(page * PAGE + 1) + "~" +
       fmt(Math.min(total, (page + 1) * PAGE)) + '</span><button type="button" class="btn ghost" data-page="' + (page - 1) + '"' +
       (page === 0 ? " disabled" : "") + ">이전</button><span>" + (page + 1) + " / " + pages +
       '</span><button type="button" class="btn ghost" data-page="' + (page + 1) + '"' + (page >= pages - 1 ? " disabled" : "") +
@@ -883,7 +883,7 @@
         return '<button type="button" data-pg="' + k + '"' + ro + (p.s === k ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + pgBadge(k) + "</button>";
       }).join("") + "</div>" +
       (p.t ? '<div class="muted small" style="margin-top:6px">마지막 변경 ' + when(p.t) + "</div>" : "") +
-      '</div><div><div class="field-label">인계 메모 (300자) — <b>이름·연락처·주소 등 개인정보를 넣지 마세요</b></div>' +
+      '</div><div><div class="field-label">인계 메모 (300자) · <b>이름·연락처·주소 등 개인정보를 넣지 마세요</b></div>' +
       '<textarea class="memo" id="pg-memo" maxlength="300"' + (ro ? " readonly" : "") + ' placeholder="예: 시행령 입법예고 나오면 용도 기준 다시 확인">' + esc(p.memo || "") + "</textarea>" +
       '<div class="pii-warn" id="pg-warn"></div>' +
       ((p.log && p.log.length) ? '<ul class="log">' + p.log.slice().reverse().map(function (l) {
@@ -1159,11 +1159,11 @@
     t("2. 적용 기준", "head");
     t("법안 원문: " + demo.source_text); t("적용 규칙: " + ruleText(demo.rule).join(" / ")); t("해석 메모: " + demo.rule_note); t("기준 추출: " + (demo.method || "사람 추출"));
     t("3. 판정 결과 (" + D.region + " " + fmt(D.total) + "동)", "head");
-    STATUSES.forEach(function (s) { t("· " + s + ": " + fmt(J.counts[s]) + "동 (" + pct(J.counts[s], D.total) + ") — " + R.means[s]); });
+    STATUSES.forEach(function (s) { t("· " + s + ": " + fmt(J.counts[s]) + "동 (" + pct(J.counts[s], D.total) + ") · " + R.means[s]); });
     t("결론: " + demo.conclusion);
     if (R.cs.total) t("확인 기록: " + fmt(R.cs.total) + "동 확인 · 맞음 " + fmt(R.cs.yes) + " · 아님 " + fmt(R.cs.no) + " · 적중률 " + R.cs.rate);
     t("4. 사유별 동수", "head");
-    sortedReasons(J).forEach(function (k) { var p = k.split("|"); t("· " + p[0] + " — " + p[1] + ": " + fmt(J.reasons[k]) + "동"); });
+    sortedReasons(J).forEach(function (k) { var p = k.split("|"); t("· " + p[0] + " · " + p[1] + ": " + fmt(J.reasons[k]) + "동"); });
     t("5. 한계와 유의사항", "head");
     R.limits.forEach(function (l) { t("· " + l); });
     if (R.memo) t("담당 메모: " + R.memo);
@@ -1269,18 +1269,18 @@
     html += "<h3>판정 규칙</h3>" +
       card("R-01", "대상", "채택", "추출한 기준(용도·연면적·층수·사용승인)을 모두 충족") +
       card("R-02", "경계선", "채택", "수치 기준의 90~100% (±10%), 사용승인 기준 1년 이내. 입법 사각지대 후보로 따로 셈") +
-      card("R-03", "판정불가 — 속성 없음", "채택", "기준에 쓰는 속성이 비어 있으면 판정하지 않음 (값 0도 빈 값으로 봄)") +
-      card("R-04", "판정불가 — 시행령 위임", "채택", "법률이 용도·규모를 대통령령에 넘긴 경우, 나머지 기준을 충족해도 확정하지 않음") +
+      card("R-03", "판정불가 · 속성 없음", "채택", "기준에 쓰는 속성이 비어 있으면 판정하지 않음 (값 0도 빈 값으로 봄)") +
+      card("R-04", "판정불가 · 시행령 위임", "채택", "법률이 용도·규모를 대통령령에 넘긴 경우, 나머지 기준을 충족해도 확정하지 않음") +
       card("R-05", "주용도 코드 대응", "확인필요", "법안 용어(예: 물류터미널)를 별표1 분류(18000 창고시설)로 옮김. 교차 확인에서 출처끼리 같아도 법령 분류와 다르면 확인 필요로 표시. 세부용도 코드가 없어 더 좁힐 수 없음");
     html += "<h3>검증</h3>";
     var checksHtml = judgedNos.map(function (no) {
       var d = D.demos[no];
-      return esc(no) + " " + esc(d.title) + ": 미리 계산 " + STATUSES.map(function (s) { return fmt(d.counts[s]); }).join(" / ") + " — 법안 상세를 열면 화면에서 다시 계산해 일치 여부를 표시";
+      return esc(no) + " " + esc(d.title) + ": 미리 계산 " + STATUSES.map(function (s) { return fmt(d.counts[s]); }).join(" / ") + " · 법안 상세를 열면 화면에서 다시 계산해 일치 여부를 표시";
     }).join("<br>");
     html += card("V-01", "판정 재현", "채택", "Python(collect/build_web_data.py)과 화면(judge.js)이 같은 규칙. 지도 화면도 열 때마다 콘솔에서 대조.<br>" + checksHtml) +
       card("V-02", "판정불가 비율", "참고", D.region + " " + fmt(D.total) + "동 중 건축물대장 미연계 약 " + D.regNaPct + "%(" + fmt(D.regNa) + "동). 판정한 법안마다 판정불가가 커지는 원인") +
       card("V-03", "분야 자동 분류 확신도", "참고", "확신도 0.9 이상 " + fmt(hi) + "건 · " + CONF_LOW + " 미만(분류 확인 필요) " + fmt(lo) + "건 (전체 " + fmt(D.bills.length) + "건). 낮은 법안은 분야 필터에서 빠지거나 잘못 들어갈 수 있음") +
-      card("V-04", "기준 추출", "보류", "판정한 법안 " + judgedNos.length + "건 — " + methodSummary() + ". AI 추출 건은 원문 문구·수치를 자동 대조했지만 담당자 검토 전. 나머지 " + fmt(D.bills.length - judgedNos.length) + "건은 AI 추출(원문 수치 자동 대조) 단계에서 판정 예정") +
+      card("V-04", "기준 추출", "보류", "판정한 법안 " + judgedNos.length + "건 · " + methodSummary() + ". AI 추출 건은 원문 문구·수치를 자동 대조했지만 담당자 검토 전. 나머지 " + fmt(D.bills.length - judgedNos.length) + "건은 AI 추출(원문 수치 자동 대조) 단계에서 판정 예정") +
       card("V-05", "질의 도우미 답의 숫자", "채택", "서버가 답에 나온 숫자를 근거 자료와 대조해, 근거에 없는 숫자는 경고로 표시");
     html += '<div id="xc-rules"><p class="muted small">기준 교차 확인을 불러오는 중…</p></div>';
     $view.innerHTML = html;
@@ -1324,12 +1324,37 @@
       "<li>질의 도우미는 AI 답변입니다. 답 아래 근거 법안을 반드시 확인하세요.</li>" +
       "<li>이 화면은 시연용으로 공개되어 있습니다. 도입 시에는 행정망 내부에서만 씁니다. 건물명·소유자 등 개인정보는 처음부터 수집하지 않습니다.</li>" +
       "</ul></div>" +
+      '<h3 id="ai-log-h">AI 처리 기록</h3><div id="ai-log"><p class="muted small">불러오는 중…</p></div>' +
       '<h3 id="intranet">행정망에 들일 때</h3><div class="table-wrap"><table class="dt"><thead><tr><th>항목</th><th>지금</th><th>행정망에서</th></tr></thead><tbody>' +
       '<tr><td>글꼴</td><td><span class="pg pg-done">완료</span> Pretendard 글꼴 파일을 화면과 함께 둠 (외부 글꼴 서버 안 씀)</td><td>그대로 사용</td></tr>' +
       "<tr><td>지도</td><td>브이월드 3D 지도 · 키가 없으면 OpenStreetMap 바탕의 가벼운 지도</td><td>행정망용 지도(기관 GIS) 또는 가벼운 지도로 교체 필요</td></tr>" +
       "<tr><td>질의 도우미</td><td>외부 AI 서버(OpenAI) 경유 · 지금 " + (prefs.ai ? "켜짐" : "꺼짐") + "</td><td>설정에서 끄거나, 기관이 허용한 AI로 교체</td></tr>" +
       "<tr><td>진행 기록 공유</td><td>이 브라우저에만 저장, 담당자끼리 CSV로 주고받음</td><td>함께 보려면 기관 내부 서버 필요</td></tr>" +
       "</tbody></table></div>";
+    fillAiLog();
+  }
+
+  // 고시 화면에서 뺀 처리 기록: 모델 이름, 처리일, 원문 대조 결과, 검토서 각주 번호의 뜻
+  function fillAiLog() {
+    Promise.all([getJSON("data/namgu/gosi.json"), getJSON("data/namgu/drafts.json")]).then(function (r) {
+      var box = document.getElementById("ai-log");
+      if (!box) return;
+      var G = r[0], Dr = r[1];
+      var read = G.filter(function (g) { return g.read; });
+      var model = read.length ? read[0].read.model : "";
+      var rej = read.reduce(function (a, g) { return a + (g.read.rejected || 0); }, 0);
+      var src = {};
+      read.forEach(function (g) { Object.keys(g.read.fields).forEach(function (k) { var s = g.read.fields[k].source; src[s] = (src[s] || 0) + 1; }); });
+      var drafts = Object.keys(Dr).map(function (k) { return Dr[k]; });
+      var ai = drafts.filter(function (d) { return d.status === "AI 초안"; });
+      box.innerHTML = '<div class="table-wrap"><table class="dt"><thead><tr><th>처리</th><th>모델</th><th>처리일</th><th>결과</th></tr></thead><tbody>' +
+        "<tr><td>고시 읽기 (구역명·변경 종류·대표 지번)</td><td>" + esc(model) + "</td><td>" + esc(read.length ? read[0].read.generated_at : "") + "</td><td>고시 " + fmt(read.length) +
+        "건 · 규칙·AI 일치 " + fmt(src["교차 일치"] || 0) + " · AI만 " + fmt(src.AI || 0) + " · 규칙만 " + fmt(src.규칙 || 0) + " · 원문과 맞지 않아 뺀 값 " + fmt(rej) + "</td></tr>" +
+        "<tr><td>검토서 초안 (시범 고시)</td><td>" + esc(ai.length ? ai[0].model : "") + "</td><td>" + esc(ai.length ? ai[0].generated_at : "") + "</td><td>AI 초안 " + fmt(ai.length) +
+        "건 · 기본 문장 " + fmt(drafts.length - ai.length) + "건 · 개조식·원문 대조·금지어 검사를 거친 것만 씀</td></tr>" +
+        "</tbody></table></div>" +
+        '<p class="muted small" style="margin:8px 0 0">검토서 문장 끝 번호는 초안을 만들 때 AI에 준 근거 목록(원문 문구·계산 결과)의 순서입니다. 고시 화면에서 번호를 누르면 그 근거가 펼쳐집니다.</p>';
+    }).catch(function () { var box = document.getElementById("ai-log"); if (box) box.innerHTML = '<p class="muted small">처리 기록을 불러오지 못했습니다.</p>'; });
   }
 
   // ---------------------------------------------------------------- 공통: 왼쪽 진행 카드 · 상태 바 · 개인정보 안내
@@ -1439,7 +1464,7 @@
         closeModal();
         location.hash = ROLES[prefs.role].start;
         route();
-        if (!prefs.toured) setTimeout(startTour, 300);
+        if (window.MirichaeTour && window.MirichaeTour.wanted()) window.MirichaeTour.start();
       });
     });
   }
@@ -1485,7 +1510,8 @@
     document.getElementById("tour-next").onclick = function () { tourAt++; showTour(); };
     document.getElementById("tour-skip").onclick = endTour;
   }
-  document.getElementById("tour-btn").addEventListener("click", function () { setMenuOpen(false); startTour(); });
+  // 설정의 「사용법 둘러보기」도 세 화면을 넘나드는 새 둘러보기(tour.js)를 연다. 예전 8단계 둘러보기(startTour)는 남겨 둠
+  document.getElementById("tour-btn").addEventListener("click", function () { setMenuOpen(false); if (window.MirichaeTour) window.MirichaeTour.start(); else startTour(); });
 
   // ---------------------------------------------------------------- 질의 도우미 (AI, 별도 서버)
   var askBill = null;
@@ -1854,7 +1880,8 @@
     document.getElementById("hdr-bldg").textContent = fmt(D.total);
     drawSideProgress();
     window.addEventListener("hashchange", route);
-    if (!prefs.role && SHOT) prefs.role = "review"; // 화면 찍기용: 창 없이 기본 역할 (저장 안 함)
+    // 화면 찍기용이거나 둘러보기가 돌 때: 역할 고르기 창 없이 기본 역할 (저장 안 함)
+    if (!prefs.role && (SHOT || (window.MirichaeTour && window.MirichaeTour.wanted()))) prefs.role = "review";
     if (!prefs.role) { route(); welcome(); }
     else {
       if (!location.hash || location.hash === "#") location.hash = ROLES[prefs.role].start;

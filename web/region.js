@@ -1,5 +1,5 @@
 /*
- * 미리채 — 지역 설정 (대구광역시 남구)
+ * 미리채 · 지역 설정 (대구광역시 남구)
  *
  * 지도·행정 화면·고시 화면이 함께 쓴다. 건물 수 같은 숫자는 여기 두지 않는다
  * (숫자는 data/demo_rules.json · data/namgu/numbers.json 에서 읽는다. 기준: data/namgu_numbers.json).

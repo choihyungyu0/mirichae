@@ -1,4 +1,4 @@
-/* 미리채 — 화면 로직 (브이월드 3D 지도, 실패 시 MapLibre GL JS 3D, 빌드 도구 없음) */
+/* 미리채 · 화면 로직 (브이월드 3D 지도, 실패 시 MapLibre GL JS 3D, 빌드 도구 없음) */
 (function () {
   "use strict";
 
@@ -155,6 +155,42 @@
   };
   ViewToggle.prototype.onRemove = function () {};
 
+  // 둘러보기(tour.js)가 쓰는 손잡이: 지도가 준비되면 ready 가 풀리고, 대표 구역으로 카메라를 맞추거나 건물 카드를 연다
+  var mapReadyResolve;
+  window.MirichaeMap = {
+    ready: new Promise(function (res) { mapReadyResolve = res; }),
+    focusZone: function () {
+      if (!state.gosi || !state.gosi.zone) return;
+      var bb = bboxOfGeom(state.gosi.zone.geometry);
+      if (engine === "vworld" && vmap && vmap.view) vmap.view(bb);
+      else if (map) map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 40, pitch: VIEW_3D.pitch, bearing: VIEW_3D.bearing, duration: 800 });
+    },
+    openSampleCard: function () {
+      if (!state.gosi) return;
+      var keys = Object.keys(state.gosi.m).filter(function (k) { return state.gosi.m[k] === "T"; }).map(Number);
+      // 구역 가운데에 가까운 대상 건물 (지도에서 잘 보이게)
+      var bb = state.gosi.zone ? bboxOfGeom(state.gosi.zone.geometry) : null;
+      var cx = bb ? (bb[0] + bb[2]) / 2 : 0, cy = bb ? (bb[1] + bb[3]) / 2 : 0;
+      keys.sort(function (a, b) {
+        var pa = centerOf(state.buildings.features[a].geometry), pb = centerOf(state.buildings.features[b].geometry);
+        return Math.hypot(pa[0] - cx, pa[1] - cy) - Math.hypot(pb[0] - cx, pb[1] - cy);
+      });
+      var i = keys[0];
+      if (i == null) return;
+      var c = centerOf(state.buildings.features[i].geometry);
+      if (engine === "vworld" && vmap && vmap.toScreen) {
+        // 브이월드가 스스로 카메라를 옮겼을 수 있어 구역에 다시 맞춘 뒤, 그 건물 위치에 카드를 연다
+        if (bb && vmap.view) vmap.view(bb);
+        setTimeout(function () {
+          var pos = vmap.toScreen(c[0], c[1], state.buildings.features[i].properties._h || 6);
+          showVWorldPopup(i, pos || { x: 40, y: 40 });
+        }, bb ? 1200 : 0);
+      } else if (map && window.maplibregl) {
+        new maplibregl.Popup({ maxWidth: "260px" }).setLngLat(c).setHTML(buildingCard(state.props[i])).addTo(map);
+      }
+    },
+  };
+
   function startMap(bnd) {
     renderEngineToggle();
     if (vmap) {
@@ -167,6 +203,7 @@
         if (state.gosi && state.gosi.zone && vmap.setZones) vmap.setZones([state.gosi.zone]);
         renderLegend();
         drawBadges();
+        mapReadyResolve();
       }).catch(function (err) {
         console.warn("브이월드 3D 지도를 쓰지 못해 기본 3D 지도로 표시합니다:", err.message);
         vmap = null;
@@ -376,7 +413,7 @@
       html += '<div class="verdict"><b style="color:' + (c === "T" ? STATUS_COLOR.대상 : c === "B" ? STATUS_COLOR.경계선 : "inherit") + '">' + st +
         "</b> · " + esc(g.item.zone) + (g.reasons[p._k] ? '<br><span class="muted">' + esc(g.reasons[p._k]) + "</span>" : "") + "</div>" +
         '<p class="small" style="margin:6px 0 0"><a href="gosi.html?gosi=' + encodeURIComponent(g.item.id) + '">고시 상세</a>' +
-        (c ? ' · <a href="gosi.html?gosi=' + encodeURIComponent(g.item.id) + '#draft">검토서 초안</a>' : "") + "</p>";
+        (c ? ' · <a href="gosi.html?gosi=' + encodeURIComponent(g.item.id) + '&tab=draft">검토서 초안</a>' : "") + "</p>";
     } else if (demo) {
       var r = Judge.judge(p, demo.rule);
       html += '<div class="verdict"><b style="color:' + STATUS_COLOR[r.status] + '">' + r.status +
@@ -463,8 +500,8 @@
   function stageBadge(b, withDate) {
     if (!b.stage) return "";
     var k = Judge.stageKind(b);
-    return '<span class="badge stage' + (k ? " " + k : "") + '" title="국회 심사 단계' + (b.stage_date ? " · " + esc(b.stage_date) : "") + '">' +
-      esc(b.stage) + (withDate && b.stage_date ? ' <span class="sub">' + esc(b.stage_date) + "</span>" : "") + "</span>";
+    return '<span class="meta-t" title="국회 심사 단계' + (b.stage_date ? " · " + esc(b.stage_date) : "") + '">' +
+      esc(b.stage) + (withDate && b.stage_date ? " " + esc(b.stage_date) : "") + "</span>";
   }
 
   function renderBills() {
@@ -477,13 +514,13 @@
       var badges = "";
       if (state.demos[b.no]) {
         var dd = state.demos[b.no], hit = dd.counts.대상 + dd.counts.경계선;
-        badges += '<span class="badge demo">판정' + (hit ? " · " + fmt(hit) + "동" : "") + "</span>";
+        badges += '<span class="meta-t strong">' + (hit ? fmt(hit) + "동" : "판정 0동") + "</span>";
       }
-      if (b.conf != null && b.conf < CONF_LOW) badges += '<span class="badge uncertain" title="자동 분류가 불확실합니다. 분야를 직접 확인하세요">분류 확인 필요</span>';
+      if (b.conf != null && b.conf < CONF_LOW) badges += '<span class="badge check" title="자동 분류가 불확실합니다. 분야를 직접 확인하세요">확인 필요</span>';
       return '<li tabindex="0" data-no="' + b.no + '"' + (state.selected === b.no ? ' class="active"' : "") + ">" +
         '<div class="b-name">' + esc(b.name) + "</div>" +
         '<div class="b-meta"><span>' + esc(b.date) + "</span><span>" + esc(b.committee) + "</span>" +
-        stageBadge(b) + '<span class="badge">' + esc(state.fields[b.field] || "미분류") + "</span>" + badges + "</div></li>";
+        stageBadge(b) + '<span class="meta-t">' + esc(state.fields[b.field] || "미분류") + "</span>" + badges + "</div></li>";
     }).join("") || '<li class="muted">조건에 맞는 법안이 없습니다.</li>';
   }
 
@@ -496,14 +533,14 @@
     el.innerHTML = '<button class="close" type="button" aria-label="닫기">×</button>' +
       '<p class="muted small" style="margin:0">' + esc(g.kind) + " · " + esc(g.no) + " · " + esc(g.date) + "</p>" +
       "<h3>" + esc(g.zone) + "</h3>" +
-      '<div class="b-meta"><span class="badge">' + esc(g.change) + "</span>" + (g.role ? '<span class="badge demo">' + esc(g.role) + " 사례</span>" : "") +
-      (g.pending ? '<span class="badge uncertain" title="구역 도형 고시일 ' + esc(g.zone_gosi_date) + '">반영 대기</span>' : "") + "</div>" +
-      '<div class="judge-box"><h4>구역 판정 (' + REGION_NAME + " 건물)</h4>" +
-      '<div class="counts"><div><b>' + fmt(g.counts.대상) + '</b><span><i style="background:' + STATUS_COLOR.대상 + '"></i>대상</span></div>' +
+      '<div class="b-meta"><span class="meta-t">' + esc(g.change) + "</span>" + (g.role === "대표" ? '<span class="badge rep">대표 사례</span>' : "") +
+      (g.pending ? '<span class="badge wait" title="구역 도형 기준일 ' + esc(g.zone_gosi_date) + '">반영 대기</span>' : "") + "</div>" +
+      '<p class="verdict-line">남구 건물 <b>' + fmt(g.counts.대상) + "동</b>에 닿습니다</p>" +
+      '<div class="judge-box plain"><div class="counts two"><div><b>' + fmt(g.counts.대상) + '</b><span><i style="background:' + STATUS_COLOR.대상 + '"></i>대상</span></div>' +
       '<div><b>' + fmt(g.counts.경계선) + '</b><span><i style="background:' + STATUS_COLOR.경계선 + '"></i>확인 필요</span></div></div>' +
       '<p class="note">토지이용계획 정비구역 속성과 브이월드 구역 도형이 모두 해당하면 대상, 하나만 해당하면 확인 필요입니다.' +
       (g.pending ? " 구역 도형은 " + esc(g.zone_gosi_date) + " 고시 기준이라 이번 고시 변경이 아직 반영되지 않았을 수 있습니다." : "") + "</p></div>" +
-      '<p><a href="gosi.html?gosi=' + encodeURIComponent(g.id) + '">고시 상세 · 원문 대조 표</a> · <a href="gosi.html?gosi=' + encodeURIComponent(g.id) + '#draft">검토서 초안</a></p>';
+      '<p><a href="gosi.html?gosi=' + encodeURIComponent(g.id) + '">고시 상세</a> · <a href="gosi.html?gosi=' + encodeURIComponent(g.id) + '&tab=check">원문 대조</a> · <a href="gosi.html?gosi=' + encodeURIComponent(g.id) + '&tab=draft">검토서 초안</a></p>';
     el.classList.remove("hidden");
     el.querySelector(".close").addEventListener("click", function () { location.href = location.pathname; });
   }
@@ -517,9 +554,8 @@
     var html = '<button class="close" type="button" aria-label="닫기">×</button>' +
       "<h3>" + esc(b.name) + "</h3>" +
       '<div class="b-meta"><span>의안번호 ' + esc(b.no) + "</span><span>" + esc(b.date) + "</span><span>" +
-      esc(b.committee) + '</span><span class="badge" title="법안 내용으로 자동 분류한 분야입니다">' + esc(state.fields[b.field] || "미분류") +
-      ' <span class="sub">자동 분류</span></span>' +
-      (b.conf != null && b.conf < CONF_LOW ? '<span class="badge uncertain">분류 확인 필요</span>' : "") + stageBadge(b, true) + "</div>";
+      esc(b.committee) + '</span><span class="meta-t" title="법안 내용으로 자동 분류한 분야입니다">' + esc(state.fields[b.field] || "미분류") + " (자동 분류)</span>" +
+      (b.conf != null && b.conf < CONF_LOW ? '<span class="badge check">확인 필요</span>' : "") + stageBadge(b, true) + "</div>";
 
     if (demo) {
       var res = Judge.countAll(state.props, demo.rule);
@@ -527,7 +563,7 @@
       var reasonLines = Object.keys(res.reasons).filter(function (k) { return k.indexOf("판정불가|") === 0; })
         .map(function (k) { return k.split("|")[1] + " " + fmt(res.reasons[k]) + "동"; }).join(" · ");
       html += '<div class="judge-box"><h4>판정 (' + REGION_NAME + " " + fmt(state.props.length) + "동)</h4>" +
-        '<p class="method">기준 추출: ' + esc(demo.method || "사람 추출") + "</p>" +
+        '<p class="method">기준 추출: ' + (/^AI/.test(demo.method || "") ? "AI 추출 (원문과 맞춰 봄, 담당자 검토 전)" : "사람 추출") + "</p>" +
         '<div class="quote">' + esc(demo.source_text) + "</div>" +
         '<div class="rule">' + esc(ruleText(demo.rule)) + "</div>" +
         '<div class="counts">' + Judge.STATUSES.map(function (s) {
