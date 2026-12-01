@@ -112,3 +112,5 @@ body.has-est-band { padding-bottom: 64px; }   /* 하단 고정 띠(약 37px) 높
   .gosi-view { padding: 0; }
   .fn-body[hidden] { display: none; }
 }
+/* 준공 배지: 준공인가 고시가 있는 구역 (예: 준공 2026.04) */
+.b-done { display: inline-block; font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 7px; border-radius: 999px; vertical-align: 2px; white-space: nowrap; background: #fff; color: var(--ink); border: 1px solid var(--ink); }

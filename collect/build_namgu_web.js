@@ -312,6 +312,15 @@ if (!CHECK_ONLY) {
       : [],
   };
 
+  // 준공: 구역을 확인한 고시마다 같은 사업의 준공인가 고시(부분 준공 제외)를 고시 목록에서 찾아 붙인다
+  //   사업 이름 = 구역 이름에서 끝의 「…구역」을 뺀 것 (예: 대명3동 뉴타운 재개발구역 → 대명3동 뉴타운)
+  gosi.filter((g) => g.status === "판정").forEach((g) => {
+    const key = g.zone.replace(/\s*\S*구역$/, "");
+    const done = gosi.filter((x) => x.change === "준공" && !/부분/.test(x.title) && x.title.startsWith(key) && x.date >= g.date)
+      .sort((a, b) => a.date < b.date ? -1 : 1)[0];
+    g.completed = done ? { id: done.id, no: done.no, date: done.date } : null;
+  });
+
   fs.writeFileSync(path.join(OUT, "numbers.json"), JSON.stringify(numbers));
   write("meta.json", meta);
   write("gosi.json", gosi);
@@ -419,6 +428,10 @@ const judgedW = gosiW.filter((g) => g.status === "판정");
 eq("결론 줄 고시 수", judgedW.length, numbers.pilot_total.gosi);
 eq("결론 줄 건물 합계", judgedW.reduce((s, g) => s + g.counts.대상, 0), numbers.pilot_total.bldg);
 eq("결론 줄 반영 대기", judgedW.filter((g) => g.pending).length, numbers.pilot_total.pending);
+// 준공 배지: 대명3동 뉴타운(2026-25) ← 남구 고시 제2026-29호(준공인가, 2026-04-22) 하나뿐
+eq("준공 구역", judgedW.filter((g) => g.completed).map((g) => [g.no, g.completed.no, g.completed.date]),
+  [["대구광역시 고시 제2026-25호", "대구광역시 남구 고시 제2026-29호", "2026-04-22"]]);
+judgedW.filter((g) => g.completed).forEach((g) => { if (!gosiW.some((x) => x.id === g.completed.id && x.change === "준공")) failures.push("BR-V1 준공 고시가 목록에 없음: " + g.completed.no); });
 eq("결론 줄 건물 합계 = 사례 합", numbers.cases.reduce((s, c) => s + c.bldg_target, 0), numbers.pilot_total.bldg);
 const rep = gosiW.find((g) => g.role === "대표");
 eq("대표 사례", rep && rep.no, numbers.representative.gosi);

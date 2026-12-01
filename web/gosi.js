@@ -30,6 +30,7 @@
   function rep() { return D.gosi.filter(function (g) { return g.role === "대표"; })[0]; }
   function label(g) { return g.no.replace("대구광역시 ", ""); }
   function badgeRep(g) { return g.role === "대표" ? ' <span class="b-rep">대표 사례</span>' : ""; }
+  function badgeDone(g) { return g.completed ? ' <span class="b-done" title="' + esc(g.completed.no.replace("대구광역시 ", "") + " 준공인가 " + g.completed.date) + '">준공 ' + g.completed.date.slice(0, 7).replace("-", ".") + "</span>" : ""; }
   function badgeWait(g) { return g.pending ? ' <span class="b-wait" title="구역 도형 기준일이 이번 고시보다 이릅니다">반영 대기</span>' : ""; }
   var CHECK = ' <span class="b-check">확인 필요</span>';
 
@@ -63,10 +64,13 @@
 
   // ------------------------------------------------------------ 결론
   function verdictHtml(g) {
-    var h = '<section class="verdict" id="gosi-verdict"><div><p class="kind">' + esc(g.kind) + " · " + esc(label(g)) + " · " + esc(g.date) + badgeRep(g) + badgeWait(g) + "</p>" +
+    var h = '<section class="verdict" id="gosi-verdict"><div><p class="kind">' + esc(g.kind) + " · " + esc(label(g)) + " · " + esc(g.date) + badgeRep(g) + badgeDone(g) + badgeWait(g) + "</p>" +
       "<h2>" + esc(g.title) + "</h2>";
     if (g.status === "판정") {
-      h += '<p class="big">이 고시는 남구 건물 <b>' + fmt(g.counts.대상) + "동</b>에 닿습니다</p>" +
+      h += (g.completed
+          ? '<p class="big">구역 안 건물 <b>' + fmt(g.counts.대상) + "동</b></p>"   // 준공된 구역: 닿습니다 대신
+          : '<p class="big">이 고시는 남구 건물 <b>' + fmt(g.counts.대상) + "동</b>에 닿습니다</p>") +
+        (g.completed ? '<p class="sub">' + esc(g.completed.no.replace("대구광역시 ", "")) + "(준공인가, " + esc(g.completed.date) + ")로 사업이 준공되었습니다.</p>" : "") +
         '<p class="sub">' + (g.old30.pct == null ? "대상 건물에 사용승인일이 없어 노후 비율은 계산하지 않았습니다" : "30년 이상 <b>" + g.old30.pct + "%</b> (사용승인일 있는 " + fmt(g.old30.known) + "동 중 " + fmt(g.old30.count) + "동)") +
         (g.pending ? " · 반영 대기 (구역 도형 기준일 " + esc(g.zone_gosi_date) + ")" : "") + "</p></div>" +
         '<a class="thumb" href="index.html?gosi=' + g.id + '" title="3D 지도에서 보기"><img src="img/zone_' + g.id + '.jpg" alt="' + esc(g.zone) + ' 3D 지도" loading="lazy" onerror="this.style.display=\'none\'"><span>3D 지도에서 보기</span></a>';

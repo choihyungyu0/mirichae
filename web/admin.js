@@ -554,14 +554,16 @@
       var d7 = new Date(); d7.setDate(d7.getDate() - 7);
       var since = d7.getFullYear() + "-" + String(d7.getMonth() + 1).padStart(2, "0") + "-" + String(d7.getDate()).padStart(2, "0");
       var fresh = G.filter(function (g) { return g.date >= since; }).length;
+      var doneN = G.filter(function (g) { return g.status === "판정" && g.completed; }).length;
       var judged = G.filter(function (g) { return g.status === "판정"; })
         .sort(function (a, b) { return (a.role === "대표" ? -1 : 0) - (b.role === "대표" ? -1 : 0) || b.counts.대상 - a.counts.대상; });
       box.innerHTML = '<section class="home-verdict" id="home-verdict"><p class="big">구역을 확인한 고시 <b>' + fmt(P.gosi) + "건</b>이 남구 건물 <b>" + fmt(P.bldg) + "동</b>에 닿습니다</p>" +
-        '<p class="sub">반영 대기 ' + fmt(P.pending) + "건 · 이번 주 새 고시 " + fmt(fresh) + "건 · 대구시·남구 고시 " + fmt(N.gosi.total) + '건 · <a href="gosi.html">고시 전체 보기</a></p></section>' +
+        '<p class="sub">반영 대기 ' + fmt(P.pending) + "건" + (doneN ? " · " + fmt(doneN) + "곳은 준공 완료" : "") + " · 이번 주 새 고시 " + fmt(fresh) + "건 · 대구시·남구 고시 " + fmt(N.gosi.total) + '건 · <a href="gosi.html">고시 전체 보기</a></p></section>' +
         '<div class="zone-cards" id="gosi-cards">' + judged.map(function (g) {
           return '<a class="zone-card" href="gosi.html?gosi=' + encodeURIComponent(g.id) + '"><span class="img"><img src="img/zone_' + encodeURIComponent(g.id) + '.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\'"></span>' +
-            '<span class="t">' + esc(g.zone) + (g.role === "대표" ? ' <span class="b-rep">대표 사례</span>' : "") + "</span>" +
-            '<span class="n">' + fmt(g.counts.대상) + "동</span>" +
+            '<span class="t">' + esc(g.zone) + (g.role === "대표" ? ' <span class="b-rep">대표 사례</span>' : "") +
+            (g.completed ? ' <span class="b-done" title="' + esc(g.completed.no.replace("대구광역시 ", "")) + " 준공인가 " + esc(g.completed.date) + '">준공 ' + esc(g.completed.date.slice(0, 7).replace("-", ".")) + "</span>" : "") + "</span>" +
+            '<span class="n">' + (g.completed ? '<small class="pre">구역 안 건물 </small>' : "") + fmt(g.counts.대상) + "동</span>" +
             '<span class="m">' + esc(g.no.replace("대구광역시 ", "")) + (g.pending ? ' <span class="b-wait">반영 대기</span>' : "") + "</span></a>";
         }).join("") + "</div>";
     });

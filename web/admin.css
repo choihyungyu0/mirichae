@@ -644,3 +644,6 @@ details.home-more > summary { cursor: pointer; padding: 10px 0; font-weight: 700
   .status > * { white-space: nowrap; flex: none; }
   .status .ask-fab { white-space: nowrap; }
 }
+/* 준공 배지: 준공인가 고시가 있는 구역 (예: 준공 2026.04) */
+.b-done { display: inline-block; font-size: 12px; font-weight: 600; line-height: 1; padding: 3px 7px; border-radius: 999px; vertical-align: 2px; white-space: nowrap; background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+.zone-card .n .pre { font-size: 14px; font-weight: 600; color: var(--muted); }
