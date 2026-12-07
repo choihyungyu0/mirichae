@@ -55,7 +55,8 @@
       '<span class="r1"><span class="t">' + esc(g.zone || g.title) + "</span>" +
       (g.status === "판정" ? '<span class="n">' + fmt(g.counts.대상) + "<i>동</i></span>" : '<span class="n none">-</span>') + "</span>" +
       '<span class="r2"><span>' + esc(short(g)) + "</span><span>" + esc(dt(g.date)) + "</span>" +
-      (g.role === "대표" ? '<span class="tg tg-ink">대표</span>' : "") + (g.pending ? '<span class="tg tg-warn">반영 대기</span>' : "") + "</span></a></li>";
+      (g.role === "대표" ? '<span class="tg tg-ink">대표</span>' : "") + (g.pending ? '<span class="tg tg-warn">반영 대기</span>' : "") +
+      (g.status !== "판정" && g.ledger ? '<span class="tg tg-line">구역 식별 ' + esc(g.ledger.no) + "</span>" : "") + "</span></a></li>";
   }
   function listHtml(sel) {
     var done = D.gosi.filter(function (g) { return g.status === "판정"; }).sort(function (a, b) {
@@ -90,7 +91,8 @@
       (D.drafts[g.id] ? '<a class="btn ghost" href="' + href(g, "draft") + '">검토서 초안</a>' : "") +
       '<a class="btn ghost" href="' + esc(g.link) + '" target="_blank" rel="noopener">토지이음 원문</a></div></div>' +
       '<dl class="meta"><div><dt>고시번호</dt><dd>' + esc(label(g)) + "</dd></div><div><dt>고시일</dt><dd>" + esc(dt(g.date)) + "</dd></div><div><dt>고시기관</dt><dd>" + esc(g.org) +
-      "</dd></div><div><dt>구분</dt><dd>" + esc(g.kind) + " · " + esc(g.change) + "</dd></div><div><dt>구역 도형 기준일</dt><dd>" + (g.zone_gosi_date ? esc(dt(g.zone_gosi_date)) : "-") + "</dd></div></dl>" +
+      "</dd></div><div><dt>구분</dt><dd>" + esc(g.kind) + " · " + esc(g.change) + "</dd></div><div><dt>구역 도형 기준일</dt><dd>" + (g.zone_gosi_date ? esc(dt(g.zone_gosi_date)) : "-") + "</dd></div>" +
+      (g.ledger ? "<div><dt>구역번호(남구 대장)</dt><dd>" + esc(g.ledger.no) + " · " + esc(g.ledger.kind) + "</dd></div><div><dt>추진 단계(국토부)</dt><dd>" + esc(g.ledger.stage || "-") + "</dd></div><div><dt>계획 세대수</dt><dd>" + (g.ledger.households ? fmt(g.ledger.households) : "-") + "</dd></div>" : "") + "</dl>" +
       steps(g);
     if (done) {
       var o = g.old30 || {};
@@ -138,6 +140,7 @@
         "구역)을 각각 판정해 두 기준이 모두 맞으면 대상, 하나만 맞으면 확인 필요로 분류.</p></details>";
     } else {
       h += '<div class="callout"><b>판정 보류</b><p>대표 지번만으로는 판정하지 않음. 원문의 지형도면으로 구역을 확인해 주세요.</p></div>';
+      if (g.ledger) h += '<h3 class="sec-h">남구 정비구역 대장 연결</h3><table class="grid-tbl"><tbody><tr><td class="k">구역</td><td>' + esc(g.ledger.no) + " " + esc(g.ledger.name) + '</td></tr><tr><td class="k">대표 위치</td><td>' + esc(g.ledger.dong) + " " + esc(g.ledger.jibun) + '번지 일원</td></tr><tr><td class="k">추진 단계</td><td>' + esc(g.ledger.stage || "-") + '</td></tr><tr><td class="k">계획 세대수</td><td>' + (g.ledger.households ? fmt(g.ledger.households) : "-") + '</td></tr></tbody></table><p class="note" style="margin-top:8px">출처: 대구광역시 남구 재건축재개발현황, 국토교통부 전국 도시정비사업 통합 데이터(공공데이터포털). 구역 식별까지만 됐고 건물 판정은 구역 도형 확인 후 수행.</p>';
     }
     if (g.body) h += '<details class="fold"><summary>고시 본문 (토지이음)</summary><p class="body-quote">' + esc(g.body.text) + "</p></details>";
     return h;

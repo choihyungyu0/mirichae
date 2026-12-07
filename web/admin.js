@@ -374,6 +374,8 @@
         return '<tr><td class="num">' + (i + 1) + '</td><td class="title"><a href="#/bill/' + x.no + '">' + esc(d.title || (b ? b.name : x.no)) + '</a><div class="muted small">의안 ' + esc(x.no) + "</div></td><td>" + esc(b && b.committee ? b.committee : "-") +
           '</td><td class="num"><b class="big-n">' + fmt(x.hit) + '</b>동</td><td class="num">' + fmt(d.counts.대상) + '</td><td class="num">' + fmt(d.counts.경계선) + '</td><td><a class="btn ghost sm" href="#/print/' + x.no + '">검토서</a></td></tr>';
       }).join("") + "</tbody></table></div></section>";
+    html += '<section class="home-sec"><div class="hv-head"><h3>남구 정비구역 대장</h3><span class="muted small" id="ledger-sum">불러오는 중</span></div><div class="hv-tbl" id="ledger-tbl"></div></section>';
+    setTimeout(fillLedger, 0);
     html += '<details class="home-more" id="bills-more"><summary>법안 전체 보기<span class="muted small"> 판정한 법안 ' + fmt(judgedNos.length) + "건 · 새로 들어온 법안 · 지금 할 일</span></summary>";
     html += headline(judgedNos, judgedDone);
     html += '<div class="kpis' + (cards.length === 5 ? " five" : "") + '" id="kpis">' + cards.join("") + "</div>";
@@ -543,6 +545,25 @@
   // 매일 자동 수집으로 최근 7일 안에 처음 들어온 법안 (bills.json 의 added)
   var SHOW_FORECAST = false;
   var SHOW_SIDE_CARDS = false;   // 상황판 「분야별 계류 법안」「최근 제안 법안」 카드 보이기
+
+  // 상황판: 남구 정비구역 대장 (남구청 재건축재개발현황 + 국토부 통합 데이터 + 고시 연결). collect/build_zone_ledger.py
+  function fillLedger() {
+    getJSON("data/namgu/zones_ledger.json").then(function (L) {
+      var box = document.getElementById("ledger-tbl"), sum = document.getElementById("ledger-sum");
+      if (!box) return;
+      sum.textContent = "구역 " + fmt(L.total) + "곳 · 추진 단계 확인 " + fmt(L.with_stage) + "곳 · 고시 연결 " + fmt(L.with_gosi) + "곳(" + fmt(L.gosi_linked) + "건) · 출처 남구청·국토교통부";
+      var rows = L.zones.slice().sort(function (a, b) { return b.gosi.length - a.gosi.length || (b.stage ? 1 : 0) - (a.stage ? 1 : 0); });
+      var row = function (z) {
+        return "<tr><td>" + esc(z.no) + "</td><td>" + esc(z.kind) + '</td><td class="title">' + esc(z.name) + (z.note ? ' <span class="b-done">' + esc(z.note) + "</span>" : "") + "</td><td>" + esc(z.dong) + " " + esc(z.jibun) +
+          '</td><td class="num">' + (z.households ? fmt(z.households) : "-") + "</td><td>" + esc(z.stage || "-") + "</td><td>" +
+          (z.gosi.length ? z.gosi.map(function (g) { return '<a href="gosi.html?gosi=' + encodeURIComponent(g.id) + '">' + esc(g.no.replace(/^.*고시 /, "")) + "</a>"; }).join(", ") : "-") + "</td></tr>";
+      };
+      var head = '<table class="dt"><thead><tr><th>구역번호</th><th>구분</th><th>구역명</th><th>대표 위치</th><th class="num">세대수</th><th>추진 단계</th><th>연결 고시</th></tr></thead><tbody>';
+      var top = rows.filter(function (z) { return z.gosi.length; }), rest = rows.filter(function (z) { return !z.gosi.length; });
+      box.innerHTML = head + top.map(row).join("") + "</tbody></table>" +
+        '<details style="border-top:1px solid var(--line)"><summary style="padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer">고시 연결 없는 구역 ' + fmt(rest.length) + "곳 보기</summary>" + head + rest.map(row).join("") + "</tbody></table></details>";
+    }).catch(function () { var s = document.getElementById("ledger-sum"); if (s) s.textContent = "대장 자료 없음"; });
+  }
 
   // 상황판 맨 위: 결론 한 줄과 구역을 확인한 고시 카드. 숫자는 data/namgu/numbers.json(= data/namgu_numbers.json)
   var homePromise = null;
