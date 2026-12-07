@@ -1,0 +1,1 @@
+{"service": "MtnChkHubService", "operation": "", "note": "getMaintenanceHistory: HTTP 403 (이 인증키로 이 서비스 활용 신청이 승인되지 않음)", "complete": false, "by_dong": {"2720010100": {"got": 0, "total": null}, "2720010200": {"got": 0, "total": null}, "2720010300": {"got": 0, "total": null}}, "fetched": "2026-12-08", "count": 0, "items": []}
