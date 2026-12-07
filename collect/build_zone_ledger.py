@@ -31,7 +31,7 @@ for r in ng:
                   "stage": re.sub(r"^\d+\)", "", st[0]["현 사업추진단계"]) if len(st) == 1 else "", "gosi": []})
 gp = os.path.join(ROOT, "web", "data", "namgu", "gosi.json")
 gosi = json.load(open(gp, encoding="utf-8"))
-ALIAS = {"대명3동뉴타운": "대명3동뉴타운", "명덕": "대명2동명덕", "문화": "문화", "서봉덕": "서봉덕", "대명4동": "대명4동", "대명6동44": "대명6동44"}
+ALIAS = {"대명3동뉴타운": "대명3동뉴타운", "명덕": "대명2동명덕", "문화지구": "문화", "서봉덕": "서봉덕", "대명4동": "대명4동", "대명6동44": "대명6동44"}
 for g in gosi:
     t = re.sub(r"\s+", "", g["title"]); g.pop("ledger", None)
     hit = [z for z in zones if any(a in t and z["key"].startswith(b) for a, b in ALIAS.items())]
