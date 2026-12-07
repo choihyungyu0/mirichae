@@ -60,6 +60,8 @@ PILOTS = [
     {"gosi": "대구광역시 고시 제2025-206호", "zone": "대명2동 명덕지구 재개발구역", "rep_pnu": "2720010300120170002",
      "rep": "대명동 2017-2", "ledger": "10-05", "also": ["대구광역시 남구 고시 제2025-137호"]},
     {"gosi": "대구광역시 남구 고시 제2025-134호", "zone": "문화지구 재개발구역", "rep_pnu": "2720010100104740001",
+     # 2026-12-08 조회 결과: 대표 지번 이천동 474-1 이 연속지적도(LP_PA_CBND_BUBUN)·PNU 검색·브이월드 주소 검색 모두에 없음
+     #   (2025-11 준공 뒤 지번이 정리된 것으로 보임) → 위치를 못 찾아 구역 판정 보류. 새 지번을 확인하면 rep_pnu 를 바꿔 add 로 다시 조회
      "rep": "이천동 474-1", "ledger": "10-09", "also": ["대구광역시 남구 고시 제2025-127호"]},
     {"gosi": "대구광역시 고시 제2026-27호", "zone": "대명4동 재개발구역", "rep_pnu": "2720010300130200001",
      "rep": "대명동 3020-1", "ledger": "10-36", "also": []},
@@ -93,7 +95,7 @@ class Api:
 
     def get(self, url, params):
         self.calls += 1
-        for wait in (2, 5, 0):
+        for wait in (2, 5, 15, 30, 60, 120, 0):   # 브이월드는 가끔 몇십 초씩 응답이 없다
             try:
                 r = self.s.get(url, params={**params, "key": self.key, "domain": DOMAIN}, timeout=30)
                 if r.status_code < 500:
@@ -236,17 +238,18 @@ def run_add(api, centers):
     have = {r["pilot_gosi"] for r in old}
     new = [pl for pl in PILOTS if pl["gosi"] not in have]
     keep = PILOTS[:]
-    PILOTS[:] = new
     try:
-        if new:
-            run_parcels(api, centers)          # 새 구역만 조회해 OUT_PARCELS 에 쓰고
+        for pl in new:                         # 구역마다 따로 조회해 바로 덧붙인다 (중간에 끊겨도 앞 구역은 남게)
+            PILOTS[:] = [pl]
+            run_parcels(api, centers)          # 이 구역만 조회해 OUT_PARCELS 에 쓰고
             added = list(csv.DictReader(open(OUT_PARCELS, encoding="utf-8-sig")))
             with open(OUT_PARCELS, "w", encoding="utf-8-sig", newline="") as f:   # 기존 줄 뒤에 붙인다
                 w = csv.DictWriter(f, fieldnames=COLS)
                 w.writeheader()
                 w.writerows(old + added)
-            print(f"덧붙임 {os.path.relpath(OUT_PARCELS, ROOT)}: 기존 {len(old)}줄 + 새 {len(added)}줄")
-        else:
+            old += added
+            print(f"덧붙임 {os.path.relpath(OUT_PARCELS, ROOT)}: {pl['zone']} 새 {len(added)}줄, 합계 {len(old)}줄")
+        if not new:
             print("새로 조회할 구역 없음")
     finally:
         PILOTS[:] = keep

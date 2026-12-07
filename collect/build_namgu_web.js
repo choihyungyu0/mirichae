@@ -227,6 +227,12 @@ if (!CHECK_ONLY) {
         properties: { id, kind: z.kind, date: z.gosi_date || z.gosi_no, pilot: z.pilot, bldg: Number(z.bldg_cnt), old30: Number(z.old30_cnt) } };
     }).filter(Boolean),
   };
+  // 같은 구역을 함께 쓰는 고시도 3D 지도(app.js, properties.pilot === 고시번호)가 구역을 찾도록 같은 도형을 고시마다 하나씩 더 넣는다
+  gosi.filter((g) => g.status === "판정").forEach((g) => {
+    if (zones.features.some((f) => f.properties.pilot === g.no)) return;
+    const f = zones.features.find((x) => x.properties.id === g.zone_id);
+    if (f) zones.features.push({ type: "Feature", geometry: f.geometry, properties: Object.assign({}, f.properties, { pilot: g.no, shared: true }) });
+  });
 
   // ------------------------------------------------------------ 검토서 초안 (사전 생성, 규칙 문장) DRF-01~03
   function draftFor(g) {
