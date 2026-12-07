@@ -97,7 +97,7 @@
       h += '<div class="kpi" role="group" aria-label="판정 결과">' +
         '<div class="k1"><span class="k">대상 건물</span><span class="v">' + fmt(g.counts.대상) + '<i>동</i></span><span class="s">두 기준 모두 해당</span></div>' +
         '<div><span class="k">대상 필지</span><span class="v">' + fmt(g.parcels.대상) + '<i>필지</i></span><span class="s">정비구역 속성 기준</span></div>' +
-        '<div><span class="k">확인 필요</span><span class="v">' + fmt(g.counts.경계선) + '<i>동</i></span><span class="s">' + (g.mismatch && g.mismatch.length ? "기준 불일치 " + fmt(g.mismatch.length) + "필지" : "한쪽 기준만 해당") + "</span></div>" +
+        '<div><span class="k">확인 필요</span><span class="v">' + fmt(g.counts.경계선) + '<i>동</i></span><span class="s">' + (g.parcels.확인필요 ? "한쪽 기준만 해당 " + fmt(g.parcels.확인필요) + "필지" : "한쪽 기준만 해당") + "</span></div>" +
         '<div><span class="k">30년 이상</span><span class="v">' + (o.pct == null ? "-" : o.pct + "<i>%</i>") + '</span><span class="s">' + (o.pct == null ? "사용승인일 없음" : fmt(o.count) + " / " + fmt(o.known) + "동") + "</span></div>" +
         '<div class="k5"><span class="k">구역 도형</span><span class="v sm">' + (g.pending ? "반영 대기" : "최신") + '</span><span class="s">' + (g.pending ? esc(dt(g.zone_gosi_date)) + " 기준 &lt; 고시 " + esc(dt(g.date)) : "고시와 같은 시점") + "</span></div></div>";
     } else {
@@ -127,7 +127,7 @@
       var c = g.counts;
       h += '<h3 class="sec-h">판정 집계</h3><table class="grid-tbl"><thead><tr><th>구분</th><th class="num">건물(동)</th><th class="num">필지</th><th>설명</th></tr></thead><tbody>' +
         '<tr><td><span class="sw sw-t"></span>대상</td><td class="num"><b>' + fmt(c.대상) + '</b></td><td class="num">' + fmt(g.parcels.대상) + "</td><td>두 기준 모두 해당</td></tr>" +
-        '<tr><td><span class="sw sw-n"></span>확인 필요</td><td class="num">' + fmt(c.경계선) + '</td><td class="num">' + fmt(g.mismatch ? g.mismatch.length : 0) + "</td><td>한쪽 기준만 해당, 담당자 확인</td></tr>" +
+        '<tr><td><span class="sw sw-n"></span>확인 필요</td><td class="num">' + fmt(c.경계선) + '</td><td class="num">' + fmt(g.parcels.확인필요 || 0) + "</td><td>한쪽 기준만 해당, 담당자 확인</td></tr>" +
         (g.old30.pct == null ? "" : '<tr><td><span class="sw"></span>30년 이상</td><td class="num">' + fmt(g.old30.count) + '</td><td class="num">-</td><td>사용승인일 있는 ' + fmt(g.old30.known) + "동 중 " + g.old30.pct + "%</td></tr>") +
         "</tbody></table>";
       if (g.mismatch && g.mismatch.length) {
