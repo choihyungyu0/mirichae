@@ -583,7 +583,7 @@
       var dt = function (x) { return String(x || "").replace(/-/g, "."); };
       box.innerHTML = '<section class="home-verdict" id="home-verdict"><div class="hv-head"><h3>고시 영향 현황</h3><span class="muted small">기준일 ' + esc(dt(N.base_date)) +
         ' · 대구시·남구 고시 ' + fmt(N.gosi.total) + '건 · <a href="gosi.html">고시 화면</a></span></div>' +
-        '<div class="hv-kpi"><div class="k1"><span class="k">영향 건물</span><span class="v">' + fmt(P.bldg) + '<i>동</i></span><span class="s">구역 확인 고시 ' + fmt(P.gosi) + "건 합계</span></div>" +
+        '<div class="hv-kpi"><div class="k1"><span class="k">영향 건물</span><span class="v">' + fmt(P.bldg) + '<i>동</i></span><span class="s">구역 확인 고시 ' + fmt(P.gosi) + "건 · 구역 " + fmt(P.zones || P.gosi) + "곳(중복 제외)</span></div>" +
         '<div><span class="k">수집 고시</span><span class="v">' + fmt(N.gosi.total) + '<i>건</i></span><span class="s">2025.09 이후 토지이음</span></div>' +
         '<div><span class="k">구역 확인</span><span class="v">' + fmt(judged.length) + '<i>건</i></span><span class="s">미확보 ' + fmt(N.gosi.total - judged.length) + "건</span></div>" +
         '<div class="k4"><span class="k">반영 대기</span><span class="v">' + fmt(P.pending) + '<i>건</i></span><span class="s">구역 도형이 고시보다 이름</span></div>' +
