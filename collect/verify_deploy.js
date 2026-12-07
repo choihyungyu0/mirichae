@@ -90,9 +90,9 @@ async function main() {
     await p.ev("(function(){try{localStorage.setItem('mirichae.tourSeen','1')}catch(e){}})()");
     say("1. 상황판");
     await p.go("admin.html?shot=1#/", 5000);
-    say("   결론 줄: " + await p.ev("(document.querySelector('#home-verdict .big')||{}).textContent||'없음'"));
+    say("   결론 줄: " + await p.ev("(document.querySelector('#home-verdict .hv-kpi .k1')||{}).textContent||'없음'"));
     say("   작은 줄: " + await p.ev("(document.querySelector('#home-verdict .sub')||{}).textContent||'없음'"));
-    say("   고시 카드: " + await p.ev("[].map.call(document.querySelectorAll('#gosi-cards .zone-card'),function(a){return a.querySelector('.t').textContent+' '+a.querySelector('.n').textContent+(a.querySelector('img')&&a.querySelector('img').naturalWidth?' 그림':' 그림 없음')}).join(' / ')"));
+    say("   고시 카드: " + await p.ev("[].map.call(document.querySelectorAll('#gosi-cards tbody tr'),function(a){return a.querySelector('.title a').textContent+' '+a.querySelector('.big-n').textContent+'동'+(a.querySelector('img')&&a.querySelector('img').naturalWidth?' 그림':' 그림 없음')}).join(' / ')"));
     say("   국회 법안 예보: " + await p.ev("document.querySelectorAll('#bill-forecast li').length") + "줄 · 법안 전체 보기 접힘: " + await p.ev("!!document.querySelector('#bills-more')&&!document.querySelector('#bills-more').open"));
     say("   숨김: 분야별 카드 " + await p.ev("!/분야별 계류 법안/.test(document.getElementById('view').innerText)") + ", 사이드 박스 " + await p.ev("getComputedStyle(document.getElementById('side-progress')).display==='none'") + ", 실무/심사 전환 " + await p.ev("getComputedStyle(document.getElementById('mode')).display==='none'"));
     await p.shot("01_dashboard_first");   // 첫 화면 1440×900 그대로
@@ -102,9 +102,9 @@ async function main() {
       "return (last<=bt+0.5?'가림 없음':'가림 '+Math.round(last-bt)+'px')+' (본문 끝 '+Math.round(last)+' / 띠 위 '+Math.round(bt)+')'})()"));
     await p.ev("window.scrollTo(0,0)");
     await p.shot("01_dashboard", true);
-    await p.ev("document.querySelector('#gosi-cards .zone-card').click()");
+    await p.ev("document.querySelector('#gosi-cards .title a').click()");
     await sleep(3000);
-    say("   첫 카드 누름 → " + await p.ev("location.pathname.split('/').pop()+location.search") + " · " + await p.ev("(document.querySelector('#gosi-verdict .big')||document.querySelector('#gosi-verdict')||{}).textContent.slice(0,40)"));
+    say("   첫 카드 누름 → " + await p.ev("location.pathname.split('/').pop()+location.search") + " · " + await p.ev("(document.querySelector('#gosi-verdict h2')||document.querySelector('#gosi-verdict')||{}).textContent.slice(0,40)"));
     say("2. 고시 탭 → 대명6동 44구역");
     const gosiHref = await p.ev("(document.querySelector('.page-tabs a[href=\"gosi.html\"]')||{}).href||''");
     say("   고시 탭 링크: " + gosiHref.replace(BASE, "/"));

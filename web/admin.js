@@ -359,7 +359,7 @@
     }[role];
 
     // 머리말은 작은 한 줄만 두고, 결론 줄이 맨 위에 오게 한다
-    var html = '<h2 class="sr-only">상황판</h2><p class="eyebrow">' + esc(D.region) + " 건축과 주간 보고</p>";
+    var html = '<div class="page-h"><h2>상황판</h2><span class="muted small">' + esc(D.region) + " 건축과 · 주간 보고</span></div>";
     // 맨 위: 결론 한 줄 + 구역을 확인한 고시 카드 (data/namgu/{numbers,gosi}.json 을 받아 채움, fillHome)
     // 예전 「이번 주 고시」 표·대표 사례 칸(fillGosiCard)은 코드만 남김
     html += '<div id="home-top"><p class="muted">불러오는 중…</p></div>';
@@ -367,12 +367,13 @@
     // 국회 법안 예보: 남구 영향(대상+경계선) 상위 3건만 한 줄씩
     var top3 = judgedNos.map(function (no) { var c = D.demos[no].counts; return { no: no, hit: c.대상 + c.경계선 }; })
       .filter(function (x) { return x.hit > 0; }).sort(function (a, b) { return b.hit - a.hit; }).slice(0, 3);
-    html += '<section class="home-sec" id="bill-forecast"><h3>국회 법안 예보<span class="aside">계류 법안 가운데 남구 건물에 닿는 수가 많은 순</span></h3><ol class="forecast">' +
-      top3.map(function (x) {
+    html += '<section class="home-sec" id="bill-forecast"><div class="hv-head"><h3>국회 법안 예보</h3><span class="muted small">계류 법안 중 남구 건물에 닿는 수가 많은 순</span></div>' +
+      '<div class="hv-tbl"><table class="dt"><thead><tr><th style="width:40px">순위</th><th>법안</th><th>소관 위원회</th><th class="num">영향 건물</th><th class="num">대상</th><th class="num">경계선</th><th></th></tr></thead><tbody>' +
+      top3.map(function (x, i) {
         var d = D.demos[x.no], b = D.byNo[x.no];
-        return '<li><a href="#/bill/' + x.no + '">' + esc(d.title || (b ? b.name : x.no)) + '</a><span class="n">' + fmt(x.hit) + '동</span><span class="muted small">대상 ' +
-          fmt(d.counts.대상) + " · 경계선 " + fmt(d.counts.경계선) + (b && b.committee ? " · " + esc(b.committee) : "") + "</span></li>";
-      }).join("") + "</ol></section>";
+        return '<tr><td class="num">' + (i + 1) + '</td><td class="title"><a href="#/bill/' + x.no + '">' + esc(d.title || (b ? b.name : x.no)) + '</a><div class="muted small">의안 ' + esc(x.no) + "</div></td><td>" + esc(b && b.committee ? b.committee : "-") +
+          '</td><td class="num"><b class="big-n">' + fmt(x.hit) + '</b>동</td><td class="num">' + fmt(d.counts.대상) + '</td><td class="num">' + fmt(d.counts.경계선) + '</td><td><a class="btn ghost sm" href="#/print/' + x.no + '">검토서</a></td></tr>';
+      }).join("") + "</tbody></table></div></section>";
     html += '<details class="home-more" id="bills-more"><summary>법안 전체 보기<span class="muted small"> 판정한 법안 ' + fmt(judgedNos.length) + "건 · 새로 들어온 법안 · 지금 할 일</span></summary>";
     html += headline(judgedNos, judgedDone);
     html += '<div class="kpis' + (cards.length === 5 ? " five" : "") + '" id="kpis">' + cards.join("") + "</div>";
@@ -557,15 +558,26 @@
       var doneN = G.filter(function (g) { return g.status === "판정" && g.completed; }).length;
       var judged = G.filter(function (g) { return g.status === "판정"; })
         .sort(function (a, b) { return (a.role === "대표" ? -1 : 0) - (b.role === "대표" ? -1 : 0) || b.counts.대상 - a.counts.대상; });
-      box.innerHTML = '<section class="home-verdict" id="home-verdict"><p class="big">구역을 확인한 고시 <b>' + fmt(P.gosi) + "건</b>이 남구 건물 <b>" + fmt(P.bldg) + "동</b>에 닿습니다</p>" +
-        '<p class="sub">반영 대기 ' + fmt(P.pending) + "건" + (doneN ? " · " + fmt(doneN) + "곳은 준공 완료" : "") + " · 이번 주 새 고시 " + fmt(fresh) + "건 · 대구시·남구 고시 " + fmt(N.gosi.total) + '건 · <a href="gosi.html">고시 전체 보기</a></p></section>' +
-        '<div class="zone-cards" id="gosi-cards">' + judged.map(function (g) {
-          return '<a class="zone-card" href="gosi.html?gosi=' + encodeURIComponent(g.id) + '"><span class="img"><img src="img/zone_' + encodeURIComponent(g.id) + '.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\'"></span>' +
-            '<span class="t">' + esc(g.zone) + (g.role === "대표" ? ' <span class="b-rep">대표 사례</span>' : "") +
-            (g.completed ? ' <span class="b-done" title="' + esc(g.completed.no.replace("대구광역시 ", "")) + " 준공인가 " + esc(g.completed.date) + '">준공 ' + esc(g.completed.date.slice(0, 7).replace("-", ".")) + "</span>" : "") + "</span>" +
-            '<span class="n">' + (g.completed ? '<small class="pre">구역 안 건물 </small>' : "") + fmt(g.counts.대상) + "동</span>" +
-            '<span class="m">' + esc(g.no.replace("대구광역시 ", "")) + (g.pending ? ' <span class="b-wait">반영 대기</span>' : "") + "</span></a>";
-        }).join("") + "</div>";
+      var pend = G.filter(function (g) { return g.pending; }).length;
+      var dt = function (x) { return String(x || "").replace(/-/g, "."); };
+      box.innerHTML = '<section class="home-verdict" id="home-verdict"><div class="hv-head"><h3>고시 영향 현황</h3><span class="muted small">기준일 ' + esc(dt(N.base_date)) +
+        ' · 대구시·남구 고시 ' + fmt(N.gosi.total) + '건 · <a href="gosi.html">고시 화면</a></span></div>' +
+        '<div class="hv-kpi"><div class="k1"><span class="k">영향 건물</span><span class="v">' + fmt(P.bldg) + '<i>동</i></span><span class="s">구역 확인 고시 ' + fmt(P.gosi) + "건 합계</span></div>" +
+        '<div><span class="k">수집 고시</span><span class="v">' + fmt(N.gosi.total) + '<i>건</i></span><span class="s">2025.09 이후 토지이음</span></div>' +
+        '<div><span class="k">구역 확인</span><span class="v">' + fmt(judged.length) + '<i>건</i></span><span class="s">미확보 ' + fmt(N.gosi.total - judged.length) + "건</span></div>" +
+        '<div class="k4"><span class="k">반영 대기</span><span class="v">' + fmt(P.pending) + '<i>건</i></span><span class="s">구역 도형이 고시보다 이름</span></div>' +
+        '<div><span class="k">이번 주 새 고시</span><span class="v">' + fmt(fresh) + '<i>건</i></span><span class="s">최근 7일</span></div></div></section>' +
+        '<div class="hv-tbl" id="gosi-cards"><table class="dt"><thead><tr><th style="width:132px">3D 구역</th><th>구역 · 고시</th><th>고시일</th><th class="num">대상 건물</th><th class="num">대상 필지</th><th class="num">30년 이상</th><th>구역 도형</th><th>처리</th></tr></thead><tbody>' +
+        judged.map(function (g) {
+          var u = "gosi.html?gosi=" + encodeURIComponent(g.id);
+          return '<tr><td><a class="hv-th" href="' + u + '"><img src="img/zone_' + encodeURIComponent(g.id) + '.jpg" alt="" loading="lazy" onerror="this.style.display=\'none\'"></a></td>' +
+            '<td class="title"><a href="' + u + '">' + esc(g.zone) + "</a>" + (g.role === "대표" ? ' <span class="b-rep">대표</span>' : "") +
+            (g.completed ? ' <span class="b-done">준공 ' + esc(dt(g.completed.date).slice(0, 7)) + "</span>" : "") +
+            '<div class="muted small">' + esc(g.no.replace("대구광역시 ", "")) + " · " + esc(g.kind) + "</div></td>" +
+            "<td>" + esc(dt(g.date)) + '</td><td class="num"><b class="big-n">' + fmt(g.counts.대상) + '</b>동</td><td class="num">' + fmt(g.parcels.대상) + '</td><td class="num">' + (g.old30.pct == null ? "-" : g.old30.pct + "%") + "</td>" +
+            "<td>" + (g.pending ? '<span class="b-wait">반영 대기</span><div class="muted small">' + esc(dt(g.zone_gosi_date)) + " 기준</div>" : "최신") + "</td>" +
+            '<td><span class="b-wait">검토 대기</span></td></tr>';
+        }).join("") + "</tbody></table></div>";
     });
   }   // 상황판 예측 카드 셋(곧 통과·통과 가능성 구간·다음 주 발의량) 보이기
 

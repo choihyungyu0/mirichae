@@ -20,9 +20,9 @@
   --bg: #f4f6f8;
   --bg-2: #eceff3;
   --card: #ffffff;
-  --accent: #0d6670;
-  --accent-ink: #0a525a;
-  --accent-soft: #e5f0f1;
+  --accent: #1f4f86;
+  --accent-ink: #173d69;
+  --accent-soft: #edf2f8;
   --warn: #8f4500;
   --warn-soft: #fbf1e4;
   --warn-line: #ebd0a9;
@@ -33,10 +33,10 @@
   --s-non: #d3d8df;
   --s-unknown: #5a5fc8;
   /* 모서리 · 간격 · 글자 크기 */
-  --r-sm: 6px;
-  --r-md: 8px;
-  --r-lg: 12px;
-  --r-pill: 999px;
+  --r-sm: 2px;
+  --r-md: 3px;
+  --r-lg: 4px;
+  --r-pill: 3px;
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;

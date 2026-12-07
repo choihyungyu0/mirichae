@@ -46,11 +46,16 @@
   }
   function href(g, tab) { return "?gosi=" + g.id + (tab && tab !== "summary" ? "&tab=" + tab : ""); }
 
-  // ------------------------------------------------------------ 목록
+  // ------------------------------------------------------------ 목록 (업무 목록형: 구역 · 고시번호 · 고시일 · 대상 동수)
+  function dt(d) { return String(d || "").replace(/-/g, "."); }
+  function short(g) { return label(g).replace(/^고시 /, ""); }
   function item(g, sel) {
-    var meta = label(g) + " · " + g.date + (g.status === "판정" ? " · " + fmt(g.counts.대상) + "동" : "");
-    return '<li><a href="' + href(g) + '"' + (sel && g.id === sel.id ? ' aria-current="true"' : "") + '><span class="t">' + esc(g.zone || g.title) + badgeRep(g) +
-      '</span><span class="meta" title="' + esc(meta) + '">' + esc(meta) + "</span></a></li>";
+    var on = sel && g.id === sel.id;
+    return '<li><a href="' + href(g) + '"' + (on ? ' aria-current="true"' : "") + '>' +
+      '<span class="r1"><span class="t">' + esc(g.zone || g.title) + "</span>" +
+      (g.status === "판정" ? '<span class="n">' + fmt(g.counts.대상) + "<i>동</i></span>" : '<span class="n none">-</span>') + "</span>" +
+      '<span class="r2"><span>' + esc(short(g)) + "</span><span>" + esc(dt(g.date)) + "</span>" +
+      (g.role === "대표" ? '<span class="tg tg-ink">대표</span>' : "") + (g.pending ? '<span class="tg tg-warn">반영 대기</span>' : "") + "</span></a></li>";
   }
   function listHtml(sel) {
     var done = D.gosi.filter(function (g) { return g.status === "판정"; }).sort(function (a, b) {
@@ -58,52 +63,83 @@
     });
     var wait = D.gosi.filter(function (g) { return g.status !== "판정"; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     var open = sel && sel.status !== "판정";
-    return '<section class="list-group"><h3>구역 확인 ' + fmt(done.length) + '</h3><ul class="gosi-list">' + done.map(function (g) { return item(g, sel); }).join("") + "</ul></section>" +
-      '<details class="list-group"' + (open ? " open" : "") + "><summary>구역 미확보 " + fmt(wait.length) + '</summary><ul class="gosi-list">' + wait.map(function (g) { return item(g, sel); }).join("") + "</ul></details>";
+    return '<div class="side-head"><b>고시 목록</b><span>' + fmt(D.gosi.length) + "건 · 2025.09~</span></div>" +
+      '<div class="side-cols"><span>구역 · 고시번호 · 고시일</span><span>대상</span></div>' +
+      '<section class="list-group"><h3>구역 확인 <b>' + fmt(done.length) + '</b></h3><ul class="gosi-list">' + done.map(function (g) { return item(g, sel); }).join("") + "</ul></section>" +
+      '<details class="list-group"' + (open ? " open" : "") + "><summary>구역 미확보 <b>" + fmt(wait.length) + '</b></summary><ul class="gosi-list">' + wait.map(function (g) { return item(g, sel); }).join("") + "</ul></details>";
   }
 
-  // ------------------------------------------------------------ 결론
+  // ------------------------------------------------------------ 기록 머리 (문서형): 고시번호 · 제목 · 메타 · 처리 단계 · 판정 결과
+  function steps(g) {
+    var done = g.status === "판정";
+    var S = [["수집", true, "토지이음 " + dt(g.date)], ["AI 읽기·원문 대조", !!g.read || done, g.read ? "통과 값만 사용" : "-"],
+      ["교차 판정", done, done ? "필지 속성 × 구역 도형" : "구역 미확보"], ["담당자 확정", false, "검토 대기"]];
+    return '<ol class="steps">' + S.map(function (x, i) {
+      return '<li class="' + (x[1] ? "ok" : i === 3 && done ? "now" : "") + '"><span class="no">' + (i + 1) + '</span><span class="lb">' + x[0] + '</span><span class="sm">' + esc(x[2]) + "</span></li>";
+    }).join("") + "</ol>";
+  }
   function verdictHtml(g) {
-    var h = '<section class="verdict" id="gosi-verdict"><div><p class="kind">' + esc(g.kind) + " · " + esc(label(g)) + " · " + esc(g.date) + badgeRep(g) + badgeDone(g) + badgeWait(g) + "</p>" +
-      "<h2>" + esc(g.title) + "</h2>";
-    if (g.status === "판정") {
-      h += (g.completed
-          ? '<p class="big">구역 안 건물 <b>' + fmt(g.counts.대상) + "동</b></p>"   // 준공된 구역: 닿습니다 대신
-          : '<p class="big">이 고시는 남구 건물 <b>' + fmt(g.counts.대상) + "동</b>에 닿습니다</p>") +
-        (g.completed ? '<p class="sub">' + esc(g.completed.no.replace("대구광역시 ", "")) + "(준공인가, " + esc(g.completed.date) + ")로 사업이 준공되었습니다.</p>" : "") +
-        '<p class="sub">' + (g.old30.pct == null ? "대상 건물에 사용승인일이 없어 노후 비율은 계산하지 않았습니다" : "30년 이상 <b>" + g.old30.pct + "%</b> (사용승인일 있는 " + fmt(g.old30.known) + "동 중 " + fmt(g.old30.count) + "동)") +
-        (g.pending ? " · 반영 대기 (구역 도형 기준일 " + esc(g.zone_gosi_date) + ")" : "") + "</p></div>" +
-        '<a class="thumb" href="index.html?gosi=' + g.id + '" title="3D 지도에서 보기"><img src="img/zone_' + g.id + '.jpg" alt="' + esc(g.zone) + ' 3D 지도" loading="lazy" onerror="this.style.display=\'none\'"><span>3D 지도에서 보기</span></a>';
+    var done = g.status === "판정";
+    var h = '<header class="rec" id="gosi-verdict">' +
+      '<nav class="crumb" aria-label="위치">고시 <i>/</i> ' + (done ? "구역 확인" : "구역 미확보") + " <i>/</i> <b>" + esc(g.no) + "</b></nav>" +
+      '<div class="rec-top"><div class="rec-title"><p class="tags">' + (g.role === "대표" ? '<span class="tg tg-ink">대표 사례</span>' : "") +
+      (g.completed ? '<span class="tg">준공 ' + esc(dt(g.completed.date).slice(0, 7)) + "</span>" : "") +
+      (g.pending ? '<span class="tg tg-warn">반영 대기</span>' : "") + (done ? '<span class="tg tg-line">판정 완료</span>' : '<span class="tg tg-line">판정 보류</span>') + "</p>" +
+      "<h2>" + esc(g.title) + "</h2></div>" +
+      '<div class="rec-act no-print">' + (done ? '<a class="btn" href="index.html?gosi=' + g.id + '">3D 지도</a>' : "") +
+      (D.drafts[g.id] ? '<a class="btn ghost" href="' + href(g, "draft") + '">검토서 초안</a>' : "") +
+      '<a class="btn ghost" href="' + esc(g.link) + '" target="_blank" rel="noopener">토지이음 원문</a></div></div>' +
+      '<dl class="meta"><div><dt>고시번호</dt><dd>' + esc(label(g)) + "</dd></div><div><dt>고시일</dt><dd>" + esc(dt(g.date)) + "</dd></div><div><dt>고시기관</dt><dd>" + esc(g.org) +
+      "</dd></div><div><dt>구분</dt><dd>" + esc(g.kind) + " · " + esc(g.change) + "</dd></div><div><dt>구역 도형 기준일</dt><dd>" + (g.zone_gosi_date ? esc(dt(g.zone_gosi_date)) : "-") + "</dd></div></dl>" +
+      steps(g);
+    if (done) {
+      var o = g.old30 || {};
+      h += '<div class="kpi" role="group" aria-label="판정 결과">' +
+        '<div class="k1"><span class="k">대상 건물</span><span class="v">' + fmt(g.counts.대상) + '<i>동</i></span><span class="s">두 기준 모두 해당</span></div>' +
+        '<div><span class="k">대상 필지</span><span class="v">' + fmt(g.parcels.대상) + '<i>필지</i></span><span class="s">정비구역 속성 기준</span></div>' +
+        '<div><span class="k">확인 필요</span><span class="v">' + fmt(g.counts.경계선) + '<i>동</i></span><span class="s">' + (g.mismatch && g.mismatch.length ? "기준 불일치 " + fmt(g.mismatch.length) + "필지" : "한쪽 기준만 해당") + "</span></div>" +
+        '<div><span class="k">30년 이상</span><span class="v">' + (o.pct == null ? "-" : o.pct + "<i>%</i>") + '</span><span class="s">' + (o.pct == null ? "사용승인일 없음" : fmt(o.count) + " / " + fmt(o.known) + "동") + "</span></div>" +
+        '<div class="k5"><span class="k">구역 도형</span><span class="v sm">' + (g.pending ? "반영 대기" : "최신") + '</span><span class="s">' + (g.pending ? esc(dt(g.zone_gosi_date)) + " 기준 &lt; 고시 " + esc(dt(g.date)) : "고시와 같은 시점") + "</span></div></div>";
     } else {
-      h += '<p class="big">구역을 아직 확인하지 않은 고시입니다</p><p class="sub">지번 목록이나 구역 도형이 없어 남구 건물 판정을 하지 않았습니다.</p></div>';
+      h += '<div class="kpi kpi-none"><div><span class="k">판정</span><span class="v sm">보류</span><span class="s">지번 목록·구역 도형이 없어 건물 수를 세지 않음</span></div></div>';
     }
-    return h + "</section>";
+    return h + "</header>";
+  }
+
+  // ------------------------------------------------------------ 오른쪽 보조 열: 지도 · 판정 기준 · 확정
+  function asideHtml(g) {
+    if (g.status !== "판정") return '<aside class="g-aside"><div class="box"><h4>다음 할 일</h4><p>원문 지형도면으로 구역을 확인한 뒤 판정합니다. 대표 지번만으로는 판정하지 않습니다.</p></div></aside>';
+    return '<aside class="g-aside">' +
+      '<a class="thumb" href="index.html?gosi=' + g.id + '" title="3D 지도에서 보기"><img src="img/zone_' + g.id + '.jpg" alt="' + esc(g.zone) + ' 3D 지도" loading="lazy" onerror="this.style.display=\'none\'"></a>' +
+      '<p class="cap">빨강 대상 ' + fmt(g.counts.대상) + '동 · 남색 구역 경계 · <a href="index.html?gosi=' + g.id + '">3D 지도</a></p>' +
+      '<div class="box"><h4>판정 기준</h4><table class="mini"><tbody>' +
+      "<tr><th>기준 1</th><td>토지이용계획 정비구역 속성 (UDT100)</td></tr><tr><th>기준 2</th><td>브이월드 " + esc(g.zone_kind || "정비") + "구역 도형</td></tr>" +
+      "<tr><th>대상</th><td>기준 1·2 모두 해당</td></tr><tr><th>확인 필요</th><td>한쪽 기준만 해당</td></tr></tbody></table></div>" +
+      '<div class="box"><h4>담당자 확정</h4><table class="mini"><tbody><tr><th>상태</th><td><span class="tg tg-warn">검토 대기</span></td></tr><tr><th>확정자</th><td class="blank">-</td></tr><tr><th>확정일</th><td class="blank">-</td></tr></tbody></table>' +
+      '<p class="sm">화면의 건물 수는 건축물 데이터 기반 추정이며 확정은 담당자가 합니다.</p></div></aside>';
   }
 
   // ------------------------------------------------------------ 탭: 요약
   function summaryHtml(g) {
     var h = "";
     if (g.status === "판정") {
-      h += '<div class="nums"><div><span class="v">' + fmt(g.counts.대상) + '동</span><span class="k">대상 건물</span></div>' +
-        '<div><span class="v">' + fmt(g.parcels.대상) + '필지</span><span class="k">대상 필지</span></div>' +
-        '<div><span class="v">' + fmt(g.counts.경계선) + '동</span><span class="k">확인 필요 건물</span></div>' +
-        (g.old30.pct == null ? "" : '<div><span class="v">' + g.old30.pct + '%</span><span class="k">30년 이상</span></div>') + "</div>";
-      if (g.pending) h += '<div class="sec"><h3>반영 대기' + badgeWait(g) + "</h3><p>구역 도형은 " + esc(g.zone_gosi_date) + " 고시 기준입니다. 이번 고시(" + esc(g.date) + ")의 변경이 도형에 아직 반영되지 않았을 수 있습니다.</p></div>";
-    } else {
-      h += '<div class="sec"><p>대표 지번만으로는 판정하지 않습니다. 원문의 지형도면으로 구역을 확인해 주세요.</p></div>';
-    }
-    h += '<div class="sec"><h3>고시 정보</h3><dl class="facts"><dt>고시번호</dt><dd>' + esc(g.no) + "</dd><dt>고시일</dt><dd>" + esc(g.date) + "</dd><dt>담당기관</dt><dd>" + esc(g.org) +
-      "</dd><dt>변경 종류</dt><dd>" + esc(g.change) + '</dd><dt>원문</dt><dd><a href="' + esc(g.link) + '" target="_blank" rel="noopener">토지이음에서 원문 보기</a></dd></dl></div>';
-    if (g.status === "판정") {
-      h += '<details class="fold"><summary>어떻게 판정했나</summary><p>고시문에는 지번조서가 없고 대표 지번만 있습니다. 그래서 ① 필지별 토지이용계획의 정비구역 속성과 ② 브이월드 구역 도형(' + esc(g.zone_kind) +
-        "구역)으로 구역을 확인했습니다. 두 기준이 모두 맞으면 대상, 하나만 맞으면 확인 필요입니다.</p></details>";
+      if (g.pending) h += '<div class="callout"><b>반영 대기</b><p>구역 도형은 ' + esc(dt(g.zone_gosi_date)) + " 고시 기준이며 이번 고시(" + esc(dt(g.date)) + ")의 변경이 도형에 반영되지 않았을 수 있음. 대구시에 도형 갱신 여부 확인 필요.</p></div>";
+      var c = g.counts;
+      h += '<h3 class="sec-h">판정 집계</h3><table class="grid-tbl"><thead><tr><th>구분</th><th class="num">건물(동)</th><th class="num">필지</th><th>설명</th></tr></thead><tbody>' +
+        '<tr><td><span class="sw sw-t"></span>대상</td><td class="num"><b>' + fmt(c.대상) + '</b></td><td class="num">' + fmt(g.parcels.대상) + "</td><td>두 기준 모두 해당</td></tr>" +
+        '<tr><td><span class="sw sw-n"></span>확인 필요</td><td class="num">' + fmt(c.경계선) + '</td><td class="num">' + fmt(g.mismatch ? g.mismatch.length : 0) + "</td><td>한쪽 기준만 해당, 담당자 확인</td></tr>" +
+        (g.old30.pct == null ? "" : '<tr><td><span class="sw"></span>30년 이상</td><td class="num">' + fmt(g.old30.count) + '</td><td class="num">-</td><td>사용승인일 있는 ' + fmt(g.old30.known) + "동 중 " + g.old30.pct + "%</td></tr>") +
+        "</tbody></table>";
       if (g.mismatch && g.mismatch.length) {
-        h += '<details class="fold"><summary>두 기준이 다른 필지 ' + fmt(g.mismatch.length) + '곳</summary><div class="tbl-scroll"><table class="plain-tbl"><thead><tr><th>지번</th><th>이유</th><th>설명</th></tr></thead><tbody>' +
-          g.mismatch.map(function (m) { return "<tr><td class=\"k\">" + esc(m.jibun) + "</td><td>" + esc(m.reason) + '</td><td class="ev">' + esc(m.note) + "</td></tr>"; }).join("") + "</tbody></table></div></details>";
+        h += '<h3 class="sec-h">두 기준이 다른 필지 ' + fmt(g.mismatch.length) + '곳</h3><div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th>지번</th><th>이유</th><th>설명</th></tr></thead><tbody>' +
+          g.mismatch.map(function (m) { return '<tr><td class="k">' + esc(m.jibun) + "</td><td>" + esc(m.reason) + '</td><td class="ev">' + esc(m.note) + "</td></tr>"; }).join("") + "</tbody></table></div>";
       }
+      h += '<details class="fold"><summary>판정 방식</summary><p>고시문에는 지번조서가 없고 대표 지번만 있음. 필지별 토지이용계획의 정비구역 속성과 브이월드 구역 도형(' + esc(g.zone_kind) +
+        "구역)을 각각 판정해 두 기준이 모두 맞으면 대상, 하나만 맞으면 확인 필요로 분류.</p></details>";
+    } else {
+      h += '<div class="callout"><b>판정 보류</b><p>대표 지번만으로는 판정하지 않음. 원문의 지형도면으로 구역을 확인해 주세요.</p></div>';
     }
     if (g.body) h += '<details class="fold"><summary>고시 본문 (토지이음)</summary><p class="body-quote">' + esc(g.body.text) + "</p></details>";
-    if (g.status === "판정") h += '<div class="actions"><a class="btn" href="index.html?gosi=' + g.id + '">3D 지도에서 보기</a>' + (D.drafts[g.id] ? '<a class="btn ghost" href="' + href(g, "draft") + '">검토서 초안</a>' : "") + "</div>";
     return h;
   }
 
@@ -119,7 +155,7 @@
     if (!rows.length) return '<p class="note">이 고시는 원문에서 읽은 값이 없습니다.</p>';
     var h = '<p class="note">고시 글에서 읽은 값입니다. 근거 문구가 원문에 그대로 있는 값만 남겼습니다' +
       (g.read && g.read.rejected ? " (원문과 맞지 않아 뺀 값 " + fmt(g.read.rejected) + "개)" : "") + ".</p>";
-    h += '<div class="tbl-scroll"><table class="plain-tbl" id="check-table"><thead><tr><th>항목</th><th>읽은 값</th><th>근거 문구 (원문)</th><th>읽은 방법</th></tr></thead><tbody>' +
+    h += '<div class="tbl-scroll"><table class="grid-tbl" id="check-table"><thead><tr><th>항목</th><th>읽은 값</th><th>근거 문구 (원문)</th><th>읽은 방법</th></tr></thead><tbody>' +
       rows.map(function (r) {
         return '<tr><td class="k">' + esc(r.k) + "</td><td>" + esc(r.v) + (r.ok ? "" : CHECK) + '</td><td class="ev">' + esc(r.ev) + '</td><td class="src">' + esc(r.src) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
@@ -161,13 +197,12 @@
   function render() {
     var sel = current(), tab = currentTab(sel);
     var tabs = TABS.filter(function (t) { return t[0] !== "draft" || D.drafts[sel.id]; });
-    var h = '<div class="gosi-head"><h2>고시</h2><p class="lead">토지이음에 올라온 대구시·남구 고시 ' + fmt(D.gosi.length) + "건 가운데 구역을 확인한 고시만 남구 건물에 닿는 수를 셉니다.</p></div>";
-    h += '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(sel) + "</aside>" +
+    var h = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(sel) + "</aside>" +
       '<section class="gosi-detail">' + verdictHtml(sel) +
       '<div class="tabs-bar" role="tablist" id="tabs-bar">' + tabs.map(function (t) {
         return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (t[0] === tab) + '" aria-controls="tab-panel">' + t[1] + "</button>";
       }).join("") + "</div>" +
-      '<div id="tab-panel" role="tabpanel">' + (tab === "check" ? checkHtml(sel) : tab === "draft" ? draftHtml(sel) : summaryHtml(sel)) + "</div></section></div>";
+      '<div class="g-body"><div id="tab-panel" role="tabpanel">' + (tab === "check" ? checkHtml(sel) : tab === "draft" ? draftHtml(sel) : summaryHtml(sel)) + "</div>" + asideHtml(sel) + "</div></section></div>";
     $view.innerHTML = h;
     bind(sel);
   }
