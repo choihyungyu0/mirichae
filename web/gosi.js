@@ -131,6 +131,7 @@
         '<tr><td><span class="sw sw-t"></span>대상</td><td class="num"><b>' + fmt(c.대상) + '</b></td><td class="num">' + fmt(g.parcels.대상) + "</td><td>두 기준 모두 해당</td></tr>" +
         '<tr><td><span class="sw sw-n"></span>확인 필요</td><td class="num">' + fmt(c.경계선) + '</td><td class="num">' + fmt(g.parcels.확인필요 || 0) + "</td><td>한쪽 기준만 해당, 담당자 확인</td></tr>" +
         (g.old30.pct == null ? "" : '<tr><td><span class="sw"></span>30년 이상</td><td class="num">' + fmt(g.old30.count) + '</td><td class="num">-</td><td>사용승인일 있는 ' + fmt(g.old30.known) + "동 중 " + g.old30.pct + "%</td></tr>") +
+        (g.demol ? '<tr><td><span class="sw"></span>철거·멸실 신고 이력</td><td class="num">' + fmt(g.demol.count) + '건</td><td class="num">' + fmt(g.demol.parcels) + "</td><td>구역 필지 " + fmt(g.demol.zone_parcels) + "곳 대조" + (g.demol.from ? ", " + g.demol.from + "~" + g.demol.to + "년" : "") + " (건축HUB 철거멸실관리대장, 2020년까지 수록)</td></tr>" : "") +
         "</tbody></table>";
       if (g.mismatch && g.mismatch.length) {
         h += '<h3 class="sec-h">두 기준이 다른 필지 ' + fmt(g.mismatch.length) + '곳</h3><div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th>지번</th><th>이유</th><th>설명</th></tr></thead><tbody>' +
