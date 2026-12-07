@@ -159,10 +159,11 @@ if (!CHECK_ONLY) {
         use_kinds: Object.keys(useCnt).length,
         decades: Object.keys(decCnt).sort().map((k) => ({ decade: k, count: decCnt[k] })),
       };
-      const src = sources[g.no];
+      // 원문 발췌: 처음 3건은 gosi_sources.json(첨부 고시문 PDF), 그 밖의 판정 고시는 토지이음 고시 본문(gosi_bodies.json)
+      const src = sources[g.no] || (bd && bd.body ? { source: "토지이음 고시 본문", text: bd.body } : { source: "", text: g.title });
       const ext = extract(src.text);
       ext.forEach((e) => { e.check = Check.contains(src.text, e.evidence); });
-      const z = zs.find((r) => r.pilot === g.no);
+      const z = zs.find((r) => r.pilot === g.no) || zs.find((r) => r.zone_id === c.zone_id);
       Object.assign(item, {
         status: "판정", zone: c.zone, zone_id: c.zone_id, pending: c.pending,
         zone_gosi_date: c.zone_gosi_date, zone_area: c.zone_area_m2,
@@ -240,7 +241,7 @@ if (!CHECK_ONLY) {
     const quote = (q) => ({ kind: "원문", text: q });
     const S = [];
     S.push({ h: "1. 개요", text: g.no + "(" + g.date + ")는 「" + c.zone + "」에 대한 고시입니다. 변경 종류는 「" + g.change + "」입니다.",
-      evidence: [quote(zoneQuote ? zoneQuote.evidence : g.title), calc("고시 목록(data/gosi.json) 고시번호·고시일·제목", g.no + " · " + g.date + " · " + g.title)] });
+      evidence: (zoneQuote ? [quote(zoneQuote.evidence)] : []).concat([calc("고시 목록(data/gosi.json) 고시번호·고시일·제목", g.no + " · " + g.date + " · " + g.title)]) });
     S.push({ h: "2. 영향 건수", text: "건축물 데이터 기준으로 이 구역에 해당하는 남구 건물은 " + fmt(g.counts.대상) + "동입니다. 토지이용계획 속성과 구역 도형이 모두 해당하는 필지는 " + fmt(c.parcels_target) + "필지입니다.",
       evidence: [calc("판정=대상 필지(data/gosi_judge.csv)", c.parcels_target), calc("대상 필지 위 건물(buildings.min.json PNU 결합)", g.counts.대상)] });
     if (c.bldg_target_useapr_known) {
@@ -426,13 +427,15 @@ demoW.demos.forEach((d) => {
 // 상황판 결론 줄 (구역을 확인한 고시 N건이 남구 건물 M동에 닿습니다 · 반영 대기 K건)
 const judgedW = gosiW.filter((g) => g.status === "판정");
 eq("결론 줄 고시 수", judgedW.length, numbers.pilot_total.gosi);
-eq("결론 줄 건물 합계", judgedW.reduce((s, g) => s + g.counts.대상, 0), numbers.pilot_total.bldg);
+// 같은 구역 고시가 여러 건이면 건물은 한 번만 센다
+eq("결론 줄 건물 합계(겹침 제외)", new Set(judgedW.flatMap((g) => judgeW.g[g.id].대상)).size, numbers.pilot_total.bldg);
+eq("결론 줄 구역 수", new Set(judgedW.map((g) => g.zone_id)).size, numbers.pilot_total.zones);
 eq("결론 줄 반영 대기", judgedW.filter((g) => g.pending).length, numbers.pilot_total.pending);
-// 준공 배지: 대명3동 뉴타운(2026-25) ← 남구 고시 제2026-29호(준공인가, 2026-04-22) 하나뿐
-eq("준공 구역", judgedW.filter((g) => g.completed).map((g) => [g.no, g.completed.no, g.completed.date]),
-  [["대구광역시 고시 제2026-25호", "대구광역시 남구 고시 제2026-29호", "2026-04-22"]]);
+// 준공 배지: 준공된 구역은 대명3동 뉴타운 하나뿐, 그 준공 고시는 남구 고시 제2026-29호(준공인가, 2026-04-22)
+eq("준공 구역", [...new Set(judgedW.filter((g) => g.completed).map((g) => g.zone + " ← " + g.completed.no + " " + g.completed.date))],
+  ["대명3동 뉴타운 재개발구역 ← 대구광역시 남구 고시 제2026-29호 2026-04-22"]);
 judgedW.filter((g) => g.completed).forEach((g) => { if (!gosiW.some((x) => x.id === g.completed.id && x.change === "준공")) failures.push("BR-V1 준공 고시가 목록에 없음: " + g.completed.no); });
-eq("결론 줄 건물 합계 = 사례 합", numbers.cases.reduce((s, c) => s + c.bldg_target, 0), numbers.pilot_total.bldg);
+eq("사례 건물 단순 합", numbers.cases.reduce((s, c) => s + c.bldg_target, 0), numbers.pilot_total.bldg_sum);
 const rep = gosiW.find((g) => g.role === "대표");
 eq("대표 사례", rep && rep.no, numbers.representative.gosi);
 

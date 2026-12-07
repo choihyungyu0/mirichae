@@ -114,6 +114,57 @@
    "bldg_target_old30": 0,
    "bldg_target_useapr_known": 0,
    "bldg_target_old30_pct": null
+  },
+  {
+   "gosi": "대구광역시 남구 고시 제2026-29호",
+   "zone": "대명3동 뉴타운 재개발구역",
+   "role": "보조",
+   "zone_id": "Z15",
+   "zone_area_m2": 91762.9,
+   "zone_gosi_date": "2022-03-10",
+   "latest_gosi_date": "2026-04-22",
+   "pending": "반영 대기",
+   "parcels_target": 620,
+   "parcels_check": 5,
+   "parcels_unqueried": 0,
+   "bldg_target": 20,
+   "bldg_target_old30": 0,
+   "bldg_target_useapr_known": 0,
+   "bldg_target_old30_pct": null
+  },
+  {
+   "gosi": "대구광역시 고시 제2026-51호",
+   "zone": "대명3동 뉴타운 재개발구역",
+   "role": "보조",
+   "zone_id": "Z15",
+   "zone_area_m2": 91762.9,
+   "zone_gosi_date": "2022-03-10",
+   "latest_gosi_date": "2026-03-30",
+   "pending": "반영 대기",
+   "parcels_target": 620,
+   "parcels_check": 5,
+   "parcels_unqueried": 0,
+   "bldg_target": 20,
+   "bldg_target_old30": 0,
+   "bldg_target_useapr_known": 0,
+   "bldg_target_old30_pct": null
+  },
+  {
+   "gosi": "대구광역시 남구 고시 제2025-123호",
+   "zone": "대명6동 44구역 재건축구역",
+   "role": "보조",
+   "zone_id": "Z49",
+   "zone_area_m2": 38769.2,
+   "zone_gosi_date": "2023-07-20",
+   "latest_gosi_date": "2025-10-23",
+   "pending": "반영 대기",
+   "parcels_target": 81,
+   "parcels_check": 4,
+   "parcels_unqueried": 0,
+   "bldg_target": 77,
+   "bldg_target_old30": 62,
+   "bldg_target_useapr_known": 71,
+   "bldg_target_old30_pct": 87.3
   }
  ],
  "representative": {
@@ -134,8 +185,10 @@
   "bldg_target_old30_pct": 87.3
  },
  "pilot_total": {
-  "gosi": 3,
+  "gosi": 6,
   "bldg": 98,
-  "pending": 3
+  "bldg_sum": 215,
+  "zones": 3,
+  "pending": 6
  }
 }

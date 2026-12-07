@@ -50,12 +50,18 @@ def main():
     for r in b:
         bmap.setdefault(r["pnu"], []).append(r)
 
+    # 사례 순서: 처음 판정한 3건(첫째가 대표 사례), 그 뒤로 gosi_judge.csv 의 나머지 고시를 최신순
+    CASE_ORDER = ["대구광역시 고시 제2025-184호", "대구광역시 고시 제2026-25호", "대구광역시 고시 제2026-169호"]
+    gdate = {g["no"]: g["date"] for g in gosi}
+    more = sorted({r["pilot_gosi"] for r in j} - set(CASE_ORDER), key=lambda n: gdate.get(n, ""), reverse=True)
+
     def case(no):
         jj = [r for r in j if r["pilot_gosi"] == no]
         tgt = [r for r in jj if r["judge"] == "대상"]
         tb = [x for r in tgt for x in bmap.get(r["pnu"], [])]
         tk = [x for x in tb if x["useapr_day"]]
-        z = next((z for z in zs if z["pilot"] == no), {})
+        # 같은 구역의 다른 고시(gosi_judge.csv 에서 구역 판정을 함께 쓰는 고시)는 구역 번호로 찾는다
+        z = next((z for z in zs if z["pilot"] == no), None) or next((z for z in zs if jj and z["zone_id"] == jj[0]["zone_id"]), {})
         return {
             "gosi": no, "zone": jj[0]["pilot_zone"] if jj else "", "role": jj[0]["case_role"] if jj else "",
             "zone_id": z.get("zone_id", ""), "zone_area_m2": float(z["area_m2"]) if z else None,
@@ -90,11 +96,15 @@ def main():
         "zones": {"total": len(zs), "namgu": len(zn), "excluded_no_namgu_bldg": len(zs) - len(zn),
                   "by_kind": {k: sum(1 for z in zn if z["kind"] == k) for k in ("지구단위계획", "주거환경개선", "시장정비")},
                   "bldg_in_zones": zb, "old30_in_zones": zo, "useapr_known_in_zones": zk, "old30_pct_in_zones": pct(zo, zk)},
-        "cases": [case(no) for no in ("대구광역시 고시 제2025-184호", "대구광역시 고시 제2026-25호", "대구광역시 고시 제2026-169호")],
+        "cases": [case(no) for no in CASE_ORDER + more],
     }
     out["representative"] = out["cases"][0]
     # 상황판 결론 줄: 구역을 확인한 고시 수, 닿는 건물(대상) 합계, 반영 대기 수
-    out["pilot_total"] = {"gosi": len(out["cases"]), "bldg": sum(c["bldg_target"] for c in out["cases"]),
+    #   같은 구역 고시가 여러 건이어도 건물은 한 번만 센다 (대상 필지 합집합 위 건물)
+    tgt_pnus = {r["pnu"] for r in j if r["judge"] == "대상"}
+    out["pilot_total"] = {"gosi": len(out["cases"]), "bldg": sum(len(bmap.get(p, [])) for p in tgt_pnus),
+                          "bldg_sum": sum(c["bldg_target"] for c in out["cases"]),
+                          "zones": len({c["zone_id"] for c in out["cases"]}),
                           "pending": sum(1 for c in out["cases"] if c["pending"])}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

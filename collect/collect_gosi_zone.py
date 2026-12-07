@@ -13,7 +13,10 @@
    대표 필지 중심점이 들어가는 도형을 시범 고시에 붙인다 (pilot).
 
 키는 .env 의 VWORLD_KEY (환경변수가 먼저). 요청 주소·오류 글에 키가 들어가므로 찍지 않는다.
-사용: python collect/collect_gosi_zone.py [parcels|zone|all]   (기본 all)
+사용: python collect/collect_gosi_zone.py [parcels|zone|all|add]   (기본 all)
+  add : PILOTS 가운데 아직 data/gosi_zone_parcels.csv 에 없는 구역만 ①을 조회해 덧붙이고,
+        data/gosi_zone.geojson 은 다시 받지 않고 대표 지번이 들어가는 도형에 pilot 만 붙인다.
+        (먼저 판정한 구역의 결과·도형 번호가 바뀌지 않게)
 """
 import csv
 import json
@@ -52,7 +55,20 @@ PILOTS = [
      "rep": "대명동 1111", "history": ["2019-43", "2023-147"]},
     {"gosi": "대구광역시 고시 제2026-25호", "zone": "대명3동 뉴타운 재개발구역", "rep_pnu": "2720010300123010002",
      "rep": "대명동 2301-2", "history": ["2008-76", "2019-177", "2022-60"]},
+    # 정비구역 대장(build_zone_ledger.py)으로 고시와 연결된 구역 3곳 (2026-12-08 추가). 대표 지번은 대장 위치·고시 본문의 「○○번지 일원」
+    #   gosi = 그 구역 고시 중 가장 최근 것, also = 같은 구역의 다른 고시 (구역 판정을 함께 씀)
+    {"gosi": "대구광역시 고시 제2025-206호", "zone": "대명2동 명덕지구 재개발구역", "rep_pnu": "2720010300120170002",
+     "rep": "대명동 2017-2", "ledger": "10-05", "also": ["대구광역시 남구 고시 제2025-137호"]},
+    {"gosi": "대구광역시 남구 고시 제2025-134호", "zone": "문화지구 재개발구역", "rep_pnu": "2720010100104740001",
+     "rep": "이천동 474-1", "ledger": "10-09", "also": ["대구광역시 남구 고시 제2025-127호"]},
+    {"gosi": "대구광역시 고시 제2026-27호", "zone": "대명4동 재개발구역", "rep_pnu": "2720010300130200001",
+     "rep": "대명동 3020-1", "ledger": "10-36", "also": []},
 ]
+# 먼저 판정한 구역의 다른 고시 (같은 대장 구역): 구역 판정을 함께 쓴다
+ALSO = {"대구광역시 고시 제2026-25호": ["대구광역시 고시 제2026-51호", "대구광역시 남구 고시 제2026-29호"],
+        "대구광역시 고시 제2025-184호": ["대구광역시 남구 고시 제2025-123호"]}
+for _pl in PILOTS:
+    _pl.setdefault("also", ALSO.get(_pl["gosi"], []))
 EMD = {"2720010100": "이천동", "2720010200": "봉덕동", "2720010300": "대명동"}
 COLS = ["pilot_gosi", "pilot_zone", "pnu", "emd", "jibun", "dist_m", "area_code", "area_name",
         "manage_no", "zone_gosi", "same_zone_as_rep"]
@@ -214,10 +230,57 @@ def run_zone(api, centers):
                           f"고시 {x.get('ntfc_sn', x.get('dyear', ''))}" for x in m))
 
 
+def run_add(api, centers):
+    """아직 조회하지 않은 시범 구역만 ① 조회해 덧붙이고, 도형에는 pilot 만 붙인다 (도형 다시 받지 않음)"""
+    old = list(csv.DictReader(open(OUT_PARCELS, encoding="utf-8-sig"))) if os.path.exists(OUT_PARCELS) else []
+    have = {r["pilot_gosi"] for r in old}
+    new = [pl for pl in PILOTS if pl["gosi"] not in have]
+    keep = PILOTS[:]
+    PILOTS[:] = new
+    try:
+        if new:
+            run_parcels(api, centers)          # 새 구역만 조회해 OUT_PARCELS 에 쓰고
+            added = list(csv.DictReader(open(OUT_PARCELS, encoding="utf-8-sig")))
+            with open(OUT_PARCELS, "w", encoding="utf-8-sig", newline="") as f:   # 기존 줄 뒤에 붙인다
+                w = csv.DictWriter(f, fieldnames=COLS)
+                w.writeheader()
+                w.writerows(old + added)
+            print(f"덧붙임 {os.path.relpath(OUT_PARCELS, ROOT)}: 기존 {len(old)}줄 + 새 {len(added)}줄")
+        else:
+            print("새로 조회할 구역 없음")
+    finally:
+        PILOTS[:] = keep
+    g = json.load(open(OUT_ZONE, encoding="utf-8"))
+    for pl in PILOTS:
+        if any(ft["properties"].get("pilot") == pl["gosi"] for ft in g["features"]):
+            continue
+        rp = pl.get("rep_point") or parcel_point(api, pl["rep_pnu"], centers)
+        if rp is None:
+            print(f"  {pl['zone']}: 대표 필지 위치 없음 → 도형 못 붙임")
+            continue
+        hit = [ft for ft in g["features"] if shape(ft["geometry"]).contains(Point(rp))]
+        free = [ft for ft in hit if not ft["properties"].get("pilot")]
+        if not free:
+            why = "대표 지번이 들어가는 도형 없음" if not hit else "들어가는 도형이 이미 다른 시범 구역에 붙어 있음"
+            print(f"  {pl['zone']}: {why}")
+            continue
+        # 여러 개면 가장 작은 도형 (구역에 가장 가까운 경계)
+        ft = min(free, key=lambda f: shape(f["geometry"]).area)
+        ft["properties"].update({"pilot": pl["gosi"], "pilot_zone": pl["zone"]})
+        p = ft["properties"]
+        print(f"  {pl['zone']}: {p['layer_name']} {p.get('dgm_nm') or p.get('uname')} 고시 {p.get('ntfc_sn', '')} (대표 지번 포함 도형 {len(hit)}개)")
+    with open(OUT_ZONE, "w", encoding="utf-8") as f:
+        json.dump(g, f, ensure_ascii=False)
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
     api = Api(load_key())
     centers = building_centers()
+    if mode == "add":
+        run_add(api, centers)
+        print(f"브이월드 호출 {api.calls}건")
+        return 0
     if mode in ("parcels", "all"):
         run_parcels(api, centers)
     if mode in ("zone", "all"):

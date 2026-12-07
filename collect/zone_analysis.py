@@ -312,6 +312,18 @@ def run_judge():
         cnt = {k: sum(1 for r in rows if r["pilot_gosi"] == pl["gosi"] and r["judge"] == k)
                for k in ("대상", "확인 필요", "확인 필요(속성 미조회)")}
         print(f"  {pl['zone']}: {cnt}, 도형 {z['gosi_date']} / 최신 {latest} {pending}")
+        # 같은 구역(정비구역 대장 번호가 같은) 다른 고시: 구역 판정을 그대로 쓰고, 반영 대기만 그 고시 날짜로 다시 본다
+        base = [r for r in rows if r["pilot_gosi"] == pl["gosi"]]
+        for other in pl.get("also", []):
+            od = gosi_date.get(other, "")
+            if not od:
+                print(f"    {other}: 고시 목록에 없음 → 건너뜀")
+                continue
+            op = "반영 대기" if z["gosi_date"] and z["gosi_date"] < od else ""
+            for r in base:
+                rows.append(dict(r, pilot_gosi=other, case_role="보조", pending=op, latest_gosi_date=od,
+                                 judge_label=r["judge"] + (f" · {op}" if op else "")))
+            print(f"    {other}: 같은 구역 판정 {len(base)}필지, 고시 {od} {op}")
     with open(OUT_JUDGE, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()

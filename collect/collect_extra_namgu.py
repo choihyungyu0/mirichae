@@ -110,6 +110,12 @@ def fetch(name, service, ops, extra=None):
         print("%s %s: %d줄 / 전체 %s (%s)" % (name, cd, len(rows) - before, dong_total, used or note))
     complete = all(v["total"] is not None and v["got"] == v["total"] for v in by_dong.values())
     if complete: note = ""
+    out = os.path.join(DATA, "extra_%s_남구.json" % name)
+    if not complete and os.path.exists(out):   # 이미 빠짐없이 받은 파일을 덜 받은 결과로 덮지 않는다
+        old = json.load(open(out, encoding="utf-8"))
+        if old.get("complete"):
+            print("저장 안 함 extra_%s_남구.json: 이번에 %d줄만 받음 (%s), 기존 %d줄(빠짐없음) 유지" % (name, len(rows), note, old.get("count", 0)))
+            return
     json.dump({"service": service, "operation": used, "note": note, "complete": complete, "by_dong": by_dong,
                "fetched": time.strftime("%Y-%m-%d"), "count": len(rows), "items": rows},
               open(os.path.join(DATA, "extra_%s_남구.json" % name), "w", encoding="utf-8"), ensure_ascii=False)
@@ -117,6 +123,10 @@ def fetch(name, service, ops, extra=None):
 
 if not KEY:
     print("DATA_GO_KR_KEY 없음"); sys.exit(0)
+# 일부만 받기: python collect/collect_extra_namgu.py mtnchk  (인자 없으면 셋 다)
+ONLY = set(sys.argv[1:]) or {"demolition", "recap", "mtnchk"}
+_fetch = fetch
+fetch = lambda name, *a, **k: _fetch(name, *a, **k) if name in ONLY else None
 print("법정동", dongs())
 fetch("demolition", "ArchPmsHubService", ["getApDemolExtngMgmRgstInfo"])   # 기간을 주지 않으면 전체 이력
 fetch("recap", "BldRgstHubService", ["getBrRecapTitleInfo"])
