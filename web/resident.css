@@ -1,0 +1,26 @@
+/* 우리 집 확인(주민 조회) */
+.res-view { max-width: 860px; }
+.res-form { display: flex; gap: var(--sp-3); align-items: flex-end; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-4); }
+.res-form label { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); color: var(--ink-2); font-weight: 600; }
+.res-form label.grow { flex: 1 1 220px; }
+.res-form .hint { font-weight: 400; color: var(--muted); margin-left: 4px; }
+.res-form select, .res-form input { height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-md); font: inherit; font-size: 16px; background: #fff; color: var(--ink); }
+.res-form input:focus, .res-form select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn-primary { height: 40px; padding: 0 22px; border: 0; border-radius: var(--r-md); background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.btn-primary:hover { background: var(--accent-ink); }
+.chip { border: 1px solid var(--line-2); background: #fff; border-radius: var(--r-pill); padding: 3px 9px; margin-left: 4px; font: inherit; font-size: var(--fs-xs); color: var(--ink-2); cursor: pointer; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.res-out { margin-top: var(--sp-4); }
+.res-card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--s-non); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); }
+.res-card.hit { border-left-color: var(--s-target); }
+.res-card.near { border-left-color: var(--s-near); }
+.res-card .res-k { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .02em; color: var(--muted); margin: 0 0 4px; }
+.res-card .res-t { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 10px; line-height: 1.4; }
+.res-card.hit .res-k { color: var(--s-target); }
+.res-card.near .res-k { color: var(--warn); }
+.res-card dl { display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; margin: 0; font-size: var(--fs-sm); }
+.res-card dt { color: var(--muted); }
+.res-card dd { margin: 0; color: var(--ink); }
+.res-card .res-next { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--fs-sm); color: var(--ink-2); }
+.res-card a { color: var(--accent); }
+@media (max-width: 560px) { .res-card dl { grid-template-columns: 96px 1fr; } .res-card .res-t { font-size: 18px; } }
