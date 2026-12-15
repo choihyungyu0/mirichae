@@ -2,7 +2,7 @@
  * 미리채 · 지침 근거 검색 (화면 web/gosi.html 과 node collect/eval_guide.js 가 같이 쓴다)
  *
  *   색인: data/namgu/guide_index.json (collect/build_guide_index.py, 보고서·별지서식·조례 문단)
- *   단어 일치 BM25: 글자 2~3개 묶음(web/tfidf.js 의 grams, 빼곡 검색과 같은 토큰)으로 k1 1.2, b 0.75
+ *   단어 일치 BM25: 글자 2~3개 묶음(web/tfidf.js 의 grams, 기존 검색 코드와 같은 토큰)으로 k1 1.2, b 0.75
  *   rrf: 순위 목록 여럿을 합친다 (server/lib/similar.js 와 같은 식, 점수 = Σ 1/(60 + 순위))
  *   checkNumbers: 답에 나온 숫자·날짜가 근거 문단에 그대로 있는지. 없으면 그 답은 버린다 (「근거를 찾지 못함」)
  *   extract: 화면용 답. AI 를 부르지 않고 1위 문단에서 질문과 가장 많이 겹치는 문장을 그대로 보여 준다

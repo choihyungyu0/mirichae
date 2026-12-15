@@ -959,7 +959,7 @@
     var tot = sumZ(function (z) { return (O.permits[z.name] || {}).count || 0; }), aft = sumZ(function (z) { return (O.permits[z.name] || {}).after || 0; });
     var per = function (s) { return s.slice(0, 4) + "." + s.slice(4, 6) + "." + s.slice(6); };
     var h = workHead("permits", [["자료", "건축HUB 건축인허가 기본개요 (" + esc(pm.service) + ", " + esc(pm.fetched) + " 받음)"], ["기간", "허가일 " + per(pm.start) + " ~ " + per(pm.end)],
-      ["남구 전체", fmt(pm.recent) + "건 (받은 " + fmt(pm.received) + "건 중 허가일이 기간 안)"], ["표시", "<b>확인 대상</b> (위반 여부를 판정하지 않음)"]], "",
+      ["남구 전체", fmt(pm.recent) + "건 (받은 " + fmt(pm.received) + "건 중 허가일이 기간 안)"], ["표시", "<b>확인 대상</b> (적법 여부를 판정하지 않음)"]], "",
       [["구역 안 인허가", fmt(tot) + "<i>건</i>", "판정한 5개 구역 필지"], ["지정일 이후", fmt(aft) + "<i>건</i>", "구역 지정 고시일 이후"], ["남구 전체", fmt(pm.recent) + "<i>건</i>", "최근 2년 허가일"],
         ["구역", fmt(O.zones.length) + "<i>곳</i>", "판정 마침"], ["API 호출", fmt(pm.calls) + "<i>회</i>", "빠짐없음 " + (pm.complete ? "예" : "아니오")]]);
     h += '<div class="g-body"><div id="tab-panel"><div class="callout"><b>확인 대상</b><p>구역 지정 이후의 허가·신고라도 행위허가를 받았거나 정비사업 자체의 인허가일 수 있습니다. 이 목록은 확인 순서를 정하는 참고 자료입니다.</p></div>' +
