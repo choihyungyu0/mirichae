@@ -82,11 +82,14 @@ idx_of = {p[0]: i for i, p in enumerate(P)}
 
 # 블록 값
 st_by_pnu = defaultdict(lambda: [0, 0, 0])  # 주건축물, 노후, 판정
+house_by_pnu = Counter()  # 주용도 단독주택(01000, 다가구·다중주택 포함) 주건축물
 for b, s in zip(pre["bldgs"], status):
     if b[2] != 1:
         continue
     c = st_by_pnu[b[0]]
     c[0] += 1
+    if str(b[3]) == "01000":
+        house_by_pnu[b[0]] += 1
     if s != "미상":
         c[2] += 1
         if s == "노후":
@@ -99,7 +102,8 @@ for k, r in enumerate(roots):
     cy = sum(P[i][4] * max(area.get(P[i][0], 1), 1) for i in ms) / sum(max(area.get(P[i][0], 1), 1) for i in ms)
     nb, old, known = (sum(st_by_pnu[P[i][0]][t] for i in ms) for t in range(3))
     dong = Counter(DONG.get(P[i][0][:10], "") for i in ms).most_common(1)[0][0]
-    blk.append({"id": k, "parcels": len(ms), "area": a, "x": cx, "y": cy, "bldg": nb, "old": old, "known": known, "dong": dong})
+    blk.append({"id": k, "parcels": len(ms), "area": a, "x": cx, "y": cy, "bldg": nb, "old": old, "known": known, "dong": dong,
+                "house": sum(house_by_pnu[P[i][0]] for i in ms)})
 
 # 이웃 블록
 nbr = defaultdict(set)
@@ -169,7 +173,7 @@ for s in order:
         used.update(g)
         dong = Counter(blk[x]["dong"] for x in g for _ in range(1)).most_common(1)[0][0]
         groups.append({"id": len(groups) + 1, "blocks": g, "area": round(a), "old": o, "known": k, "pct": round(o / k * 100, 1),
-                       "bldg": sum(blk[x]["bldg"] for x in g), "dong": dong})
+                       "bldg": sum(blk[x]["bldg"] for x in g), "house": sum(blk[x]["house"] for x in g), "dong": dong})
 
 # 블록 도형 (필지를 합쳐 블록 하나로, 필지 도형은 내보내지 않음)
 geo = json.load(open(os.path.join(ROOT, "data", "namgu_parcels.geojson"), encoding="utf-8"))
@@ -209,12 +213,35 @@ print("블록", NB, "· 제외", len(excl), "· 대표 지번 찾음", rep_found
 print("묶음", len(groups), "· 동별", by_dong, "· 묶음 블록 수", Counter(len(g["blocks"]) for g in groups))
 print("저장 web/data/namgu/candidates.json", os.path.getsize(os.path.join(WEB, "candidates.json")), "바이트")
 
-# 시연용 가상 구역 (실제 신청 아님): 대명동 묶음 중 주건축물 100~300동, 미상 5동 이상. 여럿이면 면적이 가장 작은 것
+# 시연용 가상 구역 (실제 신청 아님), 2026-12-16 조건 바꿈: 대명동 묶음 중
+#   구역면적(건물 필지 면적 합) 1.5만~5만㎡, 주건축물 100~300동, 단독주택(주용도 01000, 다가구 포함) 비율 70% 이상, 미상 3동 이상.
+#   조건에 맞는 묶음이 없으면 어긋난 조건 수가 가장 적고, 그다음 어긋난 정도(조건 경계에서 벗어난 비율 합)가 가장 작은 묶음.
+#   맞는 묶음이 여럿이면 면적이 가장 작은 것
 # demo_zone.json 은 공개 화면(사전 검증)이 읽으므로 필지 목록만 넣고 후보 묶음 정보(번호·다른 묶음)는 넣지 않는다
 DEMO_LABEL = "시연용 가상 구역(실제 신청 아님)"
-demo = [g for g in groups if g["dong"] == "대명동" and 100 <= g["bldg"] <= 300 and g["bldg"] - g["known"] >= 5]
-if demo:
-    d = min(demo, key=lambda g: g["area"])
+DEMO_RULE = {"area": (15000, 50000), "bldg": (100, 300), "house_pct": (70, None), "unknown": (3, None)}
+
+
+def demo_miss(g):
+    v = {"area": g["area"], "bldg": g["bldg"], "house_pct": g["house"] / g["bldg"] * 100 if g["bldg"] else 0, "unknown": g["bldg"] - g["known"]}
+    miss = {}
+    for k, (lo, hi) in DEMO_RULE.items():
+        if lo is not None and v[k] < lo:
+            miss[k] = (lo - v[k]) / lo
+        elif hi is not None and v[k] > hi:
+            miss[k] = (v[k] - hi) / hi
+    return v, miss
+
+
+dm = [(g,) + demo_miss(g) for g in groups if g["dong"] == "대명동"]
+ok = [x for x in dm if not x[2]]
+demo = [x[0] for x in ok]
+if dm:
+    pick = min(ok, key=lambda x: x[0]["area"]) if ok else min(dm, key=lambda x: (len(x[2]), sum(x[2].values()), x[0]["area"]))
+    d, demo_val, demo_miss_v = pick
+    print("가상 구역 조건: 대명동 묶음", len(dm), "· 모두 맞는 묶음", len(ok), "· 고른 묶음 값", {k: round(v, 1) for k, v in demo_val.items()}, "· 어긋난 조건", list(demo_miss_v))
+    for k in range(5):
+        print("  조건", k, "개 어긋난 묶음", sum(1 for x in dm if len(x[2]) == k))
     base_idx = {i for b in d["blocks"] for i in members[roots[b]]}
     # 도로 넣기: 구역 필지와 맞닿은(공유 경계 1m 이상) 지목 「도」 필지, 그리고 이웃이 모두 구역 필지·넣은 도로인 도로 필지(둘러싸인 것)
     nb_all = defaultdict(set)
@@ -248,7 +275,7 @@ if demo:
         rg = m(gm[q])
         road_part[q] = round(rg.intersection(reg).area / rg.area, 4) if rg.area > 0 else 0
     json.dump({"name": DEMO_LABEL, "no": "가상", "label": DEMO_LABEL, "demo": True, "base_date": pre["base_date"],
-               "rule": "대명동 후보 묶음 중 주건축물 100~300동·미상 5동 이상, 여럿이면 면적이 가장 작은 것 (기존 정비구역 42곳과 겹치지 않음)",
+               "rule": "대명동 후보 묶음 중 구역면적(건물 필지) 1.5만~5만㎡, 주건축물 100~300동, 단독주택 비율 70% 이상, 미상 3동 이상 (기존 정비구역 42곳과 겹치지 않음)" + ("" if ok else ", 맞는 묶음이 없어 가장 가까운 묶음, 어긋난 조건: " + ", ".join({"area": "구역면적", "bldg": "주건축물 동수", "house_pct": "단독주택 비율", "unknown": "미상 동수"}[k] for k in demo_miss_v)),
                "road_rule": "구역 필지와 맞닿은(공유 경계 1m 이상) 지목 「도」 필지와, 이웃이 모두 구역 안인 지목 「도」 필지(둘러싸인 도로)를 구역에 넣음",
                "parcels_base": len(base_idx), "road_touch": len(road_touch), "road_enclosed": len(road_enclosed),
                "road_clip_m": ROAD_CLIP, "road_part_rule": "도로 필지는 구역 필지 경계에서 바깥으로 6m 안쪽 부분의 비율만 면적·도로 길이에 넣음 (가정)",
