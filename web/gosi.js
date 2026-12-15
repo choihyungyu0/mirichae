@@ -646,10 +646,12 @@
     });
     return { pnus: pnus, lines: lines };
   }
-  function preRun(pnus, label) {
+  // part: 가상 구역의 도로 필지처럼 일부만 넣는 필지 {pnu: 비율} (면적·도로 길이에 곱함)
+  function preRun(pnus, label, part) {
     var X = preIndex(), bs = [], sum = 0, noArea = 0;
-    pnus.forEach(function (p) { (X.by[p] || []).forEach(function (b) { bs.push(b); }); if (X.area[p] == null) noArea++; else sum += X.area[p]; });
-    var r = Prescreen.compute(bs, Math.round(sum * 10) / 10, D.pre.base_date, { parcels: pnus.length, noArea: noArea, road: D.road ? Prescreen.roadShare(pnus, D.road.road) : null, access: D.road ? D.road.access : null });
+    pnus.forEach(function (p) { (X.by[p] || []).forEach(function (b) { bs.push(b); }); if (X.area[p] == null) noArea++; else sum += X.area[p] * (part && part[p] != null ? part[p] : 1); });
+    var r = Prescreen.compute(bs, Math.round(sum * 10) / 10, D.pre.base_date, { parcels: pnus.length, noArea: noArea, road: D.road ? Prescreen.roadShare(pnus, D.road.road, part) : null, access: D.road ? D.road.access : null });
+    if (part) r.part = part;
     r.label = label;
     r.pnus = pnus;
     return r;
@@ -790,7 +792,8 @@
     var show = function (r) {
       last = r;
       var X = preIndex();
-      r.bnd = Boundary.check(r.pnus, D.bnd, X.by, D.pre.base_date);
+      // 일부만 넣은 도로 필지(가상 구역)는 경계 점검에서 뺀다. 긴 도로 필지를 통째로 구역으로 보면 경계 건수가 부푼다
+      r.bnd = Boundary.check(r.part ? r.pnus.filter(function (p) { return r.part[p] == null; }) : r.pnus, D.bnd, X.by, D.pre.base_date);
       document.getElementById("ps-out").innerHTML = preResultHtml(r) + predHtml(r) + bndHtml(r.bnd) + josuhHtml();
       bindJosuh(r.pnus);
       document.getElementById("btn-bnd-csv").onclick = function () {
@@ -805,7 +808,7 @@
     var zs = document.getElementById("ps-zone");
     if (zs) {
       var runZone = function () {
-        if (D.demo && zs.value === D.demo.name) { show(preRun(D.demo.pnus, "[가상] " + D.demo.name + " · 필지 " + fmt(D.demo.pnus.length) + "곳")); return; }
+        if (D.demo && zs.value === D.demo.name) { show(preRun(D.demo.pnus, "[가상] " + D.demo.name + " · 필지 " + fmt(D.demo.pnus.length) + "곳 (도로 필지 " + fmt(Object.keys(D.demo.road_part || {}).length) + "곳은 구역 경계 " + (D.demo.road_clip_m || 6) + "m 안쪽 부분만)", D.demo.road_part)); return; }
         var pz = D.pre.zones.filter(function (x) { return x.name === zs.value; })[0], oz = zoneByName(zs.value);
         show(preRun(pz.pnus, oz.name + " (" + oz.no + ") 일치 필지 " + fmt(pz.pnus.length) + "곳"));
       };

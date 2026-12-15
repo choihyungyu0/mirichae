@@ -50,11 +50,12 @@ function main() {
   pre.parcels.forEach((r) => { area[r[0]] = r[1]; });
   pre.bldgs.forEach((b) => { (by[b[0]] = by[b[0]] || []).push(b); });
   const pnus = demo.pnus;
+  const part = demo.road_part || {}; // 도로 필지는 구역 경계에서 6m 안쪽 비율만 (화면과 같음)
   let sum = 0, noArea = 0;
   const bs = [];
-  pnus.forEach((p) => { (by[p] || []).forEach((b) => bs.push(b)); if (area[p] == null) noArea++; else sum += area[p]; });
-  const r = Prescreen.compute(bs, Math.round(sum * 10) / 10, pre.base_date, { parcels: pnus.length, noArea, road: Prescreen.roadShare(pnus, road.road) });
-  const bnd = Boundary.check(pnus, B, by, pre.base_date);
+  pnus.forEach((p) => { (by[p] || []).forEach((b) => bs.push(b)); if (area[p] == null) noArea++; else sum += area[p] * (part[p] != null ? part[p] : 1); });
+  const r = Prescreen.compute(bs, Math.round(sum * 10) / 10, pre.base_date, { parcels: pnus.length, noArea, road: Prescreen.roadShare(pnus, road.road, part), access: road.access });
+  const bnd = Boundary.check(pnus.filter((p) => part[p] == null), B, by, pre.base_date); // 일부만 넣은 도로 필지는 경계 점검에서 뺌 (화면과 같음)
 
   // 근거 목록 (F 번호). 계산 결과는 값을 그대로 글로 옮긴 것
   const F = [];
@@ -62,7 +63,7 @@ function main() {
   const fStage = addF("보고서 237쪽 [2단계]", stage2.map((p) => p.loc + " " + p.text).join(" "));
   const line60 = paras.filter((p) => /460쪽/.test(p.loc) && /노후도\s*\(동수\)|60%미만 입안불가/.test(p.text)).slice(0, 2);
   const fLine = addF("보고서 460쪽 주거정비지수 배점표 노후도(동수)", line60.map((p) => p.loc + " " + p.text).join(" "));
-  const fZone = addF("시연용 가상 구역 (demo_zone.json)", demo.name + " · 필지 " + pnus.length + " · 기준일 " + pre.base_date + " · " + demo.rule);
+  const fZone = addF("시연용 가상 구역 (demo_zone.json)", demo.name + " · 필지 " + pnus.length + " · 기준일 " + pre.base_date + " · " + demo.rule + " · 도로 필지 " + Object.keys(part).length + " · " + (demo.road_part_rule || ""));
   const it = {};
   r.items.forEach((x) => { it[x.key] = x; });
   const val = (x) => (x.value == null ? "" : x.unit === "㎡" ? fmt(x.value) + "㎡" : Math.round(x.value * 10) / 10 + x.unit);
@@ -87,8 +88,10 @@ function main() {
   });
   const oc = it.old_cnt;
   if (r.counts.unknown) add("- 노후 여부 미상 건축물 " + fmt(r.counts.unknown) + "동: 현장·대장 확인 필요", [fCount]);
-  const rd = it.road;
-  add("- " + rd.name + ": " + (rd.value == null ? "(빈칸) 자료 대기" : val(rd)) + (rd.detail ? " (" + rd.detail + ")" : ""), [fItem.road]);
+  ["road", "access"].forEach((k) => {
+    const rd = it[k];
+    add("- " + rd.name + ": " + (rd.value == null ? "(빈칸) 자료 대기" : val(rd)) + (rd.detail ? " (" + rd.detail + ")" : ""), [fItem[k]]);
+  });
   add("- 주민동의: (빈칸) 주민 제출값 확인 필요", []);
 
   add("2. 정비구역 경계설정 적정성 검토", [fStage], "head");
@@ -103,11 +106,11 @@ function main() {
   add("3. 사전타당성 검토 가이드라인 적합여부 검토", [fStage], "head");
   add("확인 대상 (주거정비지수 체크리스트 항목별 산정값과 배점)", [], undefined);
   r.items.forEach((x) => {
-    if (x.pending && x.key === "road") add("- " + x.name + ": (빈칸) 자료 대기 (" + (x.detail || "") + ")", [fItem[x.key]]);
+    if (x.pending && (x.key === "road" || x.key === "access")) add("- " + x.name + ": (빈칸) 자료 대기 (" + (x.detail || "") + ")", [fItem[x.key]]);
     else if (x.pending) add("- " + x.name + ": (빈칸) 주민 제출값 확인 필요", []);
     else add("- " + x.name + ": 산정값 " + (x.value == null ? "없음" : val(x)) + " · 배점 " + (x.estimated || x.score == null ? "소계 제외" : x.score), [fItem[x.key]]);
   });
-  add("- 계산한 항목 소계 " + r.subtotal + "점 (주민동의·사업시급성 빈칸, 도로는 소계 제외로 합계 점수 없음)", [fCount]);
+  add("- 계산한 항목 소계 " + r.subtotal + "점 (주민동의·사업시급성 빈칸, 도로 두 줄은 도형으로 추정한 값이라 소계 제외, 둘을 합하지 않음, 합계 점수 없음)", [fCount]);
   add("- 노후도(동수) 산정값이 60% 미만이면 입안 불가 구간: 산정값 " + val(oc) + ", 미상 포함 여부에 따라 달라지는지 확인", [fItem.old_cnt, fLine]);
   add("자료: 건축물대장 표제부, 연속지적도, 남구 도로 도형 (기준일 " + pre.base_date + "). 이 문서는 시연용 가상 구역으로 만든 초안이며 실제 신청이 아님.", [fZone], "small");
 

@@ -215,8 +215,44 @@ DEMO_LABEL = "시연용 가상 구역(실제 신청 아님)"
 demo = [g for g in groups if g["dong"] == "대명동" and 100 <= g["bldg"] <= 300 and g["bldg"] - g["known"] >= 5]
 if demo:
     d = min(demo, key=lambda g: g["area"])
-    pnus = sorted(P[i][0] for b in d["blocks"] for i in members[roots[b]])
+    base_idx = {i for b in d["blocks"] for i in members[roots[b]]}
+    # 도로 넣기: 구역 필지와 맞닿은(공유 경계 1m 이상) 지목 「도」 필지, 그리고 이웃이 모두 구역 필지·넣은 도로인 도로 필지(둘러싸인 것)
+    nb_all = defaultdict(set)
+    for i, j, _ in B["adj"]:
+        nb_all[i].add(j)
+        nb_all[j].add(i)
+    road_touch = {j for i in base_idx for j in nb_all[i] if P[j][1] == "도" and j not in base_idx}
+    inside = base_idx | road_touch
+    road_enclosed = set()
+    while True:
+        add = {j for i in inside for j in nb_all[i] if P[j][1] == "도" and j not in inside and nb_all[j] <= inside}
+        if not add:
+            break
+        road_enclosed |= add
+        inside |= add
+    pnus = sorted(P[i][0] for i in inside)
+    # 도로 필지는 여러 블록을 잇는 긴 필지가 많아(남구에 60만㎡ 넘는 도로 필지도 있음) 통째로 넣으면 면적이 부푼다
+    # 그래서 구역 필지 경계에서 바깥으로 ROAD_CLIP m 안쪽에 드는 부분의 비율만 넣는다 (면적·도로 길이에 그 비율을 곱함, 가정)
+    ROAD_CLIP = 6.0
+    from shapely.affinity import scale as _scale
+    kx, ky = 111320.0 * math.cos(math.radians(35.84)), 110540.0
+    gm = {ft["properties"]["pnu"]: ft["geometry"] for ft in geo["features"]}
+    m = lambda g: _scale(shape(g).buffer(0), xfact=kx, yfact=ky, origin=(0, 0))
+    zone_m = unary_union([m(gm[P[i][0]]) for i in base_idx if P[i][0] in gm])
+    reg = zone_m.buffer(ROAD_CLIP)
+    road_part = {}
+    for i in road_touch | road_enclosed:
+        q = P[i][0]
+        if q not in gm:
+            continue
+        rg = m(gm[q])
+        road_part[q] = round(rg.intersection(reg).area / rg.area, 4) if rg.area > 0 else 0
     json.dump({"name": DEMO_LABEL, "no": "가상", "label": DEMO_LABEL, "demo": True, "base_date": pre["base_date"],
                "rule": "대명동 후보 묶음 중 주건축물 100~300동·미상 5동 이상, 여럿이면 면적이 가장 작은 것 (기존 정비구역 42곳과 겹치지 않음)",
-               "pnus": pnus}, open(os.path.join(WEB, "demo_zone.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+               "road_rule": "구역 필지와 맞닿은(공유 경계 1m 이상) 지목 「도」 필지와, 이웃이 모두 구역 안인 지목 「도」 필지(둘러싸인 도로)를 구역에 넣음",
+               "parcels_base": len(base_idx), "road_touch": len(road_touch), "road_enclosed": len(road_enclosed),
+               "road_clip_m": ROAD_CLIP, "road_part_rule": "도로 필지는 구역 필지 경계에서 바깥으로 6m 안쪽 부분의 비율만 면적·도로 길이에 넣음 (가정)",
+               "road_part": road_part, "pnus": pnus}, open(os.path.join(WEB, "demo_zone.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("가상 구역 도로 비율: 합 면적", round(sum(area.get(q, 0) * f for q, f in road_part.items()), 1), "㎡ (통째로면", round(sum(area.get(q, 0) for q in road_part), 1), ")")
+    print("가상 구역 도로: 맞닿은 도로 필지", len(road_touch), "· 둘러싸인 도로 필지", len(road_enclosed), "· 필지", len(base_idx), "→", len(pnus))
     print("가상 구역: 묶음", d["id"], "주건축물", d["bldg"], "미상", d["bldg"] - d["known"], "면적", d["area"], "필지", len(pnus), "· 조건 맞는 묶음", [(g["id"], g["bldg"], g["bldg"] - g["known"], g["area"]) for g in demo])

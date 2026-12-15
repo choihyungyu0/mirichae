@@ -103,15 +103,17 @@
     for (var i = 0; i < cuts.length; i++) if (v <= cuts[i]) return pts[i];
     return null;
   }
-  function roadShare(pnus, R) {
+  //   W: 일부만 넣는 필지 {pnu: 비율} 이면 그 필지 길이에 비율을 곱한다 (가상 구역의 도로 필지)
+  function roadShare(pnus, R, W) {
     var n = 0, unk = 0, m = [0, 0], s = [0, 0];
     pnus.forEach(function (p) {
       var v = R && R[p];
       if (!v) return;
       n++;
       if (v[1] == null || !v[2] || v[0] == null || !v[3]) { unk++; return; }
-      m[1] += v[3]; if (v[0] < 4) m[0] += v[3];
-      s[1] += v[2]; if (v[1] < 4) s[0] += v[2];
+      var f = W && W[p] != null ? W[p] : 1;
+      m[1] += v[3] * f; if (v[0] < 4) m[0] += v[3] * f;
+      s[1] += v[2] * f; if (v[1] < 4) s[0] += v[2] * f;
     });
     var pm = ratio(m[0], m[1]), ps = ratio(s[0], s[1]);
     return { n: n, unknown: unk, merged: { pct: pm, score: scoreOf("road", pm), len: m[1], narrow: m[0] }, parcel: { pct: ps, score: scoreOf("road", ps), len: s[1], narrow: s[0] } };
