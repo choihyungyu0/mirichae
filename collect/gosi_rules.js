@@ -2,6 +2,7 @@
  * 빼곡 남구판 — 고시 규칙 읽기 (빌드와 AI 읽기 비교가 함께 쓴다)
  *   changeType(제목, 본문) → 정정 / 준공 / 해제·연장 / 인가 / 승인 / 작성 / 변경 / 지정 / 확인 필요
  *   changeTypeEv(제목, 본문) → { value, evidence }  (근거 문구는 제목 또는 본문 부분 문자열)
+ *   changeTypeLast(제목, 본문) → { value, evidence }  「맨 뒤 행위어」 기준 (자체 고시 분류기 정답용, 화면 값은 아직 changeTypeEv)
  *   extract(원문) → [{field, value, evidence}] 구역명·대표 지번·이전 고시·근거 법령·구역 면적
  */
 "use strict";
@@ -36,6 +37,46 @@ function changeTypeEv(title, body) {
   return { value: "확인 필요", evidence: "" };
 }
 function changeType(title, body) { return changeTypeEv(title, body).value; }
+
+// 「맨 뒤 행위어」 기준 (2026-12-16): 제목에 행위어가 여러 개면 맨 뒤 행위어를 따른다.
+//   예: 「변경 승인」은 승인, 「변경지정 정정」은 정정, 「시행자 지정 및 실시계획인가」는 인가
+//   붙은 말은 한 행위어로 본다: 변경지정·변경결정·(변경)결정·변경(결정)·결정(변경)·지정(변경)은 변경, 준공인가·사용검사는 준공, 해제·연장은 해제·연장
+//   「지형도면 작성」「조성계획도면 작성」처럼 「도면 작성」의 작성은 도면 이야기라 행위어로 보지 않는다
+//   「정비기본계획 변경, 정비구역 지정」은 맨 뒤 「지정」, 「실시계획인가 변경고시」는 맨 뒤 「변경」으로 본다
+//   제목에 행위어가 없을 때만 본문을 본다: 본문 끝 「정정 고시」는 정정, 실시계획 고시에서 본문 「실시계획을 작성」은 작성
+//   본문 끝이 「정정 고시」이면 제목보다 먼저 정정으로 본다 (기존 규칙과 같음)
+const ACTS = [
+  [/준공\s*인가|준공|사용\s*검사/g, "준공"],
+  [/정정/g, "정정"],
+  [/해제|연장/g, "해제·연장"],
+  [/인가/g, "인가"],
+  [/승인/g, "승인"],
+  [/작성/g, "작성"],
+  [/\(?\s*변경\s*\)?\s*\(?\s*(?:지정|결정)\s*\)?|(?:지정|결정)\s*\(?\s*변경\s*\)?|변경/g, "변경"],
+  [/지정|결정/g, "지정"],
+];
+function changeTypeLast(title, body) {
+  const t0 = String(title || "");
+  const b = stripPrior(body);
+  const ft = b.replace(/\s+$/, "").slice(-80).match(/정정\s*고시(?:합니다|함)?\.?$/);
+  if (ft) return { value: "정정", evidence: ft[0] };
+  const t = t0.replace(/도면\s*작성/g, (m) => " ".repeat(m.length));
+  let best = null;
+  ACTS.forEach(([re, v]) => {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(t))) {
+      const end = m.index + m[0].length;
+      if (!best || end > best.end || (end === best.end && m[0].length > best.len)) best = { end, len: m[0].length, value: v, evidence: t0.slice(m.index, end) };
+    }
+  });
+  if (best) return { value: best.value, evidence: best.evidence };
+  if (/실시계획/.test(t0)) {
+    const m = b.match(/실시계획을?\s*작성[^,.\n]{0,10}/);
+    if (m) return { value: "작성", evidence: m[0].trim() };
+  }
+  return { value: "확인 필요", evidence: "" };
+}
 
 // ---------------------------------------------------------------- 고시 읽기 규칙 (GSI-02, 규칙 추출)
 // 원문에서 구역명·대표 지번·이전 고시·면적을 뽑는다. 근거 문구는 원문 부분 문자열 그대로 (BR-A1 로 다시 확인)
@@ -74,4 +115,4 @@ function verify(field, v, src) {
   return { ok: true };
 }
 
-module.exports = { changeType, changeTypeEv, stripPrior, extract, verify, norm, TYPES };
+module.exports = { changeType, changeTypeEv, changeTypeLast, stripPrior, extract, verify, norm, TYPES };

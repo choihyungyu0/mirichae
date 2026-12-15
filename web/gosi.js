@@ -49,6 +49,14 @@
   // ------------------------------------------------------------ 목록 (업무 목록형: 구역 · 고시번호 · 고시일 · 대상 동수)
   function dt(d) { return String(d || "").replace(/-/g, "."); }
   function short(g) { return label(g).replace(/^고시 /, ""); }
+  // 2. 자체 고시 분류기 (collect/train_gosi_cls.py → data/namgu/gosi_cls.json). 기존 변경 종류를 덮어쓰지 않고 옆에 보인다
+  function clsOf(g) { return D.cls && D.cls.pred ? D.cls.pred[g.id] : null; }
+  function clsRow(g) {
+    var c = clsOf(g);
+    if (!c) return "";
+    var diff = c !== (g.change || "");
+    return '<span class="r2"><span>변경 종류 ' + esc(g.change || "-") + "</span><span>자체 모델 판독 " + esc(c) + "</span>" + (diff ? '<span class="tg tg-warn">다름</span>' : "") + "</span>";
+  }
   function item(g, sel) {
     var on = sel && g.id === sel.id;
     return '<li><a href="' + href(g) + '"' + (on ? ' aria-current="true"' : "") + '>' +
@@ -56,7 +64,7 @@
       (g.status === "판정" ? '<span class="n">' + fmt(g.counts.대상) + "<i>동</i></span>" : '<span class="n none">-</span>') + "</span>" +
       '<span class="r2"><span>' + esc(short(g)) + "</span><span>" + esc(dt(g.date)) + "</span>" +
       (g.role === "대표" ? '<span class="tg tg-ink">대표</span>' : "") + (g.pending ? '<span class="tg tg-warn">반영 대기</span>' : "") +
-      (g.status !== "판정" && g.ledger ? '<span class="tg tg-line">구역 식별 ' + esc(g.ledger.no) + "</span>" : "") + "</span></a></li>";
+      (g.status !== "판정" && g.ledger ? '<span class="tg tg-line">구역 식별 ' + esc(g.ledger.no) + "</span>" : "") + "</span>" + clsRow(g) + "</a></li>";
   }
   function listHtml(sel) {
     var done = D.gosi.filter(function (g) { return g.status === "판정"; }).sort(function (a, b) {
@@ -91,7 +99,7 @@
       (D.drafts[g.id] ? '<a class="btn ghost" href="' + href(g, "draft") + '">검토서 초안</a>' : "") +
       '<a class="btn ghost" href="' + esc(g.link) + '" target="_blank" rel="noopener">토지이음 원문</a></div></div>' +
       '<dl class="meta"><div><dt>고시번호</dt><dd>' + esc(label(g)) + "</dd></div><div><dt>고시일</dt><dd>" + esc(dt(g.date)) + "</dd></div><div><dt>고시기관</dt><dd>" + esc(g.org) +
-      "</dd></div><div><dt>구분</dt><dd>" + esc(g.kind) + " · " + esc(g.change) + "</dd></div><div><dt>구역 도형 기준일</dt><dd>" + (g.zone_gosi_date ? esc(dt(g.zone_gosi_date)) : "-") + "</dd></div>" +
+      "</dd></div><div><dt>구분</dt><dd>" + esc(g.kind) + " · " + esc(g.change) + "</dd></div>" + (clsOf(g) ? "<div><dt>자체 모델 판독</dt><dd>" + esc(clsOf(g)) + (clsOf(g) !== (g.change || "") ? ' <span class="tg tg-warn">기존 값과 다름</span>' : "") + ' <span class="sm">' + esc(D.cls.model) + ", 남구 39건 정확도 " + Math.round(D.cls.accuracy_39 * 1000) / 10 + "%, 참고용</span></dd></div>" : "") + "<div><dt>구역 도형 기준일</dt><dd>" + (g.zone_gosi_date ? esc(dt(g.zone_gosi_date)) : "-") + "</dd></div>" +
       (g.ledger ? "<div><dt>구역번호(남구 대장)</dt><dd>" + esc(g.ledger.no) + " · " + esc(g.ledger.kind) + "</dd></div><div><dt>추진 단계(국토부)</dt><dd>" + esc(g.ledger.stage || "-") + "</dd></div><div><dt>계획 세대수</dt><dd>" + (g.ledger.households ? fmt(g.ledger.households) : "-") + "</dd></div>" : "") + "</dl>" +
       steps(g);
     if (done) {
@@ -1058,8 +1066,8 @@
   // 둘러보기(tour.js)가 탭을 바꿀 때 쓴다
   window.MirichaeGosi = { showTab: function (t) { if (D.gosi) showTab(t); }, ready: null };
   window.MirichaeGosi.ready = Promise.all([getJSON("data/namgu/gosi.json"), getJSON("data/namgu/drafts.json"),
-    getJSON("data/namgu/officer.json"), getJSON("data/namgu/resident.json")]).then(function (r) {
-    D.gosi = r[0]; D.drafts = r[1]; D.off = r[2]; D.res = r[3];
+    getJSON("data/namgu/officer.json"), getJSON("data/namgu/resident.json"), getJSON("data/namgu/gosi_cls.json").catch(function () { return null; })]).then(function (r) {
+    D.gosi = r[0]; D.drafts = r[1]; D.off = r[2]; D.res = r[3]; D.cls = r[4];
     document.getElementById("hdr-gosi").textContent = fmt(D.gosi.length);
     render();
   }).catch(function (e) { $view.innerHTML = "<p>자료를 불러오지 못했습니다: " + esc(e.message) + "</p>"; });
