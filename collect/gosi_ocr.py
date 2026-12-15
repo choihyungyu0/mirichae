@@ -7,6 +7,8 @@
       data/gosi_extract.json (node collect/gosi_ai_compare.js 결과: 고시별 참고값과 근거 문구)
 렌더링: 200dpi. PyMuPDF(fitz)를 먼저 쓰고, 불러오지 못하면(예: Windows 애플리케이션 제어가 DLL 차단) pypdfium2.
 OCR: Tesseract 한국어(kor), --psm 6. 실행 파일은 PATH 또는 C:\\Program Files\\Tesseract-OCR.
+     pytesseract 대신 직접 실행한다 (한글 경로에서 pytesseract 가 실패, Tess 클래스 설명).
+     kor 학습 데이터는 기본 tessdata, TESSDATA_PREFIX, %LOCALAPPDATA%\\tessdata 순서로 찾는다.
 표: pdfplumber 로 찾은 표 영역은 OCR이 깨지므로 이미지에서 흰색으로 지우고 「표 미지원」으로 센다.
     근거 문구가 PDF 글자층에서 표 안에서만 나오면 그 값은 「표 미지원」으로 대조에서 뺀다.
 대조: 공백을 모두 지운 뒤 근거 문구가 OCR 글에 그대로 있으면 「일치」, 근거는 없고 값만 있으면 「값만 일치」, 둘 다 없으면 「불일치」.
@@ -18,6 +20,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,7 +34,7 @@ TABLE = "표 미지원"
 INSTALL = """Tesseract 또는 한국어 학습 데이터(kor)가 없습니다. 설치 방법:
   1) winget install -e --id UB-Mannheim.TesseractOCR
   2) 관리자 PowerShell: Invoke-WebRequest https://github.com/tesseract-ocr/tessdata/raw/main/kor.traineddata -OutFile "C:\\Program Files\\Tesseract-OCR\\tessdata\\kor.traineddata"
-  3) python -m pip install pytesseract
+     (관리자 권한이 없으면 -OutFile "$env:LOCALAPPDATA\\tessdata\\kor.traineddata", 폴더를 먼저 만든다)
   확인: & "C:\\Program Files\\Tesseract-OCR\\tesseract.exe" --list-langs  (kor 가 보이면 됨)"""
 
 for _s in (sys.stdout, sys.stderr):
@@ -126,18 +129,35 @@ def find_tesseract():
         exe = p if os.path.exists(p) else None
     if not exe:
         return None, "실행 파일 없음"
-    try:
-        import pytesseract
-    except ImportError:
-        return None, "pytesseract 없음"
-    pytesseract.pytesseract.tesseract_cmd = exe
-    try:
-        langs = pytesseract.get_languages(config="")
-    except Exception as e:
-        return None, "언어 목록 실패: " + type(e).__name__
-    if "kor" not in langs:
-        return None, "kor 학습 데이터 없음"
-    return pytesseract, str(pytesseract.get_tesseract_version())
+    # kor 를 찾을 곳: 기본 tessdata → TESSDATA_PREFIX → %LOCALAPPDATA%\tessdata (관리자 권한 없이 받은 경우)
+    dirs = [""] + [d for d in (os.environ.get("TESSDATA_PREFIX"), os.path.join(os.environ.get("LOCALAPPDATA", ""), "tessdata")) if d and os.path.isdir(d)]
+    for d in dirs:
+        try:
+            raw = subprocess.run([exe] + (["--tessdata-dir", d] if d else []) + ["--list-langs"], capture_output=True, timeout=30).stdout
+        except Exception:
+            continue
+        if "kor" in raw.decode("utf-8", errors="replace").split():
+            ver = subprocess.run([exe, "--version"], capture_output=True, timeout=30).stdout.decode("utf-8", errors="replace").split("\n")[0].strip()
+            return Tess(exe, d), ver
+    return None, "kor 학습 데이터 없음"
+
+
+class Tess:
+    """Tesseract 를 직접 실행한다. 이미지는 표준 입력(PNG), 글은 표준 출력(UTF-8).
+    pytesseract 는 Windows 에서 설정의 따옴표를 그대로 넘기고 오류 출력을 UTF-8로만 읽어, 한글이 든 경로(사용자 폴더·임시 폴더)에서 실패한다."""
+
+    def __init__(self, exe, tessdata):
+        self.exe, self.tessdata = exe, tessdata
+
+    def image_to_string(self, img, lang="kor", psm=PSM):
+        import io
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        cmd = [self.exe, "stdin", "stdout", "-l", lang, "--psm", str(psm)] + (["--tessdata-dir", self.tessdata] if self.tessdata else [])
+        r = subprocess.run(cmd, input=buf.getvalue(), capture_output=True, timeout=600)
+        if r.returncode != 0:
+            raise RuntimeError("tesseract 실패 %d: %s" % (r.returncode, r.stderr.decode("utf-8", errors="replace")[:200]))
+        return r.stdout.decode("utf-8", errors="replace")
 
 
 def blank_tables(img, boxes, page_width):
@@ -226,7 +246,7 @@ def main():
             imgs, renderer = render_pages(path)
             pages = []
             for i, (img, lay) in enumerate(zip(imgs, layout)):
-                t = tess.image_to_string(blank_tables(img, lay["boxes"], lay["width"]), lang="kor", config="--psm %d" % PSM)
+                t = tess.image_to_string(blank_tables(img, lay["boxes"], lay["width"]))
                 pages.append({"page": i + 1, "text": t, "tables": len(lay["boxes"]), "table_note": TABLE if lay["boxes"] else ""})
                 sys.stdout.write(".")
                 sys.stdout.flush()
