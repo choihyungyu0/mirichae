@@ -53,6 +53,9 @@ function jibunKey(j) {
 function build() {
   const rows = readCsv(path.join(DATA, "gosi_judge.csv"));
   const mism = readCsv(path.join(DATA, "gosi_mismatch.csv"));
+  // 불일치 원인 (collect/mismatch_cause.py): (가) 겹침 0% (나) 0~5% (다) 지목 도로·구거·하천 (라) 그 밖
+  const causeP = path.join(DATA, "gosi_mismatch_cause.csv");
+  const cause = fs.existsSync(causeP) ? Object.fromEntries(readCsv(causeP).map((c) => [c.pilot_zone + "|" + c.pnu, c])) : {};
   const ledger = Object.fromEntries(readJson(path.join(OUT, "zones_ledger.json")).zones.map((z) => [z.no, z]));
   const gosi = Object.fromEntries(readJson(path.join(OUT, "gosi.json")).map((g) => [g.id, g]));
   const bld = {};
@@ -82,6 +85,12 @@ function build() {
       const m = mism.find((x) => x.pilot_zone === name && x.pnu === r.pnu) || {};
       const rec = { dong, jibun: r.jibun, pnu: r.pnu, overlap: r.overlap_ratio === "" ? null : Number(r.overlap_ratio), bldg: bs.length,
         reason: m.reason || "", note: m.note || "" };
+      const c = cause[name + "|" + r.pnu];
+      if (c) {
+        rec.cause = c.cause; rec.cause_label = c.cause_label; rec.jimok = c.jimok;
+        if (rec.overlap == null && c.overlap !== "") rec.overlap = Number(c.overlap);
+        if (c.note) rec.cause_note = c.note;
+      }
       if (att && !shp) z.attr_only.push(rec);
       else if (shp && att === false) z.shape_only.push(rec);
       else z.unqueried++;
@@ -111,6 +120,7 @@ function build() {
     z.history = history(z, ledger[z.no].gosi.map((g) => gosi[g.id]).filter(Boolean));
     const des = z.history.filter((h) => h.type === "지정" && h.date).map((h) => h.date).sort()[0];
     z.designated = des || "";
+    z.stage_final = stageFinal(z.stage, ledger[z.no].gosi.map((g) => gosi[g.id]).filter(Boolean));
   });
   const zoneOfPnu = {};
   uniqueRows(rows).forEach((r) => { (zoneOfPnu[r.pnu] = zoneOfPnu[r.pnu] || []).push({ zone: r.pilot_zone, judge: r.shape_hit === "True" && r.attr_hit === "True" ? "대상" : "확인 필요", jibun: r.jibun }); });
@@ -133,6 +143,30 @@ function build() {
     totals: { zones: zones.length, parcels: sum((z) => z.parcels), attr_only: sum((z) => z.attr_only.length), shape_only: sum((z) => z.shape_only.length),
       unqueried: sum((z) => z.unqueried), bldg_rows: sum((z) => z.buildings.length), buildings: sum((z) => z.bldg_total) },
   };
+}
+
+// ---- 사업 단계 하나로: 고시 원문(제목·본문)의 단계 문구 → 국토부 통합 데이터 → 「확인 필요」
+// 고시 원문 단계가 국토부 자료보다 같거나 뒤면 원문을 쓴다 (국토부 자료는 2026-05-18 판이라 늦게 반영될 수 있음)
+const STAGE_ORDER = ["추진위구성", "조합설립인가", "사업시행인가", "관리처분인가", "착공", "준공"];
+const STAGE_RE = [["준공", /준공\s*인가/], ["관리처분인가", /관리처분\s*계획?\s*(?:변경\s*)?인가/], ["사업시행인가", /사업시행\s*계획?\s*(?:변경\s*)?인가/], ["조합설립인가", /조합\s*설립\s*(?:변경\s*)?인가/]];
+const LEDGER_SRC = "국토교통부 전국 도시정비사업 통합 데이터 (2026.05.18)";
+function stageFinal(ledgerStage, gosiItems) {
+  let best = null, partial = null;
+  gosiItems.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).forEach((g) => {
+    const text = g.title + " " + ((g.body && g.body.text) || "");
+    if (/부분\s*준공/.test(text)) { if (!partial) partial = { no: g.no, date: g.date, evidence: text.match(/부분\s*준공\s*인가/)[0] }; return; }
+    for (const [st, re] of STAGE_RE) {
+      const m = text.match(re);
+      if (m && (!best || STAGE_ORDER.indexOf(st) > STAGE_ORDER.indexOf(best.value))) best = { value: st, no: g.no, date: g.date, evidence: m[0] };
+      if (m) break;
+    }
+  });
+  const lr = STAGE_ORDER.indexOf(ledgerStage);
+  if (best && (lr < 0 || STAGE_ORDER.indexOf(best.value) >= lr)) {
+    return { value: best.value, source: best.no + " (" + best.date + ") 원문", evidence: best.evidence, ledger: ledgerStage || "", partial };
+  }
+  if (ledgerStage) return { value: ledgerStage, source: LEDGER_SRC, evidence: "", ledger: ledgerStage, partial };
+  return { value: "확인 필요", source: "고시 원문·국토부 자료에 단계 없음", evidence: "", ledger: "", partial };
 }
 
 function uniqueRows(rows) {
@@ -260,4 +294,4 @@ if (require.main === module) {
   console.log("인허가:", JSON.stringify(o.sources.permits));
   console.log("저장 web/data/namgu/officer.json " + fs.statSync(path.join(OUT, "officer.json")).size + "바이트");
 }
-module.exports = { build, jibunKey, citations };
+module.exports = { build, jibunKey, citations, stageFinal };

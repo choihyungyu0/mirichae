@@ -89,7 +89,7 @@ def test_human_decisions_applied():
         assert g[seq]["change"] == v
         assert g[seq]["human"]["change_type"]["value"] == v
     row = {"변경종류_화면값": "인가", "변경종류_재판독": "실시계획 변경 인가", "변경종류_판정": "애매"}
-    assert judge_type(row, "정정", "정정") == ("사람 확정", "사람 확정")
+    assert judge_type(row, "정정", "정정") == ("팀 확인", "팀 확인")
     assert judge_type(row, "정정")[0] == "다름"
 
 def test_team_views_data():
@@ -130,3 +130,34 @@ def test_history_citation_parse():
     assert json.loads(out.stdout) == [["대구광역시 고시 제2009-42호", "2009-03-10", "지정"],
                                       ["대구광역시 고시 제2019-38호", "2019-02-28", "변경"],
                                       ["대구광역시 고시 제2020-42호", "2020-03-02", "변경"]]
+
+
+def test_mismatch_cause():
+    """불일치 91필지 원인: 지목 도·구·천 → (다), 겹침 0 → (가), 0 초과 5% 미만 → (나), 나머지 (라)"""
+    rows = list(csv.DictReader(open(os.path.join(ROOT, "data", "gosi_mismatch_cause.csv"), encoding="utf-8-sig")))
+    assert len(rows) == sum(len(z["attr_only"]) for z in OFF["zones"])
+    for r in rows:
+        ov = float(r["overlap"]) if r["overlap"] else None
+        want = "다" if r["jimok"] in ("도", "구", "천") else ("라" if ov is None else ("가" if ov == 0 else ("나" if ov < OFF["min_overlap"] else "라")))
+        assert r["cause"] == want
+    for z in OFF["zones"]:
+        for p in z["attr_only"]:
+            assert p["cause"] in "가나다라"
+
+
+def test_stage_single():
+    """사업 단계는 한 값. 원문 근거가 있으면 그 문구가 고시 제목·본문에 있어야 함"""
+    for z in OFF["zones"]:
+        f = z["stage_final"]
+        assert f["value"] and "," not in f["value"]
+        if f["evidence"]:
+            g = next(x for x in GOSI if f["source"].startswith(x["no"]))
+            assert f["evidence"] in g["title"] + " " + g["body"]["text"]
+    d3 = next(z for z in OFF["zones"] if z["name"].startswith("대명3동"))
+    assert d3["stage_final"]["value"] == "준공"
+
+
+def test_wording():
+    src = open(os.path.join(ROOT, "web", "gosi.js"), encoding="utf-8").read()
+    for w in ("담당자 확정", "공람", "통지", "제15조"):
+        assert w not in src
