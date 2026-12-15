@@ -1,0 +1,183 @@
+{
+ "note": "공식 수치(고시)와 우리 계산 나란히 → data/zone_official_compare.json",
+ "zones": [
+  {
+   "zone": "서봉덕 재개발구역",
+   "no": "10-19",
+   "official": {
+    "gosi": "대구광역시 고시 제2026-169호",
+    "date": "2026-09-21",
+    "area": 28425.9,
+    "area_at": "제2026-169호 첨부 PDF 1쪽 「정비구역의 위치 및 면적」",
+    "bldg": 117,
+    "bldg_at": "제2026-169호 첨부 PDF 4쪽 「정비개량계획(동) 계 117」",
+    "hhld": 264,
+    "hhld_at": "제2026-169호 첨부 PDF 9쪽 「현재 세대수 264세대」"
+   },
+   "ours": {
+    "area": 28421.2,
+    "parcels": 184,
+    "parcels_with_area": 184,
+    "bldg_main_until": 0,
+    "bldg_all_until": 0,
+    "bldg_main_nodate": 0,
+    "bldg_main_now": 0,
+    "hhld_main_until": 0,
+    "demol_records": 1,
+    "demol_bldg": 1,
+    "demol_bldcnt_sum": 2,
+    "demol_kinds": {
+     "철거": 1
+    },
+    "demol_days": {
+     "날짜 없음": 1
+    },
+    "bldg_main_until_plus_demol": 1,
+    "not_restored": 116
+   }
+  },
+  {
+   "zone": "대명6동 44구역 재건축구역",
+   "no": "10-44",
+   "official": {
+    "gosi": "대구광역시 고시 제2019-43호",
+    "date": "2019-03-11",
+    "area": 38752.1,
+    "area_at": "제2019-43호 첨부 PDF 4쪽 「정비개량계획」 표의 구역 면적",
+    "bldg": 75,
+    "bldg_at": "제2019-43호 첨부 PDF 4쪽 「정비개량계획(동) 합계 75」",
+    "hhld": 568,
+    "hhld_at": "제2019-43호 첨부 PDF 6쪽 「기존 : 568세대」"
+   },
+   "ours": {
+    "area": 34570.6,
+    "parcels": 81,
+    "parcels_with_area": 81,
+    "bldg_main_until": 72,
+    "bldg_all_until": 72,
+    "bldg_main_nodate": 0,
+    "bldg_main_now": 72,
+    "hhld_main_until": 466,
+    "demol_records": 4,
+    "demol_bldg": 4,
+    "demol_bldcnt_sum": 5,
+    "demol_kinds": {
+     "철거": 4
+    },
+    "demol_days": {
+     "날짜 없음": 4
+    },
+    "bldg_main_until_plus_demol": 76,
+    "not_restored": -1
+   }
+  },
+  {
+   "zone": "대명3동 뉴타운 재개발구역",
+   "no": "10-01",
+   "official": {
+    "gosi": "대구광역시 고시 제2026-25호",
+    "date": "2026-02-20",
+    "area": 91526.6,
+    "area_at": "제2026-25호 첨부 PDF 2쪽 「정비구역의 위치 및 면적」",
+    "bldg": 485,
+    "bldg_at": "제2026-25호 첨부 PDF 4쪽 「정비개량계획(동) 계 485」",
+    "hhld": null,
+    "hhld_at": "현재 세대수 문장 없음"
+   },
+   "ours": {
+    "area": 91548.6,
+    "parcels": 616,
+    "parcels_with_area": 616,
+    "bldg_main_until": 6,
+    "bldg_all_until": 6,
+    "bldg_main_nodate": 0,
+    "bldg_main_now": 6,
+    "hhld_main_until": 0,
+    "demol_records": 10,
+    "demol_bldg": 10,
+    "demol_bldcnt_sum": 8,
+    "demol_kinds": {
+     "철거": 10
+    },
+    "demol_days": {
+     "날짜 없음": 10
+    },
+    "bldg_main_until_plus_demol": 16,
+    "not_restored": 469
+   }
+  },
+  {
+   "zone": "대명2동 명덕지구 재개발구역",
+   "no": "10-05",
+   "official": {
+    "gosi": "대구광역시 고시 제2025-206호",
+    "date": "2025-11-10",
+    "area": 81068.8,
+    "area_at": "제2025-206호 첨부 PDF 1쪽 「정비구역의 위치 및 면적」",
+    "bldg": 472,
+    "bldg_at": "제2025-206호 첨부 PDF 3쪽 「정비개량계획(동) 합계 472」",
+    "hhld": 1072,
+    "hhld_at": "제2025-206호 첨부 PDF 7쪽 「현재 세대수 1,072」(기정 칸)"
+   },
+   "ours": {
+    "area": 81024.1,
+    "parcels": 698,
+    "parcels_with_area": 698,
+    "bldg_main_until": 22,
+    "bldg_all_until": 22,
+    "bldg_main_nodate": 0,
+    "bldg_main_now": 22,
+    "hhld_main_until": 0,
+    "demol_records": 10,
+    "demol_bldg": 10,
+    "demol_bldcnt_sum": 9,
+    "demol_kinds": {
+     "철거": 10
+    },
+    "demol_days": {
+     "날짜 없음": 10
+    },
+    "bldg_main_until_plus_demol": 32,
+    "not_restored": 440
+   }
+  },
+  {
+   "zone": "대명4동 재개발구역",
+   "no": "10-36",
+   "official": {
+    "gosi": "대구광역시 고시 제2022-78호",
+    "date": "2022-03-30",
+    "area": 178029.4,
+    "area_at": "제2022-78호 첨부 PDF 1쪽 「정비구역의 위치 및 면적」",
+    "bldg": 986,
+    "bldg_at": "제2022-78호 첨부 PDF 7쪽 「정비개량계획(동) 계 986」",
+    "hhld": 1832,
+    "hhld_at": "제2022-78호 첨부 PDF 10쪽 「현재 세대수 1,832세대」"
+   },
+   "ours": {
+    "area": 254263.2,
+    "parcels": 1123,
+    "parcels_with_area": 1123,
+    "bldg_main_until": 964,
+    "bldg_all_until": 965,
+    "bldg_main_nodate": 6,
+    "bldg_main_now": 970,
+    "hhld_main_until": 105,
+    "demol_records": 56,
+    "demol_bldg": 56,
+    "demol_bldcnt_sum": 1224,
+    "demol_kinds": {
+     "철거": 49,
+     "부분철거": 6,
+     "멸실": 1
+    },
+    "demol_days": {
+     "날짜 없음": 55,
+     "2020": 1
+    },
+    "bldg_main_until_plus_demol": 1020,
+    "not_restored": -34
+   }
+  }
+ ]
+}
