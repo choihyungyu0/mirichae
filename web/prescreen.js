@@ -83,6 +83,26 @@
   // 도로 4m 미만 점유율 (도형으로 추정한 폭, 확인 필요). R = road.json 의 road {pnu: [이어 붙인 뒤 폭 하한, 필지 단독 폭, 필지 단독 길이, 이어 붙인 뒤 길이]}
   //   이어 붙인 뒤 깎기: 4m 미만 = 폭 하한 < 4, 길이 = 이어 붙인 뒤 길이 / 필지 단독: 4m 미만 = 필지 단독 폭 < 4, 길이 = 필지 단독 길이
   var ROAD_NOTE = "도형으로 추정한 폭, 확인 필요";
+  var GEO_NOTE = "도형으로 추정, 확인 필요"; // 도로 두 줄(점유율·접도율)에 늘 붙는 표시
+  // 4m 이상 주택 접도율 (도형으로 추정, 확인 필요). A = road.json 의 access {pnu: 1 접함 / 0 안 접함} (analysis/road_width/access.py, 허용 0.5m)
+  //   주건축물이 선 필지가 폭 4m 이상 도로 면에서 0.5m 안에 있으면 접함. 건축법상 접도와 다름. A 에 없는 필지의 건물은 미상으로 뺀다
+  function accessShare(rows, A) {
+    var n = 0, wide = 0, unk = 0;
+    rows.forEach(function (r) {
+      var v = A ? A[r.b[I.pnu]] : undefined;
+      if (v == null) { unk++; return; }
+      n++; if (v) wide++;
+    });
+    var pc = ratio(wide, n);
+    return { n: n, wide: wide, unknown: unk, pct: pc, score: accessScore(pc) };
+  }
+  // 서식 배점: 40% 이하 10, 40% 초과~50% 이하 8, 50~60 6, 60~70 4, 70~80 2, 80% 초과 「-」
+  function accessScore(v) {
+    if (v == null || isNaN(v)) return null;
+    var cuts = [40, 50, 60, 70, 80], pts = [10, 8, 6, 4, 2];
+    for (var i = 0; i < cuts.length; i++) if (v <= cuts[i]) return pts[i];
+    return null;
+  }
   function roadShare(pnus, R) {
     var n = 0, unk = 0, m = [0, 0], s = [0, 0];
     pnus.forEach(function (p) {
@@ -126,6 +146,7 @@
       else ho += 1;
     });
     var known = n - nUnk;
+    var acc = opt.access ? accessShare(rows, opt.access) : null;
     var oc = ratio(nOld, known), ocLo = ratio(nOld, n), ocHi = ratio(nOld + nUnk, n);
     var oa = ratio(aOld, aAll), nb = ratio(nNew, n - nNoDay), ha = areaSum > 0 ? areaSum / 10000 : 0, dens = ha > 0 ? ho / ha : null;
     var items = [
@@ -135,11 +156,14 @@
         rangeScore: [scoreOf("old_cnt", ocLo), scoreOf("old_cnt", ocHi)], blocked: oc != null && oc < 60 },
       { key: "old_area", name: "노후도(연면적)", formula: "노후·불량건축물 연면적 ÷ 전체 건축물 연면적 (용적률산정용 연면적, 지하 제외)", value: oa, unit: "%", score: scoreOf("old_area", oa),
         detail: "노후 " + round1(aOld) + "㎡ / " + round1(aAll) + "㎡ (미상·면적 없음 " + aUnkN + "동 제외)" },
-      opt.road && opt.road.n ? { key: "road", name: "도로 (4m 미만 도로 점유율)", formula: "4m 미만 도로 총길이 ÷ 전체 도로 길이 (4m 이상 주택 접도율은 계산하지 않음)", value: opt.road.merged.pct, unit: "%",
+      opt.road && opt.road.n ? { key: "road", name: "도로 · 4m 미만 도로 점유율 (택1)", formula: "4m 미만 도로 총길이 ÷ 전체 도로 길이", value: opt.road.merged.pct, unit: "%",
         score: opt.road.merged.score, estimated: true, road: opt.road,
         detail: ROAD_NOTE + ". 구역 안 도로 필지 " + opt.road.n + "곳, 4m 미만 " + round1(opt.road.merged.narrow) + "m / " + round1(opt.road.merged.len) + "m (이어 붙인 뒤 깎기)" + (opt.road.unknown ? ", 폭 미상 " + opt.road.unknown + "곳 제외" : "") }
-      : { key: "road", name: "도로 (4m 미만 도로 점유율 또는 4m 이상 주택 접도율, 택1)", formula: "4m 미만 도로 총길이 ÷ 전체 도로 길이 / 4m 이상 도로와 접한 건축물 동수 ÷ 전체 건축물 동수", value: null, score: null, pending: true,
+      : { key: "road", name: "도로 · 4m 미만 도로 점유율 (택1)", formula: "4m 미만 도로 총길이 ÷ 전체 도로 길이", value: null, score: null, pending: true,
         detail: opt.road ? "입력한 필지에 도로(지목 도) 필지 없음" : "" },
+      acc && acc.n ? { key: "access", name: "도로 · 4m 이상 주택 접도율 (택1)", formula: "4m 이상 도로와 접한 건축물 동수 ÷ 전체 건축물 동수", value: acc.pct, unit: "%", score: acc.score, estimated: true, access: acc,
+        detail: GEO_NOTE + ". 4m 이상 도로 접함 " + acc.wide + "동 / " + acc.n + "동 (주건축물이 선 필지가 폭 4m 이상 도로 면에서 0.5m 안)" + (acc.unknown ? ", 필지 도형 없음 " + acc.unknown + "동 제외" : "") + ". 서식은 둘 중 하나를 고르며 두 배점을 합하지 않음" }
+      : { key: "access", name: "도로 · 4m 이상 주택 접도율 (택1)", formula: "4m 이상 도로와 접한 건축물 동수 ÷ 전체 건축물 동수", value: null, score: null, pending: true, detail: opt.access ? "건물이 선 필지의 도형 없음" : "" },
       { key: "area", name: "구역면적", formula: "신청구역 면적 (입력한 필지 면적 합)", value: areaSum, unit: "㎡", score: scoreOf("area", areaSum), detail: (opt.parcels || 0).toLocaleString("ko-KR") + "필지 면적 합" + (opt.noArea ? ", 면적 없는 필지 " + opt.noArea + "곳" : "") },
       { key: "density", name: "호수밀도", formula: "기준층 세대수 ÷ 신청구역면적(ha), 공동주택 외 건축물은 1동 = 1호", value: dens, unit: "호/ha", score: scoreOf("density", dens),
         detail: ho.toLocaleString("ko-KR") + "호 (공동주택 " + aptN + "동 세대수 " + aptHh.toLocaleString("ko-KR") + ", 그 외 " + (n - aptN).toLocaleString("ko-KR") + "동) ÷ " + round2(ha) + "ha" + (aptZero ? ", 세대수 없는 공동주택 " + aptZero + "동" : "") },
@@ -185,6 +209,6 @@
     return { main: mains.length, struct: st, age: ag, hhld: hh, small_old: small };
   }
 
-  return { I: I, ORD: ORD, FORM: FORM, REF: REF, SCORE: SCORE, limitOf: limitOf, oldOf: oldOf, roadShare: roadShare, ROAD_NOTE: ROAD_NOTE, old30Of: old30Of, ageYears: ageYears, aboveArea: aboveArea,
+  return { I: I, ORD: ORD, FORM: FORM, REF: REF, SCORE: SCORE, limitOf: limitOf, oldOf: oldOf, roadShare: roadShare, ROAD_NOTE: ROAD_NOTE, GEO_NOTE: GEO_NOTE, accessShare: accessShare, accessScore: accessScore, old30Of: old30Of, ageYears: ageYears, aboveArea: aboveArea,
     scoreOf: scoreOf, compute: compute, status: status, structGroup: structGroup, STRUCT_GROUPS: STRUCT_GROUPS, AGE_BANDS: AGE_BANDS, isApt: isApt };
 });
