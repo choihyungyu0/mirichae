@@ -48,3 +48,4 @@ public/
 
 # 100MB 넘는 학습 모델 (collect/train_gosi_cls.py 로 다시 만듦)
 models/*.pt
+data/busan_gamman2_cache.json
