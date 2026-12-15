@@ -24,7 +24,7 @@ async function chat(key, model, messages) {
       method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
       body: JSON.stringify({ model, temperature: 0, response_format: { type: "json_object" }, messages }),
     });
-    if (r.ok) { const j = await r.json(); return { text: j.choices[0].message.content, model: j.model }; }
+    if (r.ok) { const j = await r.json(); return { text: j.choices[0].message.content, model: j.model, usage: j.usage || null }; }
     const body = (await r.text()).split(key).join("***").slice(0, 200);
     if (r.status === 401 || r.status === 403) throw new Error("키 오류 " + r.status + ": " + body);
     await new Promise((res) => setTimeout(res, 2000 * (n + 1)));
@@ -67,4 +67,4 @@ if (require.main === module) {
     console.log("저장", path.relative(ROOT, dst));
   }).catch((e) => { console.error(e.message); process.exit(1); });
 }
-module.exports = { readMap };
+module.exports = { readMap, envKey, chat };

@@ -211,6 +211,7 @@
     ["regna", "구역 내 대장 미결합 건물", "건축행정팀"],
     ["candidates", "요건 충족 후보 묶음 (내부 검토용)", "주거정비팀"],
     ["permits", "공개 인허가 자료 점검", "공통"],
+    ["guide", "지침 근거 검색", "공통"],
   ];
   var LAW = {
     mismatch: "토지이용규제 기본법 제8조 제9항",
@@ -224,7 +225,7 @@
   function stageOf(z) { return (z.stage_final && z.stage_final.value) || z.stage || "확인 필요"; }
   function stageSrc(z) { var f = z.stage_final; return f ? f.source + (f.evidence ? " 「" + f.evidence + "」" : "") + (f.ledger && f.ledger !== f.value ? " · 국토부 자료는 " + f.ledger : "") + (f.partial ? " · " + f.partial.no + " 「" + f.partial.evidence + "」" : "") : ""; }
   function currentWork() {
-    var m = location.search.match(/[?&]work=(zones|lookup|history|mismatch|prescreen|notice|safety|regna|candidates|permits)/);
+    var m = location.search.match(/[?&]work=(zones|lookup|history|mismatch|prescreen|notice|safety|regna|candidates|permits|guide)/);
     return m ? (m[1] === "notice" ? "safety" : m[1]) : "";
   }
   function qget(k) { return new URLSearchParams(location.search).get(k) || ""; }
@@ -241,6 +242,7 @@
       mismatch: fmt(sumZ(function (z) { return checkList(z).length; })) + "필지",
       prescreen: "구역·지번 입력",
       candidates: "내부 검토용",
+      guide: "질문",
       safety: fmt(O.zones.length) + "구역",
       regna: fmt(sumZ(function (z) { return z.bldgs.filter(isNA).length; })) + "동",
       permits: pm && pm.available ? fmt(sumZ(function (z) { return (O.permits[z.name] || {}).count || 0; })) + "건" : "자료 없음",
@@ -874,6 +876,33 @@
         D.cand.groups.map(function (g) { return [CAND_NOTE, g.id, g.dong, g.blocks.length, g.area, g.pct, g.old, g.known, g.bldg]; }));
     };
   }
+  // 1. 지침 근거 검색 (web/guide.js, 색인 collect/build_guide_index.py). 평가(collect/eval_guide.js)에서 상위 3개 적중이 가장 높은
+  //    TF-IDF(글자 2~3개 묶음)로 찾는다. 답은 AI 없이 1위 문단에서 질문과 가장 많이 겹치는 문장을 원문 그대로 보인다
+  function guideSearch(q, k) {
+    var P = D.guide.paras;
+    var ix = Tfidf.buildIndex(P.map(function (p) { return { no: p.id, text: p.text }; }).concat([{ no: -1, text: q }]));
+    return Tfidf.neighbors(ix, -1, k).filter(function (x) { return x.score > 0; }).map(function (x) { return { p: P[x.no], score: x.score }; });
+  }
+  function guideHtml() {
+    var G = D.guide, q = qget("q");
+    var docs = Object.keys(G.docs).map(function (k) { return esc(k) + " " + fmt(G.docs[k]) + "문단"; }).join(" · ");
+    var h = workHead("guide", [["찾는 곳", docs], ["찾는 방식", "글자 묶음 일치(TF-IDF). 시험 질문 24개에서 상위 3문단 안에 정답 문단이 든 것이 가장 많았던 방식"], ["답", "AI 를 부르지 않고 1위 문단의 문장을 원문 그대로 보입니다. 판단은 근거 문단을 보고 담당자가 합니다"]]);
+    h += '<div class="g-body"><div id="tab-panel"><form class="toolbar" id="gd-form"><label style="flex:1">질문 <input id="gd-q" type="search" style="width:100%" value="' + esc(q) + '" placeholder="예: 경계선이 건축물에 걸려도 되나요?"></label><button class="btn" type="submit">찾기</button></form>';
+    if (q) {
+      var r = guideSearch(q, 3);
+      if (!r.length) h += '<p class="note"><b>' + esc(Guide.NOT_FOUND) + "</b>: 질문과 겹치는 문단이 없습니다.</p>";
+      else {
+        h += '<div class="callout"><b>원문에서 찾은 문장</b><p>' + esc(Guide.extract(q, r[0].p)) + '</p><p class="note">' + esc(r[0].p.doc) + " · " + esc(r[0].p.loc) + " · 일치 점수 " + (Math.round(r[0].score * 100) / 100) + ". 이 문장이 질문의 답인지는 아래 근거 문단으로 확인하세요. 문서에 없는 내용을 물으면 엉뚱한 문단이 나올 수 있습니다.</p></div>";
+        h += '<h3 class="sec-h">근거 문단 ' + r.length + "개</h3>" + '<table class="grid-tbl"><thead><tr><th class="num">순위</th><th>문서</th><th>쪽·조문</th><th>원문</th><th class="num">점수</th></tr></thead><tbody>' +
+          r.map(function (x, i) { return '<tr><td class="num">' + (i + 1) + "</td><td>" + esc(x.p.doc) + "</td><td>" + esc(x.p.loc) + "</td><td>" + esc(x.p.text) + '</td><td class="num">' + (Math.round(x.score * 100) / 100) + "</td></tr>"; }).join("") + "</tbody></table>";
+      }
+    }
+    return h + "</div></div>";
+  }
+  function bindGuide() {
+    var f = document.getElementById("gd-form");
+    if (f) f.addEventListener("submit", function (e) { e.preventDefault(); var v = document.getElementById("gd-q").value.trim(); history.replaceState(null, "", "?work=guide" + (v ? "&q=" + encodeURIComponent(v) : "")); render(); });
+  }
   function regnaHtml() {
     var O = D.off, z = zoneByName(qget("z")), zs = z ? [z] : O.zones;
     var all = []; zs.forEach(function (x) { x.bldgs.filter(isNA).forEach(function (b) { all.push({ z: x, b: b }); }); });
@@ -932,8 +961,13 @@
   }
 
   function renderWork(w) {
-    var V = { zones: zonesHtml, lookup: lookupHtml, history: historyHtml, mismatch: mismatchHtml, prescreen: prescreenHtml, safety: safetyHtml, regna: regnaHtml, candidates: candHtml, permits: permitsHtml };
-    var B = { lookup: bindLookup, mismatch: bindMismatch, prescreen: bindPrescreen, safety: bindSafety, regna: bindRegna, candidates: bindCand };
+    var V = { zones: zonesHtml, lookup: lookupHtml, history: historyHtml, mismatch: mismatchHtml, prescreen: prescreenHtml, safety: safetyHtml, regna: regnaHtml, candidates: candHtml, permits: permitsHtml, guide: guideHtml };
+    var B = { lookup: bindLookup, mismatch: bindMismatch, prescreen: bindPrescreen, safety: bindSafety, regna: bindRegna, candidates: bindCand, guide: bindGuide };
+    if (w === "guide" && !D.guide) {
+      $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail"><p class="note">지침 문단을 읽는 중…</p></section></div>';
+      getJSON("data/namgu/guide_index.json").then(function (r) { D.guide = r; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
+      return;
+    }
     if (w === "candidates" && !D.cand) {
       $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail"><p class="note">블록 자료를 읽는 중…</p></section></div>';
       getJSON("data/namgu/candidates.json").then(function (r) { D.cand = r; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
