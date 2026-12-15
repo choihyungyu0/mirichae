@@ -7,7 +7,7 @@
 필지 넷:
   일치          : 포함·저촉 등록 + 도형 안 (겹침 5% 이상)          → 대상
   포함·도형 밖  : 포함·저촉 등록 + 도형 밖                          → 확인 필요 (불일치)
-  접함·도형 안  : 대표 관리번호 줄이 접함뿐 + 도형 안               → 확인 필요 (불일치)
+  접함·도형 안  : 대표 관리번호 줄이 접함뿐 + 도형 안               → 구역 필지에서 빼고 확인 필요로 data/zone_touch_inside.csv 로 (「등록은 접함, 도형은 구역 안」)
   이웃 필지     : 대표 관리번호 줄이 접함뿐 + 도형 밖               → 구역 필지에서 빼고 data/zone_neighbors.csv 로
 대표 관리번호 줄이 아예 없고 도형 안이면 전처럼 「도형만」(확인 필요).
 다른 정비구역 관리번호로 포함·저촉 등록된 필지는 other_in 열에 그 관리번호를 적는다.
@@ -32,6 +32,7 @@ DATA = os.path.join(ROOT, "data")
 JUDGE = os.path.join(DATA, "gosi_judge.csv")
 BEFORE = os.path.join(DATA, "gosi_judge_before_cnflc.csv")
 NEIGH = os.path.join(DATA, "zone_neighbors.csv")
+INSIDE = os.path.join(DATA, "zone_touch_inside.csv")
 IN_NM = ("포함", "저촉")
 
 
@@ -47,7 +48,7 @@ def main():
     if miss:
         raise SystemExit(f"재조회 안 된 필지 {len(miss)}곳: landuse_cnflc.py query 를 먼저 끝내야 함")
     rep = rep_manage_nos()
-    keep, neigh = [], []
+    keep, neigh, inside = [], [], []
     for r in rows:
         z, pnu = r["pilot_zone"], r["pnu"]
         mine = [x for x in lu.get(pnu, []) if x["manage_no"] in rep[z]]
@@ -74,10 +75,14 @@ def main():
         if grp in ("이웃 필지", "해당 없음"):
             neigh.append(out)
             continue
+        if grp == "접함·도형 안":
+            out["judge"], out["judge_label"] = "확인 필요", "확인 필요"
+            inside.append(out)
+            continue
         out["judge"] = "대상" if grp == "일치" else "확인 필요"
         out["judge_label"] = out["judge"] + (f" · {r['pending']}" if r.get("pending") else "")
         keep.append(out)
-    for path, data in ((JUDGE, keep), (NEIGH, neigh)):
+    for path, data in ((JUDGE, keep), (NEIGH, neigh), (INSIDE, inside)):
         with open(path, "w", encoding="utf-8-sig", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(keep[0].keys()))
             w.writeheader()
@@ -90,16 +95,16 @@ def main():
                 s.add((r["pilot_zone"], r["pnu"]))
                 o.append(r)
         return o
-    u_before, u_keep, u_neigh = uniq(rows), uniq(keep), uniq(neigh)
+    u_before, u_keep, u_neigh, u_in = uniq(rows), uniq(keep), uniq(neigh), uniq(inside)
     zs = list(dict.fromkeys(r["pilot_zone"] for r in u_before))
     G = ["일치", "포함·도형 밖", "접함·도형 안", "이웃 필지", "도형만", "해당 없음"]
     print("| 구역 | 이전 필지 | " + " | ".join(G) + " | 다른 구역에 포함 |")
     print("|---|---|" + "---|" * len(G) + "---|")
-    allu = u_keep + u_neigh
+    allu = u_keep + u_neigh + u_in
     for zn in zs + ["합계"]:
         L = [r for r in allu if zn == "합계" or r["pilot_zone"] == zn]
         print(f"| {zn} | {len(L):,} | " + " | ".join(f"{sum(r['group'] == g for r in L):,}" for g in G) + f" | {sum(1 for r in L if r['other_in']):,} |")
-    print(f"저장 data/gosi_judge.csv {len(keep)}줄 (필지 {len(u_keep)}), data/zone_neighbors.csv {len(neigh)}줄 (필지 {len(u_neigh)}), "
+    print(f"저장 data/gosi_judge.csv {len(keep)}줄 (필지 {len(u_keep)}), data/zone_neighbors.csv {len(neigh)}줄 (필지 {len(u_neigh)}), data/zone_touch_inside.csv {len(inside)}줄 (필지 {len(u_in)}), "
           f"이전 판정 data/gosi_judge_before_cnflc.csv {len(rows)}줄")
 
 

@@ -56,6 +56,8 @@ function build() {
   // 접함 반영 (collect/apply_cnflc.py): gosi_judge.csv 에 cnflc·group·other_in, 이웃 필지는 zone_neighbors.csv, 이전 판정은 gosi_judge_before_cnflc.csv
   const neighP = path.join(DATA, "zone_neighbors.csv"), beforeP = path.join(DATA, "gosi_judge_before_cnflc.csv");
   const neighbors = fs.existsSync(neighP) ? uniqueRows(readCsv(neighP)) : [];
+  const insideP = path.join(DATA, "zone_touch_inside.csv");
+  const touchIn = fs.existsSync(insideP) ? uniqueRows(readCsv(insideP)) : [];
   const before = fs.existsSync(beforeP) ? uniqueRows(readCsv(beforeP)) : null;
   // 지목·이전 원인 (collect/mismatch_cause.py, 접함 반영 전 불일치 91필지)
   const causeP = path.join(DATA, "gosi_mismatch_cause.csv");
@@ -76,7 +78,7 @@ function build() {
       zi[name] = zones.length;
       zones.push({ name, no: L.no, kind: L.kind, ledger_name: L.name, stage: L.stage || "", households: L.households || null,
         shape_date: r.zone_gosi_date, gosi: gl, parcels: 0, both: 0, attr_only: [], shape_only: [], unqueried: 0, buildings: [], bldg_total: 0,
-        bldg_target: 0, neighbors: [] });
+        bldg_target: 0, neighbors: [], touch_in: [] });
     }
     const z = zones[zi[name]];
     const k = name + "|" + r.pnu;
@@ -114,6 +116,13 @@ function build() {
     z.neighbors.push({ dong: EMD[r.pnu.slice(0, 10)], jibun: r.jibun, pnu: r.pnu, bldg: (bld[r.pnu] || []).length,
       overlap: r.overlap_ratio !== "" ? Number(r.overlap_ratio) : c.overlap ? Number(c.overlap) : null, jimok: c.jimok || "", regist_dt: r.regist_dt || "", other_in: splitIn(r.other_in) });
   });
+  touchIn.forEach((r) => {
+    const z = zones[zi[r.pilot_zone]];
+    if (!z) return;
+    z.touch_in.push({ dong: EMD[r.pnu.slice(0, 10)], jibun: r.jibun, pnu: r.pnu, bldg: (bld[r.pnu] || []).length,
+      overlap: r.overlap_ratio !== "" ? Number(r.overlap_ratio) : null, jimok: (cause[r.pilot_zone + "|" + r.pnu] || {}).jimok || "",
+      group: r.group, cnflc: r.cnflc, regist_dt: r.regist_dt || "", other_in: splitIn(r.other_in) });
+  });
   if (before) zones.forEach((z) => {
     const L = before.filter((r) => r.pilot_zone === z.name);
     const both = L.filter((r) => r.shape_hit === "True" && r.attr_hit === "True");
@@ -121,7 +130,7 @@ function build() {
     z.before = { parcels: L.length, both: both.length, attr_only: L.filter((r) => r.attr_hit === "True" && r.shape_hit === "False").length, bldg_total: nb(L), bldg_target: nb(both) };
   });
   const order = (a, b) => (a.dong < b.dong ? -1 : a.dong > b.dong ? 1 : jibunKey(a.jibun) - jibunKey(b.jibun));
-  zones.forEach((z) => { z.attr_only.sort(order); z.shape_only.sort(order); z.buildings.sort(order); z.neighbors.sort(order); });
+  zones.forEach((z) => { z.attr_only.sort(order); z.shape_only.sort(order); z.buildings.sort(order); z.neighbors.sort(order); z.touch_in.sort(order); });
   const sum = (f) => zones.reduce((s, z) => s + f(z), 0);
 
   // ---- 팀별 보기 자료
@@ -156,7 +165,7 @@ function build() {
     ledger_total: readJson(path.join(OUT, "zones_ledger.json")).total,
     zones,
     totals: { zones: zones.length, parcels: sum((z) => z.parcels), attr_only: sum((z) => z.attr_only.length), shape_only: sum((z) => z.shape_only.length),
-      unqueried: sum((z) => z.unqueried), bldg_rows: sum((z) => z.buildings.length), buildings: sum((z) => z.bldg_total), bldg_target: sum((z) => z.bldg_target), neighbors: sum((z) => z.neighbors.length),
+      unqueried: sum((z) => z.unqueried), bldg_rows: sum((z) => z.buildings.length), buildings: sum((z) => z.bldg_total), bldg_target: sum((z) => z.bldg_target), neighbors: sum((z) => z.neighbors.length), touch_in: sum((z) => z.touch_in.length),
       neighbor_other_in: sum((z) => z.neighbors.filter((n) => n.other_in.length).length) },
   };
 }

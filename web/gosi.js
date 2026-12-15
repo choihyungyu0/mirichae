@@ -235,7 +235,7 @@
       zones: fmt(O.zones_all.length) + "곳",
       lookup: fmt(O.zones.length) + "구역",
       history: fmt(sumZ(function (z) { return z.history.length; })) + "건",
-      mismatch: fmt(O.totals.attr_only + O.totals.shape_only) + "필지",
+      mismatch: fmt(sumZ(function (z) { return checkList(z).length; })) + "필지",
       safety: fmt(sumZ(function (z) { return z.bldgs.length; })) + "동",
       regna: fmt(sumZ(function (z) { return z.bldgs.filter(isNA).length; })) + "동",
       permits: pm && pm.available ? fmt(sumZ(function (z) { return (O.permits[z.name] || {}).count || 0; })) + "건" : "자료 없음",
@@ -277,15 +277,21 @@
 
   // 1. 고시·등재 불일치 점검표
   // 필지 넷 (collect/apply_cnflc.py): 일치 / 포함·도형 밖 / 접함·도형 안 / 이웃 필지(구역 필지에서 뺌). 점검표에는 둘째·셋째(와 도형만)만
-  var KIND_A = "포함·저촉 등록인데 도형 밖", KIND_S = "접함만인데 도형 안", KIND_N = "구역에 접한 이웃 필지";
+  var KIND_A = "포함·저촉 등록인데 도형 밖", KIND_S = "등록은 접함, 도형은 구역 안", KIND_N = "구역에 접한 이웃 필지";
   var JIMOK = { 대: "대지", 도: "도로", 구: "구거", 천: "하천", 공: "공원", 차: "주차장", 학: "학교용지" };
   function jimokName(j) { return j ? (JIMOK[j] || j) : "-"; }
   function kindOf(p) { return p.group === "도형만" ? "도형 안인데 정비구역 등록 없음" : p.group === "접함·도형 안" ? KIND_S : KIND_A; }
   function otherInText(p) { return p.other_in && p.other_in.length ? "다른 정비구역(관리번호 " + p.other_in.join(", ") + ")에 포함" : ""; }
+  // 확인 필요 = 포함·저촉인데 도형 밖(구역 필지) + 등록은 접함, 도형은 구역 안(구역 필지에서 뺌) + 도형만(구역 필지)
+  function checkList(z) { return z.attr_only.concat(z.shape_only, z.touch_in || []); }
+  function threeLines() {
+    var O = D.off, t = O.totals;
+    return "일치 " + fmt(sumZ(function (z) { return z.both; })) + " / 확인 필요 " + fmt(sumZ(function (z) { return checkList(z).length; })) + " / 구역에 접한 이웃 " + fmt(t.neighbors);
+  }
   function mismatchRows() {
     var out = [];
     D.off.zones.forEach(function (z) {
-      z.attr_only.concat(z.shape_only).forEach(function (p) { out.push({ z: z, kind: kindOf(p), p: p }); });
+      checkList(z).forEach(function (p) { out.push({ z: z, kind: kindOf(p), p: p }); });
     });
     return out;
   }
@@ -298,23 +304,22 @@
   }
   function mismatchHtml() {
     var O = D.off, t = O.totals;
-    var nA = sumZ(function (z) { return z.attr_only.length; }), nS = sumZ(function (z) { return z.shape_only.length; });
-    var h = workHead("mismatch", [["점검 범위", "판정을 마친 정비구역 " + fmt(t.zones) + "곳 · 구역 필지 " + fmt(t.parcels) + "곳 (이웃 필지 " + fmt(t.neighbors) + "곳 뺌)"],
+    var nA = sumZ(function (z) { return z.attr_only.length; }), nS = sumZ(function (z) { return z.shape_only.length + (z.touch_in || []).length; });
+    var h = workHead("mismatch", [["점검 범위", "판정을 마친 정비구역 " + fmt(t.zones) + "곳 · 구역 필지 " + fmt(t.parcels) + "곳"], ["필지 구분", esc(threeLines())],
       ["기준 1", "토지이용계획 정비구역 「포함·저촉」 등록 (구역 대표 관리번호)"],
       ["기준 2", "브이월드 구역 도형 (고시 지형도면), 필지 면적의 " + Math.round(O.min_overlap * 100) + "% 이상 겹치면 도형 안"], ["근거", esc(LAW.mismatch)]],
       '<button class="btn" type="button" id="btn-csv">CSV 내려받기</button><button class="btn ghost" type="button" id="btn-hwpx-w">한글(HWPX) 내려받기</button>',
-      [["불일치 필지", fmt(nA + nS) + "<i>필지</i>", "두 기준이 어긋남"], [KIND_A, fmt(nA) + "<i>필지</i>", "등록은 포함, 도형 밖"],
-        [KIND_S, fmt(nS) + "<i>필지</i>", "등록은 접함, 도형 안"], ["구역 필지", fmt(t.parcels) + "<i>필지</i>", "일치 " + fmt(sumZ(function (z) { return z.both; })) + "곳"],
-        [KIND_N, fmt(t.neighbors) + "<i>필지</i>", "접함만, 도형 밖 · 점검표에서 뺌"]]);
+      [["일치", fmt(sumZ(function (z) { return z.both; })) + "<i>필지</i>", "등록 포함·저촉, 도형 안 · 구역 필지"], ["확인 필요", fmt(nA + nS) + "<i>필지</i>", KIND_A + " " + fmt(nA) + " · " + KIND_S + " " + fmt(nS)],
+        [KIND_N, fmt(t.neighbors) + "<i>필지</i>", "등록 접함, 도형 밖 · 점검표에서 뺌"], ["구역 필지", fmt(t.parcels) + "<i>필지</i>", "확인 필요·이웃 필지는 세지 않음"]]);
     h += '<div class="g-body"><div id="tab-panel">';
-    h += '<h3 class="sec-h">구역별 건수</h3><div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th>구역</th><th>구역번호</th><th>도형 기준일</th><th class="num">구역 필지</th><th class="num">일치</th><th class="num">' + KIND_A + '</th><th class="num">' + KIND_S + '</th><th class="num">' + KIND_N + "</th></tr></thead><tbody>" +
+    h += '<h3 class="sec-h">구역별 건수</h3><div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th>구역</th><th>구역번호</th><th>도형 기준일</th><th class="num">구역 필지</th><th class="num">일치</th><th class="num">확인 필요: ' + KIND_A + '</th><th class="num">확인 필요: ' + KIND_S + '</th><th class="num">' + KIND_N + "</th></tr></thead><tbody>" +
       O.zones.map(function (z) {
         return '<tr><td class="k">' + esc(z.name) + "</td><td>" + esc(z.no) + "</td><td>" + esc(dt(z.shape_date)) + '</td><td class="num">' + fmt(z.parcels) + '</td><td class="num">' + fmt(z.both) +
-          '</td><td class="num"><b>' + fmt(z.attr_only.length) + '</b></td><td class="num"><b>' + fmt(z.shape_only.length) + '</b></td><td class="num">' + fmt(z.neighbors.length) + "</td></tr>";
+          '</td><td class="num"><b>' + fmt(z.attr_only.length) + '</b></td><td class="num"><b>' + fmt(z.shape_only.length + (z.touch_in || []).length) + '</b></td><td class="num">' + fmt(z.neighbors.length) + "</td></tr>";
       }).join("") + "</tbody></table></div>";
     O.zones.forEach(function (z) {
-      var L = z.attr_only.concat(z.shape_only);
-      h += '<h3 class="sec-h">' + esc(z.name) + " · 불일치 " + fmt(L.length) + "필지</h3>";
+      var L = checkList(z);
+      h += '<h3 class="sec-h">' + esc(z.name) + " · 확인 필요 " + fmt(L.length) + "필지</h3>";
       h += L.length ? parcelTable(L, true) : '<p class="note">해당 필지 없음.</p>';
     });
     h += '<h3 class="sec-h">' + KIND_N + " " + fmt(t.neighbors) + "필지 (구역 필지 수에서 뺌)</h3>" +
@@ -348,10 +353,10 @@
       var O = D.off, t = O.totals;
       var paras = [{ text: "고시·등재 불일치 점검표", style: "title" },
         { text: "근거: " + LAW.mismatch + " · 판정을 마친 정비구역 " + t.zones + "곳, 구역 필지 " + fmt(t.parcels) + "곳 · " + refLine(), style: "small" },
-        { text: KIND_A + " " + fmt(sumZ(function (z) { return z.attr_only.length; })) + "필지, " + KIND_S + " " + fmt(sumZ(function (z) { return z.shape_only.length; })) + "필지. " + KIND_N + " " + fmt(t.neighbors) + "필지는 구역 필지에서 뺐습니다." }];
+        { text: threeLines() + " (필지). 구역 필지는 일치 필지만 셉니다." }];
       O.zones.forEach(function (z) {
-        var L = z.attr_only.concat(z.shape_only);
-        paras.push({ text: z.name + " (" + z.no + ", 도형 기준일 " + dt(z.shape_date) + ") 불일치 " + fmt(L.length) + "필지", style: "head" });
+        var L = checkList(z);
+        paras.push({ text: z.name + " (" + z.no + ", 도형 기준일 " + dt(z.shape_date) + ") 확인 필요 " + fmt(L.length) + "필지", style: "head" });
         L.forEach(function (p, i) {
           paras.push({ text: (i + 1) + ". " + p.dong + " " + p.jibun + " · " + kindOf(p) + " · 도형 겹침 " + pct(p.overlap) + " · 건물 " + p.bldg + "동 · 토지이용계획 " + (p.cnflc || "-") + (otherInText(p) ? " · " + otherInText(p) : ""), style: "small" });
         });
@@ -373,6 +378,13 @@
     if (!raw) return "";
     if (!j) return '<div class="callout"><b>입력 확인</b><p>지번은 숫자로 적어 주세요. 예: 2301-2</p></div>';
     var hits = (D.res.parcels[dong] || {})[j], nb = neighborsOf(dong, j);
+    var ti = touchInOf(dong, j);
+    if (!hits && ti.length) {
+      return ti.map(function (x) {
+        return '<div class="callout"><b>확인 필요 · ' + esc(KIND_S) + "</b><p>" + esc(dong + " " + j) + "번지는 " + esc(x.z.name) + " 관리번호로 토지이용계획에 「접함」만 등록돼 있지만 구역 도형과 " + esc(pct(x.p.overlap)) +
+          " 겹칩니다. 구역 필지 수에는 넣지 않았습니다. 지형도면 원본으로 구역 포함 여부를 확인해 주세요." + (otherInText(x.p) ? " 이 필지는 " + esc(otherInText(x.p)) + "으로도 등록돼 있습니다." : "") + "</p></div>";
+      }).join("");
+    }
     if (!hits && nb.length) {
       return nb.map(function (x) {
         return '<div class="callout"><b>' + esc(KIND_N) + "</b><p>" + esc(dong + " " + j) + "번지는 " + esc(x.z.name) + " 관리번호로 토지이용계획에 「접함」만 등록되고 구역 도형 밖이라 구역 필지로 보지 않습니다. 경계 부근이므로 지형도면 원본으로 확인해 주세요." +
@@ -385,7 +397,7 @@
     }
     return hits.map(function (hh) {
       var z = zoneByName(D.res.zones[hh[0]].name), g = z.gosi[0], ok = hh[1] === 1;
-      var ao = z.attr_only.concat(z.shape_only).filter(function (p) { return p.dong === dong && p.jibun === j; })[0];
+      var ao = checkList(z).filter(function (p) { return p.dong === dong && p.jibun === j; })[0];
       return '<h3 class="sec-h">' + esc(dong + " " + j) + "번지 · " + esc(z.name) + "</h3>" +
         '<table class="grid-tbl"><tbody>' +
         '<tr><td class="k">정비구역 여부</td><td><b>' + (ok ? "정비구역 안" : "확인 필요") + "</b> " + (ok ? '<span class="tg tg-line">두 기준 모두 해당</span>' : '<span class="tg tg-warn">' + (ao ? kindOf(ao) : "한쪽 기준만 해당") + "</span>") + "</td></tr>" +
@@ -448,6 +460,11 @@
   }
   // 여러 줄 → [입력, 법정동, 지번, 결과, 구역명, 구역번호, 최근 고시, 고시일, 변경 종류, 사업 단계, 건물 동수]
   var DONG_RE = /^(대명|봉덕|이천)\d*동\s*/;
+  function touchInOf(dong, j) {
+    var out = [];
+    D.off.zones.forEach(function (z) { (z.touch_in || []).forEach(function (p) { if (p.dong === dong && p.jibun === j) out.push({ z: z, p: p }); }); });
+    return out;
+  }
   function neighborsOf(dong, j) {
     var out = [];
     D.off.zones.forEach(function (z) { z.neighbors.forEach(function (p) { if (p.dong === dong && p.jibun === j) out.push({ z: z, p: p }); }); });
@@ -461,6 +478,11 @@
       var j = normJibun(rest);
       if (!j) { out.push([line, dong, rest, "입력 확인", "", "", "", "", "", "", ""]); return; }
       var hits = (D.res.parcels[dong] || {})[j], nb = neighborsOf(dong, j);
+      var ti = touchInOf(dong, j);
+      if (!hits && ti.length) {
+        ti.forEach(function (x) { var g = x.z.gosi[0]; out.push([line, dong, j, "확인 필요 (" + KIND_S + ")", x.z.name, x.z.no, g.no, g.date, g.change || "", stageOf(x.z), x.p.bldg]); });
+        return;
+      }
       if (!hits && nb.length) {
         nb.forEach(function (x) { var g = x.z.gosi[0]; out.push([line, dong, j, KIND_N + (otherInText(x.p) ? " · " + otherInText(x.p) : ""), x.z.name, x.z.no, g.no, g.date, g.change || "", stageOf(x.z), x.p.bldg]); });
         return;
@@ -522,7 +544,7 @@
         z.history.map(function (e) {
           return "<tr><td>" + esc(e.date ? dt(e.date) : "") + "</td><td>" + esc(e.type) + '</td><td class="k">' + (e.id ? '<a href="?gosi=' + esc(e.id) + '">' + esc(e.no) + "</a>" : esc(e.no)) + '</td><td class="ev">' + esc(e.evidence) + '</td><td class="src">' + esc(e.cited ? e.from + " 본문" : e.from) + "</td></tr>";
         }).join("") + "</tbody></table></div>" +
-        '<table class="grid-tbl" style="margin-top:8px"><tbody><tr><td class="k">불일치 필지</td><td>속성엔 있는데 도형 밖 <b>' + fmt(z.attr_only.length) + "</b> · 도형 안인데 속성 없음 <b>" + fmt(z.shape_only.length) + '</b> · <a href="?work=mismatch">점검표 보기</a></td></tr></tbody></table>';
+        '<table class="grid-tbl" style="margin-top:8px"><tbody><tr><td class="k">필지 구분</td><td>일치 <b>' + fmt(z.both) + "</b> · 확인 필요 <b>" + fmt(checkList(z).length) + "</b> · 구역에 접한 이웃 <b>" + fmt(z.neighbors.length) + '</b> · <a href="?work=mismatch">점검표 보기</a></td></tr></tbody></table>';
     });
     h += '<p class="note">종류는 인용 구절의 낱말(지정·변경·정정·해제)로 정했습니다. 「제A호(날짜), 제B호(날짜)로 변경지정」처럼 묶인 인용은 뒤의 종류를 따릅니다.</p></div>' +
       asideRef([["순서", "고시일 순 (지정 → 변경 → 정정)"], ["근거", LAW.history]]) + "</div>";

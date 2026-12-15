@@ -17,6 +17,7 @@ GOSI = json.load(open(os.path.join(ROOT, "web", "data", "namgu", "gosi.json"), e
 ROWS = list(csv.DictReader(open(os.path.join(ROOT, "data", "gosi_judge.csv"), encoding="utf-8-sig")))
 BEFORE = list(csv.DictReader(open(os.path.join(ROOT, "data", "gosi_judge_before_cnflc.csv"), encoding="utf-8-sig")))
 NEIGH = list(csv.DictReader(open(os.path.join(ROOT, "data", "zone_neighbors.csv"), encoding="utf-8-sig")))
+INSIDE = list(csv.DictReader(open(os.path.join(ROOT, "data", "zone_touch_inside.csv"), encoding="utf-8-sig")))
 
 
 def uniq_rows(src=None):
@@ -186,18 +187,20 @@ def test_mismatch_landuse_columns():
 
 def test_cnflc_groups():
     """접함 반영: 필지 넷. 구역 필지 + 이웃 필지 = 이전 판정 필지, 대상 = 포함·저촉 + 도형 안"""
-    b, k, n = uniq_rows(BEFORE), uniq_rows(), uniq_rows(NEIGH)
-    assert len(k) + len(n) == len(b)
+    b, k, n, i = uniq_rows(BEFORE), uniq_rows(), uniq_rows(NEIGH), uniq_rows(INSIDE)
+    assert len(k) + len(n) + len(i) == len(b)
+    for r in i:
+        assert r["group"] == "접함·도형 안" and r["cnflc"] == "접함만" and r["shape_hit"] == "True"
     for r in k:
         inc = r["cnflc"] == "포함·저촉"
         assert (r["attr_hit"] == "True") == inc
         assert (r["judge"] == "대상") == (inc and r["shape_hit"] == "True")
-        assert r["group"] in ("일치", "포함·도형 밖", "접함·도형 안", "도형만")
+        assert r["group"] in ("일치", "포함·도형 밖", "도형만")
     for r in n:
         assert r["group"] == "이웃 필지" and r["cnflc"] == "접함만" and r["shape_hit"] == "False"
     t = OFF["totals"]
-    assert t["parcels"] == len(k) and t["neighbors"] == len(n)
+    assert t["parcels"] == len(k) and t["neighbors"] == len(n) and t["touch_in"] == len(i)
     for z in OFF["zones"]:
-        assert z["before"]["parcels"] == z["parcels"] + len(z["neighbors"])
+        assert z["before"]["parcels"] == z["parcels"] + len(z["neighbors"]) + len(z["touch_in"])
         assert all(p["group"] in ("포함·도형 밖",) for p in z["attr_only"])
         assert all(p["group"] in ("접함·도형 안", "도형만") for p in z["shape_only"])
