@@ -45,3 +45,6 @@ data/gosi_raw/
 public/
 .vercel
 .env*
+
+# 100MB 넘는 학습 모델 (collect/train_gosi_cls.py 로 다시 만듦)
+models/*.pt
