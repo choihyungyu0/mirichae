@@ -198,7 +198,7 @@
     return h;
   }
 
-  // ------------------------------------------------------------ 팀별 보기 (?work=zones|lookup|history|mismatch|safety|regna|permits, notice 는 safety 로)
+  // ------------------------------------------------------------ 팀별 보기 (?work=zones|lookup|history|mismatch|prescreen|safety|regna|permits, notice 는 safety 로)
   // 자료: data/namgu/officer.json (collect/build_officer.js), 필지 색인은 data/namgu/resident.json. 화면에서 지어낸 숫자는 없다.
   // 모든 결과에 「참고 자료, 확정은 담당자」와 판정 기준일을 보인다.
   var WORKS = [
@@ -206,7 +206,8 @@
     ["lookup", "정비구역 저촉 확인", "건축팀"],
     ["history", "구역별 고시 연혁", "주거정비팀"],
     ["mismatch", "고시·등재 불일치 점검표", "주거정비팀"],
-    ["safety", "건축안전팀 건물 목록", "건축안전팀"],
+    ["prescreen", "주거정비지수 사전 검증", "주거정비팀"],
+    ["safety", "건축안전팀 구역별 현황", "건축안전팀"],
     ["regna", "구역 내 대장 미결합 건물", "건축행정팀"],
     ["permits", "공개 인허가 자료 점검", "공통"],
   ];
@@ -214,6 +215,7 @@
     mismatch: "토지이용규제 기본법 제8조 제9항",
     history: "토지이용규제 기본법 제8조 제9항",
     lookup: "도시 및 주거환경정비법 제19조",
+    prescreen: "대구광역시 도시 및 주거환경정비 조례 제3조 제2항",
   };
   var REF = "참고 자료, 확정은 담당자";
   var ART19 = "정비구역에서 건축물의 건축, 공작물의 설치, 토지의 형질변경, 토석의 채취, 토지분할, 물건을 쌓아 놓는 행위 등을 하려면 시장·군수등의 허가를 받아야 하며, 허가받은 사항을 변경할 때도 같습니다(도시 및 주거환경정비법 제19조 제1항). 허가가 필요한 행위의 세부와 예외는 같은 법 시행령과 원문으로 확인해 주세요.";
@@ -221,7 +223,7 @@
   function stageOf(z) { return (z.stage_final && z.stage_final.value) || z.stage || "확인 필요"; }
   function stageSrc(z) { var f = z.stage_final; return f ? f.source + (f.evidence ? " 「" + f.evidence + "」" : "") + (f.ledger && f.ledger !== f.value ? " · 국토부 자료는 " + f.ledger : "") + (f.partial ? " · " + f.partial.no + " 「" + f.partial.evidence + "」" : "") : ""; }
   function currentWork() {
-    var m = location.search.match(/[?&]work=(zones|lookup|history|mismatch|notice|safety|regna|permits)/);
+    var m = location.search.match(/[?&]work=(zones|lookup|history|mismatch|prescreen|notice|safety|regna|permits)/);
     return m ? (m[1] === "notice" ? "safety" : m[1]) : "";
   }
   function qget(k) { return new URLSearchParams(location.search).get(k) || ""; }
@@ -236,7 +238,8 @@
       lookup: fmt(O.zones.length) + "구역",
       history: fmt(sumZ(function (z) { return z.history.length; })) + "건",
       mismatch: fmt(sumZ(function (z) { return checkList(z).length; })) + "필지",
-      safety: fmt(sumZ(function (z) { return z.bldgs.length; })) + "동",
+      prescreen: "구역·지번 입력",
+      safety: fmt(O.zones.length) + "구역",
       regna: fmt(sumZ(function (z) { return z.bldgs.filter(isNA).length; })) + "동",
       permits: pm && pm.available ? fmt(sumZ(function (z) { return (O.permits[z.name] || {}).count || 0; })) + "건" : "자료 없음",
     }[k];
@@ -496,7 +499,7 @@
     return out;
   }
 
-  // 3. 건축안전팀 건물 목록 (구역별 필지·건물 동수)
+  // 오른쪽 자료 기준 상자
   function asideRef(rows) {
     return '<aside class="g-aside"><div class="box"><h4>자료 기준</h4><table class="mini"><tbody>' + rows.map(function (r) { return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("") +
       '</tbody></table><p class="sm">' + esc(refLine()) + "</p></div></aside>";
@@ -551,54 +554,181 @@
     return h;
   }
 
-  // 3. 건축안전팀: 구역 내 건물 목록
-  function safetyPick() {
-    var z = zoneByName(qget("z")) || D.off.zones[0];
-    var dongs = z.bldgs.reduce(function (a, b) { if (a.indexOf(b.dong) < 0) a.push(b.dong); return a; }, []);
-    var dong = dongs.indexOf(qget("dong")) >= 0 ? qget("dong") : "";
-    var list = z.bldgs.filter(function (b) { return !dong || b.dong === dong; });
-    return { z: z, dongs: dongs, dong: dong, list: list };
-  }
+  // 3. 건축안전팀: 구역별 현황표 (건축물대장 표제부, 주건축물). 자료: data/namgu/prescreen.json (collect/build_prescreen.js)
   function demolText(z, b) { return (z.demol[b.pnu] || []).map(function (d) { return d.gb + (d.day ? " " + dt(d.day.slice(0, 4) + "-" + d.day.slice(4, 6) + "-" + d.day.slice(6)) : "") + (d.use ? " " + d.use : ""); }).join(", "); }
-  function structText(b) { return b.struct ? b.struct + (b.struct_note ? " (" + b.struct_note + ")" : "") : b.reg === "REG_NA" ? "대장 없음" : b.struct_note || "-"; }
+  var SMALL_OLD = "3층 이하 · 연면적 1천㎡ 이하 · 사용승인 30년 이상";
+  function safetyRows() {
+    var S = Prescreen, P = D.pre;
+    var head = ["구역", "주건축물"].concat(S.STRUCT_GROUPS.map(function (k) { return "구조: " + k; }), S.AGE_BANDS.map(function (k) { return "연식: " + k; }), ["세대수", SMALL_OLD]);
+    var rows = P.zones.map(function (z) {
+      var s = z.status;
+      return [z.name, s.main].concat(S.STRUCT_GROUPS.map(function (k) { return s.struct[k]; }), S.AGE_BANDS.map(function (k) { return s.age[k]; }), [s.hhld, s.small_old]);
+    });
+    var tot = rows.reduce(function (a, r) { return a.map(function (v, i) { return i === 0 ? "합계" : v + r[i]; }); }, head.map(function (h, i) { return i === 0 ? "합계" : 0; }));
+    return { head: head, rows: rows, tot: tot };
+  }
   function safetyHtml() {
-    var s = safetyPick(), z = s.z, L = s.list, O = D.off;
-    var nDem = L.filter(function (b) { return b.demol; }).length;
-    var h = workHead("safety", [["구역", esc(z.name) + " (" + esc(z.no) + ")"], ["법정동", esc(s.dong || "전체 " + s.dongs.join("·"))], ["구조", "건축물대장 표제부 (건축HUB, " + esc(O.sources.struct.fetched) + " 받음)"],
-      ["철거·멸실", "건축HUB 철거멸실관리대장 (" + esc(O.sources.demolition.fetched) + " 받음, 2020년까지 수록)"]],
+    var S = Prescreen, P = D.pre, t = safetyRows(), nS = S.STRUCT_GROUPS.length, nA = S.AGE_BANDS.length;
+    var cell = function (v, i) { return '<td class="num">' + (i === t.head.length - 1 ? "<b>" + fmt(v) + "</b>" : fmt(v)) + "</td>"; };
+    var h = workHead("safety", [["기준일", esc(dt(P.base_date)) + " (연식은 이 날 기준 만 나이)"], ["자료", esc(P.sources.title)], ["범위", "판정을 마친 5개 구역의 일치 필지, 주건축물만 (부속건축물·대장 없는 건물 제외)"]],
       '<button class="btn" type="button" id="btn-csv">CSV 내려받기</button><button class="btn ghost" type="button" id="btn-hwpx-w">한글(HWPX) 내려받기</button>',
-      [["건물", fmt(L.length) + "<i>동</i>", "고른 구역·동"], ["구조 확인", fmt(L.filter(function (b) { return b.struct; }).length) + "<i>동</i>", "대장 표제부"],
-        ["철거·멸실 이력", fmt(nDem) + "<i>동</i>", "같은 필지에 대장 기록"], ["대장 없음", fmt(L.filter(isNA).length) + "<i>동</i>", "REG_NA"],
-        ["30년 이상", fmt(L.filter(function (b) { return b.year && b.year <= "1996"; }).length) + "<i>동</i>", "사용승인 1996년 이전"]]);
-    h += '<div class="g-body"><div id="tab-panel"><form class="toolbar" id="sf-form">' + zoneSelect("sf-zone", z) + '<label>법정동 <select id="sf-dong"><option value="">전체</option>' +
-      s.dongs.map(function (d) { return '<option value="' + d + '"' + (d === s.dong ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></label></form>" +
-      '<div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th class="num">번호</th><th>주소</th><th>주용도</th><th>사용승인</th><th>구조</th><th>철거·멸실 대장</th><th>판정</th></tr></thead><tbody>' +
-      L.map(function (b, i) {
-        return '<tr><td class="num">' + (i + 1) + "</td><td>" + esc(b.addr) + "</td><td>" + esc(b.use || "-") + "</td><td>" + esc(b.year || "-") + "</td><td>" + esc(structText(b)) + "</td><td>" +
-          (b.demol ? '<span class="tg tg-warn">이력 있음</span> <span class="small">' + esc(demolText(z, b)) + "</span>" : "") + "</td><td>" + (b.judge === "대상" ? "대상" : '<span class="tg tg-warn">확인 필요</span>') + "</td></tr>";
-      }).join("") + "</tbody></table></div>" +
-      '<p class="note">「철거·멸실 대장」은 같은 필지에 철거·멸실 신고 기록이 있다는 뜻이며, 이 건물이 그 기록의 건물인지는 현장·대장으로 확인해야 합니다. 「필지 대표값」은 필지의 주건축물 구조를 그 필지 건물에 함께 붙인 것입니다.</p></div>' +
-      asideRef([["건물", "지도 건물 (브이월드)"], ["구조", "건축물대장 표제부"], ["철거·멸실", "철거멸실관리대장"]]) + "</div>";
+      [["주건축물", fmt(t.tot[1]) + "<i>동</i>", "5개 구역 합계"], ["세대수", fmt(t.tot[2 + nS + nA]) + "<i>세대</i>", "대장 세대수 합"], [SMALL_OLD, fmt(t.tot[3 + nS + nA]) + "<i>동</i>", "구역 합계"],
+        ["구역", fmt(P.zones.length) + "<i>곳</i>", "판정 마침"]]);
+    h += '<div class="g-body"><div id="tab-panel"><div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th rowspan="2">구역</th><th class="num" rowspan="2">주건축물</th><th colspan="' + nS + '">구조별 동수</th><th colspan="' + nA + '">연식별 동수 (사용승인 후)</th><th class="num" rowspan="2">세대수</th><th class="num" rowspan="2">' + esc(SMALL_OLD) + "</th></tr><tr>" +
+      S.STRUCT_GROUPS.concat(S.AGE_BANDS).map(function (k) { return '<th class="num">' + esc(k) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      t.rows.concat([t.tot]).map(function (r, ri) { return "<tr" + (ri === t.rows.length ? ' style="font-weight:600"' : "") + '><td class="k">' + esc(r[0]) + "</td>" + r.slice(1).map(function (v, i) { return cell(v, i + 1); }).join("") + "</tr>"; }).join("") +
+      "</tbody></table></div>" +
+      '<p class="note">구조 묶음은 서식 「노후·불량건축물 등의 현황」 구조별 칸을 따릅니다: 철근콘크리트·철골콘크리트·철골철근콘크리트·강구조 / 조적조(벽돌·블록 등) / 목조 / 기타 구조(프리캐스트콘크리트, 기타콘크리트, 조립식판넬 등). 세대수는 건축물대장 표제부의 세대수 합입니다. 사용승인일이나 구조가 없는 건물은 「미상」으로 셉니다.</p></div>' +
+      asideRef([["자료", "건축물대장 표제부"], ["범위", "일치 필지 주건축물"], ["기준일", dt(P.base_date)]]) + "</div>";
     return h;
   }
   function bindSafety() {
-    var go2 = function () {
-      history.replaceState(null, "", "?work=safety&z=" + encodeURIComponent(document.getElementById("sf-zone").value) + "&dong=" + encodeURIComponent(this.id === "sf-zone" ? "" : document.getElementById("sf-dong").value));
-      render();
-    };
-    document.getElementById("sf-zone").addEventListener("change", go2);
-    document.getElementById("sf-dong").addEventListener("change", go2);
-    var s = safetyPick(), tag = s.z.no + "_" + s.z.name.replace(/\s+/g, "_") + (s.dong ? "_" + s.dong : "");
+    var t = safetyRows();
     document.getElementById("btn-csv").onclick = function () {
-      csvDownload(tag + "_구역내_건물목록.csv", ["번호", "구역", "주소", "법정동", "지번", "주용도", "사용승인연도", "구조", "철거·멸실 대장", "대장", "판정"],
-        s.list.map(function (b, i) { return [i + 1, s.z.name, b.addr, b.dong, b.jibun, b.use, b.year, structText(b), demolText(s.z, b), b.reg || "", b.judge]; }));
+      csvDownload("건축안전팀_구역별_현황.csv", t.head, t.rows.concat([t.tot]).concat([["기준일 " + D.pre.base_date + " · " + D.pre.sources.title]]));
     };
     document.getElementById("btn-hwpx-w").onclick = function () {
-      var paras = [{ text: s.z.name + (s.dong ? " " + s.dong : "") + " 구역 내 건물 목록", style: "title" },
-        { text: refLine() + " · 건물 " + fmt(s.list.length) + "동, 철거·멸실 이력 " + fmt(s.list.filter(function (b) { return b.demol; }).length) + "동", style: "small" },
-        { text: "번호 · 주소 · 주용도 · 사용승인연도 · 구조 · 철거·멸실 대장", style: "head" }];
-      s.list.forEach(function (b, i) { paras.push({ text: (i + 1) + ". " + b.addr + " · " + (b.use || "-") + " · " + (b.year || "-") + " · " + structText(b) + (b.demol ? " · 철거·멸실 이력: " + demolText(s.z, b) : "") }); });
-      hwpxButton(this, paras, s.z.name + " 구역 내 건물 목록", tag + "_구역내_건물목록.hwpx");
+      var paras = [{ text: "건축안전팀 구역별 현황", style: "title" }, { text: refLine() + " · 현황 기준일 " + dt(D.pre.base_date) + " · 건축물대장 표제부 주건축물", style: "small" }];
+      t.rows.concat([t.tot]).forEach(function (r) {
+        paras.push({ text: r[0], style: "head" });
+        paras.push({ text: t.head.slice(1).map(function (k, i) { return k + " " + fmt(r[i + 1]); }).join(" · ") });
+      });
+      hwpxButton(this, paras, "건축안전팀 구역별 현황", "건축안전팀_구역별_현황.hwpx");
+    };
+  }
+
+  // 3-1. 주거정비지수 사전 검증 (서식 체크리스트·배점표, 조례 제3조 제2항 연한). 합계 점수는 내지 않는다
+  var PRE_REF = "사전 검토용 집계, 법정 판정 아님, 확정은 담당자";
+  function preIndex() {
+    var P = D.pre;
+    if (P._idx) return P._idx;
+    var area = {}, by = {}, key = {}, DN = { "2720010100": "이천동", "2720010200": "봉덕동", "2720010300": "대명동" };
+    P.parcels.forEach(function (r) {
+      area[r[0]] = r[1];
+      var p = r[0], j = (p[10] === "2" ? "산" : "") + String(+p.slice(11, 15)) + (+p.slice(15) ? "-" + (+p.slice(15)) : "");
+      key[DN[p.slice(0, 10)] + "|" + j] = p;
+    });
+    P.bldgs.forEach(function (b) { (by[b[0]] = by[b[0]] || []).push(b); });
+    P._idx = { area: area, by: by, key: key };
+    return P._idx;
+  }
+  // 입력 → { pnus, lines: [[입력, 법정동, 지번, 결과]] }
+  function preParse(text, defDong) {
+    var X = preIndex(), seen = {}, pnus = [], lines = [];
+    String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 3000).forEach(function (line) {
+      var m = line.replace(/^대구(광역시)?\s*/, "").replace(/^남구\s*/, "").match(DONG_RE);
+      var dong = m ? m[1] + "동" : defDong, rest = m ? line.replace(/^.*?(대명|봉덕|이천)\d*동\s*/, "") : line;
+      var j = normJibun(rest);
+      if (!j) { lines.push([line, dong, rest, "입력 확인"]); return; }
+      var p = X.key[dong + "|" + j];
+      if (!p) { lines.push([line, dong, j, "연속지적도에 없음"]); return; }
+      if (seen[p]) { lines.push([line, dong, j, "중복"]); return; }
+      seen[p] = 1; pnus.push(p);
+      lines.push([line, dong, j, "찾음 · 건물 " + ((X.by[p] || []).length) + "동"]);
+    });
+    return { pnus: pnus, lines: lines };
+  }
+  function preRun(pnus, label) {
+    var X = preIndex(), bs = [], sum = 0, noArea = 0;
+    pnus.forEach(function (p) { (X.by[p] || []).forEach(function (b) { bs.push(b); }); if (X.area[p] == null) noArea++; else sum += X.area[p]; });
+    var r = Prescreen.compute(bs, Math.round(sum * 10) / 10, D.pre.base_date, { parcels: pnus.length, noArea: noArea });
+    r.label = label;
+    return r;
+  }
+  function preVal(it) {
+    if (it.pending) return "주민 제출값 확인 필요";
+    if (it.value == null) return "산정 불가 (건물 없음)";
+    return it.unit === "㎡" ? fmt(it.value) + "㎡" : (Math.round(it.value * 10) / 10) + it.unit;
+  }
+  function preScore(it) {
+    if (it.pending) return "-";
+    if (it.key === "old_cnt" && it.value != null && it.value < 60) return "입안 불가 구간";
+    return it.score == null ? "-" : (it.score > 0 && (it.key === "area" || it.key === "density") ? "+" : "") + it.score;
+  }
+  function preResultHtml(r) {
+    var oc = r.items.filter(function (x) { return x.key === "old_cnt"; })[0];
+    var rangeNote = oc.rangeScore[0] !== oc.rangeScore[1] && r.counts.unknown ? '<p class="note">미상 ' + fmt(r.counts.unknown) + "동을 모두 노후 아님으로 보면 " + pct(oc.range[0] / 100) + ", 모두 노후로 보면 " + pct(oc.range[1] / 100) + "로 노후도(동수) 점수가 달라집니다.</p>" : "";
+    return '<div class="callout"><b>' + esc(PRE_REF) + "</b><p>" + esc(r.label) + " · 기준일 " + esc(dt(r.base)) + " · 노후 연한 " + esc(Prescreen.ORD) + " · 산정식·배점 " + esc(Prescreen.FORM) + "</p></div>" +
+      (r.blocked ? '<p class="tags" style="margin:10px 0"><span class="tg tg-warn">입안 불가 구간: 노후도(동수) 60% 미만</span></p>' : "") +
+      '<div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th>구분</th><th>산정식 (서식)</th><th class="num">산정값</th><th class="num">배점</th><th>근거</th></tr></thead><tbody>' +
+      r.items.map(function (it) {
+        return '<tr><td class="k">' + esc(it.name) + "</td><td>" + esc(it.formula) + '</td><td class="num">' + (it.pending ? '<span class="tg tg-warn">주민 제출값 확인 필요</span>' : esc(preVal(it))) + '</td><td class="num">' + esc(preScore(it)) + "</td><td>" + esc(it.detail || "") + "</td></tr>";
+      }).join("") +
+      '<tr style="font-weight:600"><td class="k">계산한 항목 소계</td><td colspan="2">노후도(동수)·노후도(연면적)·구역면적·호수밀도·신축건축물만. 주민동의·도로·사업시급성은 빼서 합계 점수는 내지 않음</td><td class="num">' + fmt(r.subtotal) + "</td><td></td></tr>" +
+      "</tbody></table></div>" + rangeNote +
+      '<p class="note">건축물은 건축물대장 표제부 주건축물만 셉니다 (부속건축물 ' + fmt(r.counts.atch) + "동 제외, 대장이 없는 건물은 셀 수 없음). 노후는 연수경과만 봤고 구조안전·설비불량은 보지 않았습니다. 구조나 사용승인일이 없는 건물은 노후에도 노후 아님에도 넣지 않고 「미상」 " + fmt(r.counts.unknown) + "동으로 따로 셉니다. 공동주택 호수는 대장에 기준층 세대수가 없어 세대수로 셌습니다 (확인 필요). 구역면적은 연속지적도 도형 면적 합으로 토지대장 면적과 다를 수 있습니다.</p>" +
+      '<h3 class="sec-h">근거 건물 ' + fmt(r.rows.length) + "동</h3>" +
+      '<div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th class="num">번호</th><th>주소</th><th>용도</th><th>구조</th><th>사용승인일</th><th class="num">연면적(㎡, 지하 제외)</th><th>노후 여부</th><th>적용 연한</th></tr></thead><tbody>' +
+      r.rows.slice(0, 400).map(function (x, i) { var b = x.b; return '<tr><td class="num">' + (i + 1) + "</td><td>" + esc(b[1]) + "</td><td>" + esc(b[4] || "-") + "</td><td>" + esc(b[6] || "-") + "</td><td>" + esc(preDay(b[7])) + '</td><td class="num">' + (x.area.area == null ? "-" : fmt(Math.round(x.area.area * 100) / 100)) + "</td><td>" + (x.old.status === "미상" ? '<span class="tg tg-warn">미상</span> ' + esc(x.old.reason) : esc(x.old.status)) + "</td><td>" + esc(x.old.rule || "-") + "</td></tr>"; }).join("") +
+      "</tbody></table></div>" + (r.rows.length > 400 ? '<p class="note">화면에는 400동까지 보입니다. 전체는 CSV로 내려받으세요.</p>' : "");
+  }
+  function preDay(s) { s = String(s || ""); return /^\d{8}$/.test(s) ? s.slice(0, 4) + "." + s.slice(4, 6) + "." + s.slice(6) : s || "-"; }
+  function prescreenHtml() {
+    var P = D.pre, mode = qget("m") === "list" ? "list" : "zone", z = zoneByName(qget("z")) || D.off.zones[0];
+    var h = workHead("prescreen", [["기준일", esc(dt(P.base_date))], ["산정식·배점", esc(P.form)], ["노후 연한", esc(P.ordinance)], ["자료", esc(P.sources.title) + " · " + esc(P.sources.area)]],
+      '<button class="btn" type="button" id="btn-csv" disabled>CSV 내려받기</button><button class="btn ghost" type="button" id="btn-hwpx-w" disabled>한글(HWPX) 내려받기</button>');
+    h += '<div class="g-body"><div id="tab-panel"><div class="callout"><b>' + esc(PRE_REF) + "</b><p>서식의 주거정비지수 체크리스트 산정식과 배점표로 계산한 항목만 보입니다. 주민동의, 도로, 사업시급성은 계산하지 않고 「주민 제출값 확인 필요」로 둡니다.</p></div>" +
+      '<form class="toolbar" id="ps-mode"><label><input type="radio" name="ps-m" value="zone"' + (mode === "zone" ? " checked" : "") + '> 기존 정비구역 선택</label><label><input type="radio" name="ps-m" value="list"' + (mode === "list" ? " checked" : "") + "> 지번 여러 줄 붙여넣기</label></form>" +
+      (mode === "zone" ? '<form class="toolbar" id="ps-zone-form">' + zoneSelect("ps-zone", z) + "</form>" :
+        '<form id="ps-list-form" autocomplete="off"><div class="toolbar"><label>지번만 적은 줄의 법정동 <select id="ps-dong">' + ["대명동", "봉덕동", "이천동"].map(function (d) { return '<option value="' + d + '">' + d + "</option>"; }).join("") + "</select></label></div>" +
+          '<textarea id="ps-list" rows="7" aria-label="지번 목록" placeholder="대명동 2301-2&#10;봉덕동 536-3&#10;1097-1" style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line-2);border-radius:var(--r-md);box-sizing:border-box"></textarea>' +
+          '<div class="toolbar" style="margin-top:8px"><button class="btn" type="submit">계산</button></div></form><div id="ps-lines"></div>') +
+      '<div id="ps-out"></div><p class="note">입력한 지번은 저장하거나 보내지 않습니다. 계산은 이 화면 안에서 공개 자료로 합니다.</p></div>' +
+      asideRef([["노후 연한", "조례 제3조 제2항"], ["공동주택", "1994년 이후 30년, 1985~1993년 21년+(준공연도-1985), 1984년 이전 20년"], ["그 외", "철근콘크리트·철골콘크리트·강구조 30년, 그 밖의 구조 20년"],
+        ["미상", "구조·사용승인일 없음, 따로 셈"], ["추정값", "쓰지 않음"]]) + "</div>";
+    return h;
+  }
+  function bindPrescreen() {
+    var last = null;
+    var show = function (r) {
+      last = r;
+      document.getElementById("ps-out").innerHTML = preResultHtml(r);
+      document.getElementById("btn-csv").disabled = false;
+      document.getElementById("btn-hwpx-w").disabled = false;
+    };
+    document.querySelectorAll('input[name="ps-m"]').forEach(function (el) {
+      el.addEventListener("change", function () { history.replaceState(null, "", "?work=prescreen&m=" + this.value); render(); });
+    });
+    var zs = document.getElementById("ps-zone");
+    if (zs) {
+      var runZone = function () {
+        var pz = D.pre.zones.filter(function (x) { return x.name === zs.value; })[0], oz = zoneByName(zs.value);
+        show(preRun(pz.pnus, oz.name + " (" + oz.no + ") 일치 필지 " + fmt(pz.pnus.length) + "곳"));
+      };
+      zs.addEventListener("change", function () { history.replaceState(null, "", "?work=prescreen&m=zone&z=" + encodeURIComponent(zs.value)); runZone(); });
+      runZone();
+    }
+    var lf = document.getElementById("ps-list-form");
+    if (lf) lf.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = preParse(document.getElementById("ps-list").value, document.getElementById("ps-dong").value);
+      var bad = q.lines.filter(function (l) { return !/^찾음/.test(l[3]); });
+      document.getElementById("ps-lines").innerHTML = '<p class="note">입력 ' + fmt(q.lines.length) + "줄 · 찾은 필지 " + fmt(q.pnus.length) + "곳" + (bad.length ? " · 확인할 줄 " + fmt(bad.length) + "줄: " + bad.slice(0, 20).map(function (l) { return esc(l[0] + " (" + l[3] + ")"); }).join(", ") + (bad.length > 20 ? " 외" : "") : "") + "</p>";
+      if (!q.pnus.length) { document.getElementById("ps-out").innerHTML = ""; return; }
+      show(preRun(q.pnus, "입력한 필지 " + fmt(q.pnus.length) + "곳"));
+    });
+    var tag = function () { return last.label.replace(/[^\w가-힣]+/g, "_").replace(/^_|_$/g, ""); };
+    var top = function () { return [PRE_REF, "기준일 " + last.base, last.label, "노후 연한 " + Prescreen.ORD, "산정식·배점 " + Prescreen.FORM]; };
+    document.getElementById("btn-csv").onclick = function () {
+      var rows = top().slice(1).map(function (t) { return [t]; });
+      rows.push([]);
+      rows.push(["구분", "산정식", "산정값", "배점", "근거"]);
+      last.items.forEach(function (it) { rows.push([it.name, it.formula, preVal(it), preScore(it), it.detail || ""]); });
+      rows.push(["계산한 항목 소계", "주민동의·도로·사업시급성 제외, 합계 점수 없음", "", last.subtotal, ""]);
+      if (last.blocked) rows.push(["입안 불가 구간", "노후도(동수) 60% 미만"]);
+      rows.push([]);
+      rows.push(["번호", "주소", "용도", "구조", "사용승인일", "연면적(㎡, 지하 제외)", "연면적 출처", "노후 여부", "적용 연한", "미상 사유"]);
+      last.rows.forEach(function (x, i) { var b = x.b; rows.push([i + 1, b[1], b[4], b[6], preDay(b[7]), x.area.area == null ? "" : x.area.area, x.area.src, x.old.status, x.old.years == null ? "" : x.old.years + "년 (" + x.old.rule + ")", x.old.reason]); });
+      csvDownload("주거정비지수_사전검증_" + tag() + ".csv", [PRE_REF], rows);
+    };
+    document.getElementById("btn-hwpx-w").onclick = function () {
+      var paras = [{ text: "주거정비지수 사전 검증", style: "title" }].concat(top().map(function (t, i) { return { text: t, style: i === 0 ? "head" : "small" }; }));
+      paras.push({ text: "항목별 산정값", style: "head" });
+      last.items.forEach(function (it) { paras.push({ text: it.name + ": " + preVal(it) + " · 배점 " + preScore(it) + (it.detail ? " · " + it.detail : "") }); });
+      paras.push({ text: "계산한 항목 소계 " + last.subtotal + " (주민동의·도로·사업시급성 제외, 합계 점수 없음)" + (last.blocked ? " · 입안 불가 구간 (노후도 동수 60% 미만)" : "") });
+      paras.push({ text: "근거 건물 " + last.rows.length + "동 (주소 · 용도 · 구조 · 사용승인일 · 연면적 · 노후 여부 · 적용 연한)", style: "head" });
+      last.rows.forEach(function (x, i) { var b = x.b; paras.push({ text: (i + 1) + ". " + b[1] + " · " + (b[4] || "-") + " · " + (b[6] || "-") + " · " + preDay(b[7]) + " · " + (x.area.area == null ? "-" : x.area.area + "㎡") + " · " + x.old.status + (x.old.reason ? " (" + x.old.reason + ")" : "") + " · " + (x.old.rule || "-") }); });
+      hwpxButton(this, paras, "주거정비지수 사전 검증", "주거정비지수_사전검증_" + tag() + ".hwpx");
     };
   }
 
@@ -661,8 +791,13 @@
   }
 
   function renderWork(w) {
-    var V = { zones: zonesHtml, lookup: lookupHtml, history: historyHtml, mismatch: mismatchHtml, safety: safetyHtml, regna: regnaHtml, permits: permitsHtml };
-    var B = { lookup: bindLookup, mismatch: bindMismatch, safety: bindSafety, regna: bindRegna };
+    var V = { zones: zonesHtml, lookup: lookupHtml, history: historyHtml, mismatch: mismatchHtml, prescreen: prescreenHtml, safety: safetyHtml, regna: regnaHtml, permits: permitsHtml };
+    var B = { lookup: bindLookup, mismatch: bindMismatch, prescreen: bindPrescreen, safety: bindSafety, regna: bindRegna };
+    if ((w === "prescreen" || w === "safety") && !D.pre) {
+      $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail"><p class="note">건축물대장 자료를 읽는 중…</p></section></div>';
+      getJSON("data/namgu/prescreen.json").then(function (r) { D.pre = r; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
+      return;
+    }
     $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail">' + V[w]() + "</section></div>";
     if (B[w]) B[w]();
   }

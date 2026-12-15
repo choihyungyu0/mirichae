@@ -1,0 +1,255 @@
+{
+ "base_date": "2026-12-16",
+ "zones": [
+  {
+   "name": "서봉덕 재개발구역",
+   "no": "10-19",
+   "parcels": 184,
+   "summary": {
+    "area_m2": 28421.2,
+    "main": 0,
+    "atch": 0,
+    "old": 0,
+    "unknown": 0,
+    "old30": 0,
+    "unknown30": 0,
+    "old_cnt_pct": null,
+    "old_cnt_range": [
+     null,
+     null
+    ],
+    "old_cnt_score": null,
+    "blocked": false,
+    "old_area_pct": null,
+    "old_area_score": null,
+    "area_score": 8,
+    "density": 0,
+    "density_score": 0,
+    "ho": 0,
+    "newb_pct": null,
+    "newb_score": null,
+    "subtotal": 8
+   },
+   "status": {
+    "main": 0,
+    "struct": {
+     "철근·철골콘크리트 또는 강구조": 0,
+     "조적조": 0,
+     "목조": 0,
+     "기타 구조": 0,
+     "미상": 0
+    },
+    "age": {
+     "10년 미만": 0,
+     "10~19년": 0,
+     "20~29년": 0,
+     "30~39년": 0,
+     "40년 이상": 0,
+     "미상": 0
+    },
+    "hhld": 0,
+    "small_old": 0
+   }
+  },
+  {
+   "name": "대명6동 44구역 재건축구역",
+   "no": "10-44",
+   "parcels": 81,
+   "summary": {
+    "area_m2": 34570.6,
+    "main": 72,
+    "atch": 0,
+    "old": 64,
+    "unknown": 0,
+    "old30": 64,
+    "unknown30": 0,
+    "old_cnt_pct": 88.88888888888889,
+    "old_cnt_range": [
+     88.88888888888889,
+     88.88888888888889
+    ],
+    "old_cnt_score": 40,
+    "blocked": false,
+    "old_area_pct": 94.56370195877446,
+    "old_area_score": 10,
+    "area_score": 10,
+    "density": 151.86314382741406,
+    "density_score": 5,
+    "ho": 525,
+    "newb_pct": 0,
+    "newb_score": 0,
+    "subtotal": 65
+   },
+   "status": {
+    "main": 72,
+    "struct": {
+     "철근·철골콘크리트 또는 강구조": 31,
+     "조적조": 41,
+     "목조": 0,
+     "기타 구조": 0,
+     "미상": 0
+    },
+    "age": {
+     "10년 미만": 0,
+     "10~19년": 1,
+     "20~29년": 7,
+     "30~39년": 21,
+     "40년 이상": 43,
+     "미상": 0
+    },
+    "hhld": 466,
+    "small_old": 52
+   }
+  },
+  {
+   "name": "대명3동 뉴타운 재개발구역",
+   "no": "10-01",
+   "parcels": 616,
+   "summary": {
+    "area_m2": 91548.6,
+    "main": 6,
+    "atch": 0,
+    "old": 5,
+    "unknown": 0,
+    "old30": 5,
+    "unknown30": 0,
+    "old_cnt_pct": 83.33333333333334,
+    "old_cnt_range": [
+     83.33333333333334,
+     83.33333333333334
+    ],
+    "old_cnt_score": 40,
+    "blocked": false,
+    "old_area_pct": 96.34968799106844,
+    "old_area_score": 10,
+    "area_score": 10,
+    "density": 0.6553895963455475,
+    "density_score": 0,
+    "ho": 6,
+    "newb_pct": 0,
+    "newb_score": 0,
+    "subtotal": 60
+   },
+   "status": {
+    "main": 6,
+    "struct": {
+     "철근·철골콘크리트 또는 강구조": 1,
+     "조적조": 4,
+     "목조": 1,
+     "기타 구조": 0,
+     "미상": 0
+    },
+    "age": {
+     "10년 미만": 0,
+     "10~19년": 1,
+     "20~29년": 0,
+     "30~39년": 1,
+     "40년 이상": 4,
+     "미상": 0
+    },
+    "hhld": 0,
+    "small_old": 5
+   }
+  },
+  {
+   "name": "대명2동 명덕지구 재개발구역",
+   "no": "10-05",
+   "parcels": 698,
+   "summary": {
+    "area_m2": 81024.1,
+    "main": 22,
+    "atch": 0,
+    "old": 16,
+    "unknown": 0,
+    "old30": 16,
+    "unknown30": 0,
+    "old_cnt_pct": 72.72727272727273,
+    "old_cnt_range": [
+     72.72727272727273,
+     72.72727272727273
+    ],
+    "old_cnt_score": 30,
+    "blocked": false,
+    "old_area_pct": 67.99265056802959,
+    "old_area_score": 4,
+    "area_score": 10,
+    "density": 2.7152415145617166,
+    "density_score": 0,
+    "ho": 22,
+    "newb_pct": 0,
+    "newb_score": 0,
+    "subtotal": 44
+   },
+   "status": {
+    "main": 22,
+    "struct": {
+     "철근·철골콘크리트 또는 강구조": 15,
+     "조적조": 3,
+     "목조": 4,
+     "기타 구조": 0,
+     "미상": 0
+    },
+    "age": {
+     "10년 미만": 0,
+     "10~19년": 1,
+     "20~29년": 5,
+     "30~39년": 5,
+     "40년 이상": 11,
+     "미상": 0
+    },
+    "hhld": 0,
+    "small_old": 12
+   }
+  },
+  {
+   "name": "대명4동 재개발구역",
+   "no": "10-36",
+   "parcels": 1123,
+   "summary": {
+    "area_m2": 254263.2,
+    "main": 970,
+    "atch": 1,
+    "old": 899,
+    "unknown": 11,
+    "old30": 882,
+    "unknown30": 11,
+    "old_cnt_pct": 93.74348279457769,
+    "old_cnt_range": [
+     92.68041237113403,
+     93.81443298969072
+    ],
+    "old_cnt_score": 40,
+    "blocked": false,
+    "old_area_pct": 83.64066976306091,
+    "old_area_score": 10,
+    "area_score": 10,
+    "density": 40.666521934751074,
+    "density_score": 0,
+    "ho": 1034,
+    "newb_pct": 2.815432742440042,
+    "newb_score": 0,
+    "subtotal": 60
+   },
+   "status": {
+    "main": 970,
+    "struct": {
+     "철근·철골콘크리트 또는 강구조": 109,
+     "조적조": 842,
+     "목조": 19,
+     "기타 구조": 0,
+     "미상": 0
+    },
+    "age": {
+     "10년 미만": 20,
+     "10~19년": 22,
+     "20~29년": 35,
+     "30~39년": 346,
+     "40년 이상": 536,
+     "미상": 11
+    },
+    "hhld": 105,
+    "small_old": 870
+   }
+  }
+ ]
+}
