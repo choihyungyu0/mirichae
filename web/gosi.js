@@ -209,6 +209,7 @@
     ["prescreen", "주거정비지수 사전 검증", "주거정비팀"],
     ["safety", "건축안전팀 구역별 현황", "건축안전팀"],
     ["regna", "구역 내 대장 미결합 건물", "건축행정팀"],
+    ["candidates", "요건 충족 후보 묶음 (내부 검토용)", "주거정비팀"],
     ["permits", "공개 인허가 자료 점검", "공통"],
   ];
   var LAW = {
@@ -223,7 +224,7 @@
   function stageOf(z) { return (z.stage_final && z.stage_final.value) || z.stage || "확인 필요"; }
   function stageSrc(z) { var f = z.stage_final; return f ? f.source + (f.evidence ? " 「" + f.evidence + "」" : "") + (f.ledger && f.ledger !== f.value ? " · 국토부 자료는 " + f.ledger : "") + (f.partial ? " · " + f.partial.no + " 「" + f.partial.evidence + "」" : "") : ""; }
   function currentWork() {
-    var m = location.search.match(/[?&]work=(zones|lookup|history|mismatch|prescreen|notice|safety|regna|permits)/);
+    var m = location.search.match(/[?&]work=(zones|lookup|history|mismatch|prescreen|notice|safety|regna|candidates|permits)/);
     return m ? (m[1] === "notice" ? "safety" : m[1]) : "";
   }
   function qget(k) { return new URLSearchParams(location.search).get(k) || ""; }
@@ -239,6 +240,7 @@
       history: fmt(sumZ(function (z) { return z.history.length; })) + "건",
       mismatch: fmt(sumZ(function (z) { return checkList(z).length; })) + "필지",
       prescreen: "구역·지번 입력",
+      candidates: "내부 검토용",
       safety: fmt(O.zones.length) + "구역",
       regna: fmt(sumZ(function (z) { return z.bldgs.filter(isNA).length; })) + "동",
       permits: pm && pm.available ? fmt(sumZ(function (z) { return (O.permits[z.name] || {}).count || 0; })) + "건" : "자료 없음",
@@ -827,6 +829,50 @@
   }
 
   // 4. 건축행정팀: 구역 내 대장 미결합 건물 (REG_NA)
+  // E. 요건 충족 후보 묶음 (collect/build_candidates.py). 내부 검토용, 공개 금지. 지도는 블록 단위로만 그린다 (필지 도형 없음)
+  var CAND_NOTE = "내부 검토용, 공개 금지";
+  function candMap(C, gsel) {
+    var bs = C.blocks, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    function each(g, f) { (g.type === "Polygon" ? [g.coordinates] : g.coordinates).forEach(function (poly) { poly.forEach(function (ring) { f(ring); }); }); }
+    var show = gsel ? bs.filter(function (b) { return gsel.blocks.indexOf(b.id) >= 0; }) : bs;
+    show.forEach(function (b) { each(b.geom, function (r) { r.forEach(function (c) { if (c[0] < x0) x0 = c[0]; if (c[0] > x1) x1 = c[0]; if (c[1] < y0) y0 = c[1]; if (c[1] > y1) y1 = c[1]; }); }); });
+    var pad = gsel ? 0.002 : 0, W = 720, kx = Math.cos(35.84 * Math.PI / 180);
+    x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    var sc = W / ((x1 - x0) * kx), H = Math.round((y1 - y0) * sc);
+    function path(g) { var d = ""; each(g, function (r) { d += r.map(function (c, i) { return (i ? "L" : "M") + ((c[0] - x0) * kx * sc).toFixed(1) + " " + ((y1 - c[1]) * sc).toFixed(1); }).join("") + "Z"; }); return d; }
+    return '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="블록 단위 후보 묶음 지도" style="width:100%;max-width:' + W + 'px;height:auto;background:#fafaf7;border:1px solid var(--line, #ddd)">' +
+      bs.filter(function (b) { return !gsel || gsel.blocks.indexOf(b.id) >= 0 || true; }).map(function (b) {
+        var on = gsel ? gsel.id === b.g : b.g > 0, fill = b.ex ? "#cfcfcf" : on ? "#c27a12" : b.g > 0 ? "#e9c98f" : "#ffffff";
+        return '<path d="' + path(b.geom) + '" fill="' + fill + '" stroke="#999" stroke-width="0.4"><title>' + esc((b.ex ? "기존 정비구역과 겹침 · " : b.g ? "묶음 " + b.g + " · " : "") + b.dong + " 블록 · " + fmt(b.area) + "㎡ · 주건축물 " + b.bldg + "동") + "</title></path>";
+      }).join("") + "</svg>" +
+      '<p class="note">색: 진한 주황 = ' + (gsel ? "고른 묶음" : "후보 묶음 블록") + (gsel ? ", 연한 주황 = 다른 묶음" : "") + ", 회색 = 기존 정비구역과 겹쳐 뺀 블록, 흰색 = 요건 미달 블록. 필지 단위로는 그리지 않습니다.</p>";
+  }
+  function candHtml() {
+    var C = D.cand, gid = +qget("g") || 0, gsel = C.groups.filter(function (g) { return g.id === gid; })[0];
+    var dongs = Object.keys(C.by_dong).map(function (k) { return k + " " + fmt(C.by_dong[k]); }).join(" · ");
+    var h = workHead("candidates", [["표시", "<b>" + CAND_NOTE + "</b>"], ["건축물대장 기준일", esc(dt(C.base_date))], ["요건", "노후도(동수) " + C.rule.line_pct + "% 이상, 면적 " + fmt(C.rule.min_area_m2) + "㎡ 이상 (조례 제3조 제2항 연한, 미상 제외)"],
+        ["블록", esc(C.rule.block) + " · 이웃 블록은 같은 도로에 맞닿고 중심이 " + C.rule.near_m + "m 안"], ["제외", esc(C.rule.exclude) + (C.rep_missing.length ? " · 대표 지번을 못 찾은 " + C.rep_missing.length + "곳은 빼지 못함: " + esc(C.rep_missing.join(", ")) : "")]],
+      '<button class="btn ghost" type="button" id="btn-cand-csv">묶음 목록 CSV</button>',
+      [["후보 묶음", fmt(C.groups.length) + "<i>곳</i>", dongs], ["블록", fmt(C.blocks_total) + "<i>개</i>", "필지 인접 그래프"], ["제외 블록", fmt(C.blocks_excluded) + "<i>개</i>", "기존 정비구역과 겹침"]]);
+    h += '<div class="g-body"><div id="tab-panel"><div class="callout"><b>' + CAND_NOTE + '</b><p>담당자 검토용 탐색 결과입니다. 주민 화면과 공개 자료에 쓰지 않습니다. 지정 가능 여부를 판정하지 않으며, 블록을 붙이는 순서(노후도가 가장 높아지는 이웃부터)에 따라 묶음이 달라질 수 있습니다.</p></div>' +
+      '<form class="toolbar" id="cd-form"><label>묶음 <select id="cd-g"><option value="">전체 지도</option>' + C.groups.map(function (g) {
+        return '<option value="' + g.id + '"' + (g === gsel ? " selected" : "") + ">묶음 " + g.id + " · " + esc(g.dong) + " · " + g.pct + "% · " + fmt(g.area) + "㎡</option>";
+      }).join("") + "</select></label></form>" + candMap(C, gsel) +
+      '<div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th class="num">묶음</th><th>동</th><th class="num">블록</th><th class="num">면적(㎡)</th><th class="num">노후도(동수)</th><th class="num">노후 / 판정</th><th class="num">주건축물</th></tr></thead><tbody>' +
+      C.groups.map(function (g) {
+        return '<tr><td class="num"><a href="?work=candidates&g=' + g.id + '">' + g.id + "</a></td><td>" + esc(g.dong) + '</td><td class="num">' + g.blocks.length + '</td><td class="num">' + fmt(g.area) + '</td><td class="num">' + g.pct + '%</td><td class="num">' + fmt(g.old) + " / " + fmt(g.known) + '</td><td class="num">' + fmt(g.bldg) + "</td></tr>";
+      }).join("") + "</tbody></table></div></div></div>";
+    return h;
+  }
+  function bindCand() {
+    var sel = document.getElementById("cd-g");
+    if (sel) sel.addEventListener("change", function () { history.replaceState(null, "", "?work=candidates" + (sel.value ? "&g=" + sel.value : "")); render(); });
+    var b = document.getElementById("btn-cand-csv");
+    if (b) b.onclick = function () {
+      csvDownload("요건충족_후보묶음_내부검토용.csv", ["표시", "묶음", "동", "블록 수", "면적(㎡)", "노후도(동수)", "노후", "판정", "주건축물"],
+        D.cand.groups.map(function (g) { return [CAND_NOTE, g.id, g.dong, g.blocks.length, g.area, g.pct, g.old, g.known, g.bldg]; }));
+    };
+  }
   function regnaHtml() {
     var O = D.off, z = zoneByName(qget("z")), zs = z ? [z] : O.zones;
     var all = []; zs.forEach(function (x) { x.bldgs.filter(isNA).forEach(function (b) { all.push({ z: x, b: b }); }); });
@@ -885,8 +931,13 @@
   }
 
   function renderWork(w) {
-    var V = { zones: zonesHtml, lookup: lookupHtml, history: historyHtml, mismatch: mismatchHtml, prescreen: prescreenHtml, safety: safetyHtml, regna: regnaHtml, permits: permitsHtml };
-    var B = { lookup: bindLookup, mismatch: bindMismatch, prescreen: bindPrescreen, safety: bindSafety, regna: bindRegna };
+    var V = { zones: zonesHtml, lookup: lookupHtml, history: historyHtml, mismatch: mismatchHtml, prescreen: prescreenHtml, safety: safetyHtml, regna: regnaHtml, candidates: candHtml, permits: permitsHtml };
+    var B = { lookup: bindLookup, mismatch: bindMismatch, prescreen: bindPrescreen, safety: bindSafety, regna: bindRegna, candidates: bindCand };
+    if (w === "candidates" && !D.cand) {
+      $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail"><p class="note">블록 자료를 읽는 중…</p></section></div>';
+      getJSON("data/namgu/candidates.json").then(function (r) { D.cand = r; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
+      return;
+    }
     if ((w === "prescreen" || w === "safety") && (!D.pre || (w === "prescreen" && (!D.bnd || !D.pred)))) {
       $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail"><p class="note">건축물대장 자료를 읽는 중…</p></section></div>';
       Promise.all([D.pre || getJSON("data/namgu/prescreen.json"), w === "prescreen" ? D.bnd || getJSON("data/namgu/boundary.json") : null, w === "prescreen" ? D.pred || getJSON("data/namgu/old_pred.json") : null]).then(function (r) { D.pre = r[0]; if (r[1]) D.bnd = r[1]; if (r[2]) D.pred = r[2]; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
