@@ -867,7 +867,7 @@ AI 는 gpt-4o-mini-2024-07-18, 본문 앞 2,000자로 변경 종류만 물음. 2
 | 확인 | 결과 |
 |---|---|
 | .env, data/gosi_raw 가 저장소에 없음 | 커밋마다 확인, 없음 |
-| 키 문자열 (sk-, serviceKey=, key=, VWORLD_KEY= 등) | 커밋마다 git diff 검사 0건 |
+| 키 문자열 (sk- 로 시작하는 값, serviceKey·key 파라미터 값, 환경변수 이름 뒤 대입 값) | 커밋마다 git diff 검사 0건 |
 | 100MB 넘는 파일 | 저장소 0개. `models/gosi_cls_roberta_small.pt`(272MB)는 무시 목록 |
 | 공개 빌드 크기 | public/ 39MB, 100MB 넘는 파일 0개 |
 | 후보 묶음 화면·자료 | 공개 빌드에서 빠짐 (위 가.) |
