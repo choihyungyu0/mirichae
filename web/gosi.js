@@ -229,7 +229,7 @@
     mismatch: "토지이용규제 기본법 제8조 제9항",
     history: "토지이용규제 기본법 제8조 제9항",
     lookup: "도시 및 주거환경정비법 제19조",
-    prescreen: "대구광역시 도시 및 주거환경정비 조례 제3조 제2항",
+    prescreen: "대구광역시 도시 및 주거환경정비 조례(제6552호, 2026.10.30) 제3조 제2항",
   };
   var REF = "참고 자료, 확정은 담당자";
   var ART19 = "정비구역에서 건축물의 건축, 공작물의 설치, 토지의 형질변경, 토석의 채취, 토지분할, 물건을 쌓아 놓는 행위 등을 하려면 시장·군수등의 허가를 받아야 하며, 허가받은 사항을 변경할 때도 같습니다(도시 및 주거환경정비법 제19조 제1항). 허가가 필요한 행위의 세부와 예외는 같은 법 시행령과 원문으로 확인해 주세요.";
@@ -781,7 +781,7 @@
           '<textarea id="ps-list" rows="7" aria-label="지번 목록" placeholder="대명동 2301-2&#10;봉덕동 536-3&#10;1097-1" style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line-2);border-radius:var(--r-md);box-sizing:border-box"></textarea>' +
           '<div class="toolbar" style="margin-top:8px"><button class="btn" type="submit">계산</button></div></form><div id="ps-lines"></div>') +
       '<div id="ps-out"></div><p class="note">입력한 지번은 저장하거나 보내지 않습니다. 계산은 이 화면 안에서 공개 자료로 합니다.</p></div>' +
-      asideRef([["노후 연한", "조례 제3조 제2항"], ["공동주택", "1994년 이후 30년, 1985~1993년 21년+(준공연도-1985), 1984년 이전 20년"], ["그 외", "철근콘크리트·철골콘크리트·강구조 30년, 그 밖의 구조 20년"],
+      asideRef([["노후 연한", "조례(제6552호, 2026.10.30) 제3조 제2항"], ["공동주택", "1994년 이후 30년, 1985~1993년 21년+(준공연도-1985), 1984년 이전 20년"], ["그 외", "철근콘크리트·철골콘크리트·강구조 30년, 그 밖의 구조 20년"],
         ["미상", "구조·사용승인일 없음, 따로 셈"], ["추정값", "쓰지 않음"]]) + "</div>";
     return h;
   }
@@ -868,7 +868,7 @@
   function candHtml() {
     var C = D.cand, gid = +qget("g") || 0, gsel = C.groups.filter(function (g) { return g.id === gid; })[0];
     var dongs = Object.keys(C.by_dong).map(function (k) { return k + " " + fmt(C.by_dong[k]); }).join(" · ");
-    var h = workHead("candidates", [["표시", "<b>" + CAND_NOTE + "</b>"], ["건축물대장 기준일", esc(dt(C.base_date))], ["요건", "노후도(동수) " + C.rule.line_pct + "% 이상, 면적 " + fmt(C.rule.min_area_m2) + "㎡ 이상 (조례 제3조 제2항 연한, 미상 제외)"],
+    var h = workHead("candidates", [["표시", "<b>" + CAND_NOTE + "</b>"], ["건축물대장 기준일", esc(dt(C.base_date))], ["요건", "노후도(동수) " + C.rule.line_pct + "% 이상, 면적 " + fmt(C.rule.min_area_m2) + "㎡ 이상 (조례(제6552호, 2026.10.30) 제3조 제2항 연한, 미상 제외)"],
         ["블록", esc(C.rule.block) + " · 이웃 블록은 같은 도로에 맞닿고 중심이 " + C.rule.near_m + "m 안"], ["제외", esc(C.rule.exclude) + (C.rep_missing.length ? " · 대표 지번을 못 찾은 " + C.rep_missing.length + "곳은 빼지 못함: " + esc(C.rep_missing.join(", ")) : "")]],
       '<button class="btn ghost" type="button" id="btn-cand-csv">묶음 목록 CSV</button>',
       [["후보 묶음", fmt(C.groups.length) + "<i>곳</i>", dongs], ["블록", fmt(C.blocks_total) + "<i>개</i>", "필지 인접 그래프"], ["제외 블록", fmt(C.blocks_excluded) + "<i>개</i>", "기존 정비구역과 겹침"]]);
