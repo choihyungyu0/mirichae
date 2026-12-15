@@ -99,7 +99,33 @@ function build() {
   const order = (a, b) => (a.dong < b.dong ? -1 : a.dong > b.dong ? 1 : jibunKey(a.jibun) - jibunKey(b.jibun));
   zones.forEach((z) => { z.attr_only.sort(order); z.shape_only.sort(order); z.buildings.sort(order); });
   const sum = (f) => zones.reduce((s, z) => s + f(z), 0);
+
+  // ---- 팀별 보기 자료
+  const L = readJson(path.join(OUT, "zones_ledger.json"));
+  const gosiArr = readJson(path.join(OUT, "gosi.json"));
+  const judgedNo = new Set(zones.map((z) => z.no));
+  const zonesAll = L.zones.map((z) => ({ no: z.no, kind: z.kind, name: z.name, dong: z.dong, jibun: z.jibun, households: z.households || null,
+    stage: z.stage || "", gosi: z.gosi.length, judged: judgedNo.has(z.no),
+    zone: judgedNo.has(z.no) ? zones.find((x) => x.no === z.no).name : "" }));
+  zones.forEach((z) => {
+    z.history = history(z, ledger[z.no].gosi.map((g) => gosi[g.id]).filter(Boolean));
+    const des = z.history.filter((h) => h.type === "지정" && h.date).map((h) => h.date).sort()[0];
+    z.designated = des || "";
+  });
+  const zoneOfPnu = {};
+  uniqueRows(rows).forEach((r) => { (zoneOfPnu[r.pnu] = zoneOfPnu[r.pnu] || []).push({ zone: r.pilot_zone, judge: r.shape_hit === "True" && r.attr_hit === "True" ? "대상" : "확인 필요", jibun: r.jibun }); });
+  buildingRows(zones, zoneOfPnu);
+  const permits = permitRows(zones, zoneOfPnu);
   return {
+    base_date: readJson(path.join(OUT, "meta.json")).base_date,
+    sources: {
+      zones_csv: { file: "data/extra/대구광역시 남구_재건축재개발현황_20260712.csv", rows: L.total, url: "https://www.data.go.kr/data/3072395/fileData.do" },
+      struct: { file: "data/zone_struct.csv", service: "BldRgstHubService/getBrTitleInfo", fetched: "2026-12-15" },
+      demolition: { file: "data/extra_demolition_남구.json", fetched: readJson(path.join(DATA, "extra_demolition_남구.json")).fetched },
+      permits: permits.meta,
+    },
+    zones_all: zonesAll,
+    permits: permits.byZone,
     generated_from: ["data/gosi_judge.csv", "data/gosi_mismatch.csv", "web/data/namgu/buildings.min.json", "web/data/namgu/zones_ledger.json", "web/data/namgu/gosi.json"],
     min_overlap: MIN_OVERLAP,
     ledger_total: readJson(path.join(OUT, "zones_ledger.json")).total,
@@ -107,6 +133,113 @@ function build() {
     totals: { zones: zones.length, parcels: sum((z) => z.parcels), attr_only: sum((z) => z.attr_only.length), shape_only: sum((z) => z.shape_only.length),
       unqueried: sum((z) => z.unqueried), bldg_rows: sum((z) => z.buildings.length), buildings: sum((z) => z.bldg_total) },
   };
+}
+
+function uniqueRows(rows) {
+  const seen = new Set();
+  return rows.filter((r) => { const k = r.pilot_zone + "|" + r.pnu; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
+// ---- 고시 연혁: 고시 본문(토지이음)에 적힌 앞선 고시번호·날짜 + 구역에 연결된 고시 자체
+const CITE = /대구광역시\s*(남구\s*)?고시\s*제\s*(\d{4})\s*-\s*(\d+)\s*호\s*(?:\(\s*(\d{4})\s*\.\s*(\d{1,2})\s*\.\s*(\d{1,2})\s*\.?\s*\))?/g;
+function noKey(ng, y, n) { return (ng ? "남구 " : "") + y + "-" + Number(n); }
+function noLabel(ng, y, n) { return "대구광역시 " + (ng ? "남구 " : "") + "고시 제" + y + "-" + Number(n) + "호"; }
+function eventType(seg) {
+  if (/정정/.test(seg)) return "정정";
+  if (/해제/.test(seg)) return "해제·연장";
+  if (/변경/.test(seg)) return "변경";
+  if (/지정|결정/.test(seg)) return "지정";
+  return "";
+}
+function citations(text, selfKey) {
+  const out = [];
+  const ms = [...String(text || "").matchAll(CITE)];
+  ms.forEach((m, i) => {
+    const key = noKey(m[1], m[2], m[3]);
+    if (key === selfKey) return;
+    const end = i + 1 < ms.length ? ms[i + 1].index : m.index + m[0].length + 60;
+    const seg = text.slice(m.index + m[0].length, Math.min(end, m.index + m[0].length + 60));
+    out.push({ key, no: noLabel(m[1], m[2], m[3]), date: m[4] ? m[4] + "-" + String(m[5]).padStart(2, "0") + "-" + String(m[6]).padStart(2, "0") : "",
+      seg, evidence: text.slice(m.index, m.index + m[0].length + Math.min(seg.length, 40)).replace(/\s+/g, " ").trim() });
+  });
+  // 「제A호(날짜), 제B호(날짜)로 변경지정」처럼 뒤 고시와 동사를 나눠 쓰면 뒤 것의 종류를 따른다
+  for (let i = out.length - 1; i >= 0; i--) {
+    const t = /^[\s,，]*$/.test(out[i].seg.split(/대구광역시/)[0]) && i + 1 < out.length ? out[i + 1].type : eventType(out[i].seg.split(/고시(?!\s*제)/)[0] + "고시");
+    out[i].type = t || "";
+  }
+  return out;
+}
+function history(z, gosiItems) {
+  const ev = {};
+  gosiItems.forEach((g) => {
+    const m = g.no.match(/(남구\s*)?고시\s*제(\d{4})-(\d+)호/);
+    const self = m ? noKey(m[1], m[2], m[3]) : "";
+    const body = (g.body && g.body.text) || "";
+    citations(body, self).forEach((c) => {
+      if (!ev[c.key]) ev[c.key] = { no: c.no, date: c.date, type: c.type, from: g.no, evidence: c.evidence, cited: true };
+      else if (!ev[c.key].date && c.date) ev[c.key].date = c.date;
+    });
+    ev[self] = { no: g.no, date: g.date, type: g.change, from: "고시 목록 (토지이음)", evidence: g.title, cited: false, id: g.id };
+  });
+  return Object.values(ev).sort((a, b) => (a.date || "9999") < (b.date || "9999") ? -1 : (a.date || "9999") > (b.date || "9999") ? 1 : 0);
+}
+
+// ---- 건물 목록 (건축안전팀·건축행정팀): 구역 필지 위 건물 하나하나
+function buildingRows(zones, zoneOfPnu) {
+  const bcsv = readCsv(path.join(DATA, "buildings_남구.csv"));
+  const struct = {};
+  readCsv(path.join(DATA, "zone_struct.csv")).forEach((r) => { (struct[r.pnu] = struct[r.pnu] || []).push(r); });
+  const demol = {};
+  const dj = readJson(path.join(DATA, "extra_demolition_남구.json"));
+  dj.items.forEach((x) => {
+    const p = String(x.sigunguCd) + String(x.bjdongCd) + String(Number(x.platGbCd || 0) + 1) + String(x.bun).trim().padStart(4, "0") + String(x.ji).trim().padStart(4, "0");
+    const day = [x.demolExtngDay, x.demolEndDay, x.demolStrtDay].map((v) => String(v || "").trim()).find((v) => /^\d{8}$/.test(v)) || "";
+    (demol[p] = demol[p] || []).push({ gb: String(x.demolExtngGbCdNm || "").trim(), day, use: String(x.mainPurpsCdNm || "").trim(), area: x.totArea });
+  });
+  const near = (a, b) => a !== "" && b !== "" && Math.abs(Number(a) - Number(b)) < 0.01;
+  zones.forEach((z) => { z.bldgs = []; z.demol = {}; });
+  const zi = Object.fromEntries(zones.map((z) => [z.name, z]));
+  bcsv.forEach((b) => {
+    (zoneOfPnu[b.pnu] || []).forEach((hit) => {
+      const z = zi[hit.zone];
+      const rs = struct[b.pnu] || [];
+      let st = "", note = "";
+      if (b.match === "1:1" || b.match === "층수대응") {
+        const r = rs.find((x) => near(x.totarea, b.totarea) && String(Number(x.grnd_flr)) === String(Number(b.grnd_flr))) || (rs.length === 1 ? rs[0] : null);
+        if (r) st = r.strct_nm; else note = "대장 대조 안 됨";
+      } else if (b.match === "주건축물") {
+        const r = rs.slice().sort((a, c) => Number(c.totarea || 0) - Number(a.totarea || 0))[0];
+        if (r) { st = r.strct_nm; note = "필지 대표값"; }
+      }
+      const dong = EMD[b.pnu.slice(0, 10)];
+      if (demol[b.pnu]) z.demol[b.pnu] = demol[b.pnu];
+      z.bldgs.push({ id: b.id, addr: "대구광역시 남구 " + dong + " " + hit.jibun, dong, jibun: hit.jibun, pnu: b.pnu,
+        use: b.main_purps_cd ? Judge.useName(b.main_purps_cd) : "", year: /^\d{4}/.test(b.useapr_day) ? b.useapr_day.slice(0, 4) : "",
+        struct: st, struct_note: note, reg: b.reg_flag || "", judge: hit.judge, demol: demol[b.pnu] ? demol[b.pnu].length : 0 });
+    });
+  });
+  const ord = (a, c) => (a.dong < c.dong ? -1 : a.dong > c.dong ? 1 : jibunKey(a.jibun) - jibunKey(c.jibun) || (a.id < c.id ? -1 : 1));
+  zones.forEach((z) => z.bldgs.sort(ord));
+}
+
+// ---- 공개 인허가 (최근 2년 허가일): 판정한 구역 필지 안의 건
+function permitRows(zones, zoneOfPnu) {
+  const p = path.join(DATA, "zone_permits.json");
+  if (!fs.existsSync(p)) return { meta: { available: false, reason: "data/zone_permits.json 없음" }, byZone: {} };
+  const d = readJson(p);
+  const start = d.start;
+  const recent = d.items.filter((x) => x.arch_pms_day && x.arch_pms_day >= start);
+  const byZone = {};
+  zones.forEach((z) => {
+    const list = recent.filter((x) => (zoneOfPnu[x.pnu] || []).some((h) => h.zone === z.name)).map((x) => {
+      const h = zoneOfPnu[x.pnu].find((v) => v.zone === z.name);
+      return { addr: x.plat_plc.replace(/번지$/, ""), jibun: h.jibun, judge: h.judge, gb: x.arch_gb || "구분 없음", day: x.arch_pms_day, use: x.main_purps,
+        area: x.totarea, after: !!(z.designated && x.arch_pms_day >= z.designated.replace(/-/g, "")) };
+    }).sort((a, b) => (a.day < b.day ? 1 : -1));
+    byZone[z.name] = { count: list.length, after: list.filter((x) => x.after).length, items: list };
+  });
+  return { meta: { available: true, service: d.service + "/" + d.operation, fetched: d.fetched, start, end: d.end, received: d.count,
+    complete: d.complete, recent: recent.length, calls: d.calls, note: "생성일 기준으로 받은 뒤 허가일(archPmsDay)이 기간 안인 건만 셈" }, byZone };
 }
 
 if (require.main === module) {
@@ -117,6 +250,14 @@ if (require.main === module) {
   o.zones.forEach((z) => console.log(`| ${z.name} | ${z.parcels} | ${z.both} | ${z.attr_only.length} | ${z.shape_only.length} | ${z.unqueried} | ${z.buildings.length} | ${z.bldg_total} | ${z.gosi[0].no} | ${z.gosi[0].change} | ${z.stage} |`));
   const t = o.totals;
   console.log(`| 합계 | ${t.parcels} | | ${t.attr_only} | ${t.shape_only} | ${t.unqueried} | ${t.bldg_rows} | ${t.buildings} | | | |`);
+  console.log("\n구역 전체 " + o.zones_all.length + "곳 · 판정 마침 " + o.zones_all.filter((z) => z.judged).length + " · 아직 " + o.zones_all.filter((z) => !z.judged).length);
+  console.log("| 구역 | 지정일(원문) | 연혁 | 건물 | 구조 있음 | 필지 대표값 | 대장 대조 안 됨 | 철거·멸실 이력 필지 위 건물 | 대장 미결합(REG_NA) | 인허가 2년 | 지정일 이후 |");
+  console.log("|---|---|---|---|---|---|---|---|---|---|---|");
+  o.zones.forEach((z) => {
+    const p = o.permits[z.name] || { count: "-", after: "-" };
+    console.log(`| ${z.name} | ${z.designated || "원문에 없음"} | ${z.history.map((h) => (h.date || "날짜 없음") + " " + (h.type || "?")).join(" → ")} | ${z.bldgs.length} | ${z.bldgs.filter((b) => b.struct).length} | ${z.bldgs.filter((b) => b.struct_note === "필지 대표값").length} | ${z.bldgs.filter((b) => b.struct_note === "대장 대조 안 됨").length} | ${z.bldgs.filter((b) => b.demol).length} | ${z.bldgs.filter((b) => b.reg === "REG_NA").length} | ${p.count} | ${p.after} |`);
+  });
+  console.log("인허가:", JSON.stringify(o.sources.permits));
   console.log("저장 web/data/namgu/officer.json " + fs.statSync(path.join(OUT, "officer.json")).size + "바이트");
 }
-module.exports = { build, jibunKey };
+module.exports = { build, jibunKey, citations };

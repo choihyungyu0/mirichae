@@ -91,3 +91,42 @@ def test_human_decisions_applied():
     row = {"변경종류_화면값": "인가", "변경종류_재판독": "실시계획 변경 인가", "변경종류_판정": "애매"}
     assert judge_type(row, "정정", "정정") == ("사람 확정", "사람 확정")
     assert judge_type(row, "정정")[0] == "다름"
+
+def test_team_views_data():
+    """팀별 보기: 구역 전체 42 = CSV 행 수, 판정 5, 연혁은 날짜순, 인허가는 구역 필지 안·기간 안만"""
+    import json as _j
+    L = _j.load(open(os.path.join(ROOT, "web", "data", "namgu", "zones_ledger.json"), encoding="utf-8"))
+    assert len(OFF["zones_all"]) == L["total"] == OFF["sources"]["zones_csv"]["rows"]
+    assert sum(z["judged"] for z in OFF["zones_all"]) == len(OFF["zones"]) == 5
+    assert OFF["base_date"]
+    for z in OFF["zones"]:
+        ds = [h["date"] for h in z["history"] if h["date"]]
+        assert ds == sorted(ds)
+        assert z["designated"] == min(h["date"] for h in z["history"] if h["type"] == "지정" and h["date"])
+        for h in z["history"]:
+            if h["cited"]:
+                g = next(x for x in GOSI if x["no"] == h["from"])
+                assert " ".join(h["evidence"].split()) in " ".join(g["body"]["text"].split())
+        assert len(z["bldgs"]) == z["bldg_total"]
+    pm = OFF["sources"]["permits"]
+    if pm.get("available"):
+        zp = {}
+        for r in uniq_rows():
+            zp.setdefault(r["pilot_zone"], set()).add(r["jibun"])
+        for name, p in OFF["permits"].items():
+            assert p["count"] == len(p["items"])
+            for it in p["items"]:
+                assert it["day"] >= pm["start"] and it["jibun"] in zp[name]
+                assert set(it) <= {"addr", "jibun", "judge", "gb", "day", "use", "area", "after"}
+
+
+def test_history_citation_parse():
+    import subprocess
+    js = ("const m=require('./collect/build_officer.js');"
+          "const t='대구광역시 고시 제2009-42호(2009.03.10.)로 정비구역 지정 고시되고, 대구광역시 고시 제2019-38호(2019.02.28.), "
+          "대구광역시 고시 제2020-42호 (2020.03.02.)로 변경지정 고시된';"
+          "console.log(JSON.stringify(m.citations(t,'').map(c=>[c.no,c.date,c.type])))")
+    out = subprocess.run(["node", "-e", js], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    assert json.loads(out.stdout) == [["대구광역시 고시 제2009-42호", "2009-03-10", "지정"],
+                                      ["대구광역시 고시 제2019-38호", "2019-02-28", "변경"],
+                                      ["대구광역시 고시 제2020-42호", "2020-03-02", "변경"]]
