@@ -27,6 +27,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from zone_analysis import zones, TO_M, MIN_OVERLAP, DATA  # noqa: E402
 
+# 접함 반영(apply_cnflc.py) 전 판정 91필지 기준으로 돌린다
+JUDGE_IN = os.path.join(DATA, "gosi_judge_before_cnflc.csv") if os.path.exists(os.path.join(DATA, "gosi_judge_before_cnflc.csv")) else os.path.join(DATA, "gosi_judge.csv")
+
 for _s in (sys.stdout, sys.stderr):
     if hasattr(_s, "reconfigure"):
         _s.reconfigure(encoding="utf-8")
@@ -73,7 +76,7 @@ def fetch_missing(pnus):
 
 
 def main():
-    rows = list(csv.DictReader(open(os.path.join(DATA, "gosi_judge.csv"), encoding="utf-8-sig")))
+    rows = list(csv.DictReader(open(JUDGE_IN, encoding="utf-8-sig")))
     seen, mism = set(), []
     for r in rows:
         k = (r["pilot_zone"], r["pnu"])

@@ -53,9 +53,14 @@ function jibunKey(j) {
 function build() {
   const rows = readCsv(path.join(DATA, "gosi_judge.csv"));
   const mism = readCsv(path.join(DATA, "gosi_mismatch.csv"));
-  // 불일치 원인 (collect/mismatch_cause.py): (가) 겹침 0% (나) 0~5% (다) 지목 도로·구거·하천 (라) 그 밖
+  // 접함 반영 (collect/apply_cnflc.py): gosi_judge.csv 에 cnflc·group·other_in, 이웃 필지는 zone_neighbors.csv, 이전 판정은 gosi_judge_before_cnflc.csv
+  const neighP = path.join(DATA, "zone_neighbors.csv"), beforeP = path.join(DATA, "gosi_judge_before_cnflc.csv");
+  const neighbors = fs.existsSync(neighP) ? uniqueRows(readCsv(neighP)) : [];
+  const before = fs.existsSync(beforeP) ? uniqueRows(readCsv(beforeP)) : null;
+  // 지목·이전 원인 (collect/mismatch_cause.py, 접함 반영 전 불일치 91필지)
   const causeP = path.join(DATA, "gosi_mismatch_cause.csv");
   const cause = fs.existsSync(causeP) ? Object.fromEntries(readCsv(causeP).map((c) => [c.pilot_zone + "|" + c.pnu, c])) : {};
+  const splitIn = (v) => String(v || "").split(";").filter(Boolean);
   const ledger = Object.fromEntries(readJson(path.join(OUT, "zones_ledger.json")).zones.map((z) => [z.no, z]));
   const gosi = Object.fromEntries(readJson(path.join(OUT, "gosi.json")).map((g) => [g.id, g]));
   const bld = {};
@@ -70,7 +75,8 @@ function build() {
         .map((g) => ({ id: g.id, no: g.no, date: g.date, change: (gosi[g.id] || {}).change || "", status: g.status }));
       zi[name] = zones.length;
       zones.push({ name, no: L.no, kind: L.kind, ledger_name: L.name, stage: L.stage || "", households: L.households || null,
-        shape_date: r.zone_gosi_date, gosi: gl, parcels: 0, both: 0, attr_only: [], shape_only: [], unqueried: 0, buildings: [], bldg_total: 0 });
+        shape_date: r.zone_gosi_date, gosi: gl, parcels: 0, both: 0, attr_only: [], shape_only: [], unqueried: 0, buildings: [], bldg_total: 0,
+        bldg_target: 0, neighbors: [] });
     }
     const z = zones[zi[name]];
     const k = name + "|" + r.pnu;
@@ -80,17 +86,13 @@ function build() {
     const shp = r.shape_hit === "True", att = r.attr_hit === "True" ? true : r.attr_hit === "False" ? false : null;
     const dong = EMD[r.pnu.slice(0, 10)];
     const bs = bld[r.pnu] || [];
-    if (shp && att) z.both++;
+    if (shp && att) { z.both++; z.bldg_target += bs.length; }
     else {
       const m = mism.find((x) => x.pilot_zone === name && x.pnu === r.pnu) || {};
       const rec = { dong, jibun: r.jibun, pnu: r.pnu, overlap: r.overlap_ratio === "" ? null : Number(r.overlap_ratio), bldg: bs.length,
         reason: m.reason || "", note: m.note || "" };
-      const c = cause[name + "|" + r.pnu];
-      if (c) {
-        rec.cause = c.cause; rec.cause_label = c.cause_label; rec.jimok = c.jimok;
-        if (rec.overlap == null && c.overlap !== "") rec.overlap = Number(c.overlap);
-        if (c.note) rec.cause_note = c.note;
-      }
+      rec.group = r.group || ""; rec.cnflc = r.cnflc || ""; rec.regist_dt = r.regist_dt || ""; rec.other_in = splitIn(r.other_in);
+      rec.jimok = (cause[k] || {}).jimok || "";
       if (att && !shp) z.attr_only.push(rec);
       else if (shp && att === false) z.shape_only.push(rec);
       else z.unqueried++;
@@ -105,8 +107,21 @@ function build() {
       z.bldg_total += bs.length;
     }
   });
+  neighbors.forEach((r) => {
+    const z = zones[zi[r.pilot_zone]];
+    if (!z) return;
+    const c = cause[r.pilot_zone + "|" + r.pnu] || {};
+    z.neighbors.push({ dong: EMD[r.pnu.slice(0, 10)], jibun: r.jibun, pnu: r.pnu, bldg: (bld[r.pnu] || []).length,
+      overlap: r.overlap_ratio !== "" ? Number(r.overlap_ratio) : c.overlap ? Number(c.overlap) : null, jimok: c.jimok || "", regist_dt: r.regist_dt || "", other_in: splitIn(r.other_in) });
+  });
+  if (before) zones.forEach((z) => {
+    const L = before.filter((r) => r.pilot_zone === z.name);
+    const both = L.filter((r) => r.shape_hit === "True" && r.attr_hit === "True");
+    const nb = (A) => A.reduce((t, r) => t + (bld[r.pnu] || []).length, 0);
+    z.before = { parcels: L.length, both: both.length, attr_only: L.filter((r) => r.attr_hit === "True" && r.shape_hit === "False").length, bldg_total: nb(L), bldg_target: nb(both) };
+  });
   const order = (a, b) => (a.dong < b.dong ? -1 : a.dong > b.dong ? 1 : jibunKey(a.jibun) - jibunKey(b.jibun));
-  zones.forEach((z) => { z.attr_only.sort(order); z.shape_only.sort(order); z.buildings.sort(order); });
+  zones.forEach((z) => { z.attr_only.sort(order); z.shape_only.sort(order); z.buildings.sort(order); z.neighbors.sort(order); });
   const sum = (f) => zones.reduce((s, z) => s + f(z), 0);
 
   // ---- 팀별 보기 자료
@@ -141,7 +156,8 @@ function build() {
     ledger_total: readJson(path.join(OUT, "zones_ledger.json")).total,
     zones,
     totals: { zones: zones.length, parcels: sum((z) => z.parcels), attr_only: sum((z) => z.attr_only.length), shape_only: sum((z) => z.shape_only.length),
-      unqueried: sum((z) => z.unqueried), bldg_rows: sum((z) => z.buildings.length), buildings: sum((z) => z.bldg_total) },
+      unqueried: sum((z) => z.unqueried), bldg_rows: sum((z) => z.buildings.length), buildings: sum((z) => z.bldg_total), bldg_target: sum((z) => z.bldg_target), neighbors: sum((z) => z.neighbors.length),
+      neighbor_other_in: sum((z) => z.neighbors.filter((n) => n.other_in.length).length) },
   };
 }
 

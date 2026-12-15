@@ -15,11 +15,13 @@ OFF = json.load(open(os.path.join(ROOT, "web", "data", "namgu", "officer.json"),
 RES = json.load(open(os.path.join(ROOT, "web", "data", "namgu", "resident.json"), encoding="utf-8"))
 GOSI = json.load(open(os.path.join(ROOT, "web", "data", "namgu", "gosi.json"), encoding="utf-8"))
 ROWS = list(csv.DictReader(open(os.path.join(ROOT, "data", "gosi_judge.csv"), encoding="utf-8-sig")))
+BEFORE = list(csv.DictReader(open(os.path.join(ROOT, "data", "gosi_judge_before_cnflc.csv"), encoding="utf-8-sig")))
+NEIGH = list(csv.DictReader(open(os.path.join(ROOT, "data", "zone_neighbors.csv"), encoding="utf-8-sig")))
 
 
-def uniq_rows():
+def uniq_rows(src=None):
     seen, out = set(), []
-    for r in ROWS:
+    for r in (ROWS if src is None else src):
         k = (r["pilot_zone"], r["pnu"])
         if k not in seen:
             seen.add(k)
@@ -135,14 +137,11 @@ def test_history_citation_parse():
 def test_mismatch_cause():
     """불일치 91필지 원인: 지목 도·구·천 → (다), 겹침 0 → (가), 0 초과 5% 미만 → (나), 나머지 (라)"""
     rows = list(csv.DictReader(open(os.path.join(ROOT, "data", "gosi_mismatch_cause.csv"), encoding="utf-8-sig")))
-    assert len(rows) == sum(len(z["attr_only"]) for z in OFF["zones"])
+    assert len(rows) == sum(1 for r in uniq_rows(BEFORE) if r["attr_hit"] == "True" and r["shape_hit"] == "False")
     for r in rows:
         ov = float(r["overlap"]) if r["overlap"] else None
         want = "다" if r["jimok"] in ("도", "구", "천") else ("라" if ov is None else ("가" if ov == 0 else ("나" if ov < OFF["min_overlap"] else "라")))
         assert r["cause"] == want
-    for z in OFF["zones"]:
-        for p in z["attr_only"]:
-            assert p["cause"] in "가나다라"
 
 
 def test_stage_single():
@@ -161,3 +160,44 @@ def test_wording():
     src = open(os.path.join(ROOT, "web", "gosi.js"), encoding="utf-8").read()
     for w in ("담당자 확정", "공람", "통지", "제15조"):
         assert w not in src
+
+
+def test_mismatch_landuse_columns():
+    """gosi_mismatch.csv: 91필지 모두 원인(mismatch_cause 그대로)·저촉 구분·등록일·관리번호. (가)만 세분, 순서대로 하나"""
+    m = list(csv.DictReader(open(os.path.join(ROOT, "data", "gosi_mismatch.csv"), encoding="utf-8-sig")))
+    c = {(r["pilot_zone"], r["pnu"]): r for r in csv.DictReader(open(os.path.join(ROOT, "data", "gosi_mismatch_cause.csv"), encoding="utf-8-sig"))}
+    assert len(m) == len(c) == sum(1 for r in uniq_rows(BEFORE) if r["attr_hit"] == "True" and r["shape_hit"] == "False")
+    for r in m:
+        assert r["cause"] == c[(r["pilot_zone"], r["pnu"])]["cause"]
+        assert {"cnflc_nm", "regist_dt", "manage_no", "landuse_regist_dt"} <= set(r)
+        nm = [x for x in r["cnflc_nm"].split(";") if x]
+        if r["cause"] != "가":
+            assert r["sub_zero"] == ""
+            continue
+        if nm and all(x == "접함" for x in nm):
+            assert r["sub_zero"] == "접함"
+        elif not nm and r["other_manage_no"]:
+            assert r["sub_zero"] == "다른 구역 관리번호"
+        elif nm and r["landuse_regist_dt"] > r["zone_gosi_date"]:
+            assert r["sub_zero"] == "등록일 뒤"
+        else:
+            assert r["sub_zero"] == "그 밖"
+
+
+def test_cnflc_groups():
+    """접함 반영: 필지 넷. 구역 필지 + 이웃 필지 = 이전 판정 필지, 대상 = 포함·저촉 + 도형 안"""
+    b, k, n = uniq_rows(BEFORE), uniq_rows(), uniq_rows(NEIGH)
+    assert len(k) + len(n) == len(b)
+    for r in k:
+        inc = r["cnflc"] == "포함·저촉"
+        assert (r["attr_hit"] == "True") == inc
+        assert (r["judge"] == "대상") == (inc and r["shape_hit"] == "True")
+        assert r["group"] in ("일치", "포함·도형 밖", "접함·도형 안", "도형만")
+    for r in n:
+        assert r["group"] == "이웃 필지" and r["cnflc"] == "접함만" and r["shape_hit"] == "False"
+    t = OFF["totals"]
+    assert t["parcels"] == len(k) and t["neighbors"] == len(n)
+    for z in OFF["zones"]:
+        assert z["before"]["parcels"] == z["parcels"] + len(z["neighbors"])
+        assert all(p["group"] in ("포함·도형 밖",) for p in z["attr_only"])
+        assert all(p["group"] in ("접함·도형 안", "도형만") for p in z["shape_only"])
