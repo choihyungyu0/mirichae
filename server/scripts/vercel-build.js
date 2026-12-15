@@ -24,6 +24,16 @@ if (!KEY) { console.error("VWORLD_KEY 환경변수 없음: 빌드를 멈춤"); p
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(SRC, OUT, { recursive: true });
 
+// 내부 검토용 화면(요건 충족 후보 묶음, ?work=candidates)과 그 자료는 공개 배포에서 뺀다
+const INTERNAL_FILES = ["data/namgu/candidates.json"];
+INTERNAL_FILES.forEach((f) => fs.rmSync(path.join(OUT, f), { force: true }));
+const gjs = path.join(OUT, "gosi.js");
+const gsrc = fs.readFileSync(gjs, "utf8");
+if (!gsrc.includes("var PUBLIC_BUILD = false;")) { console.error("gosi.js 에 PUBLIC_BUILD 자리가 없음"); process.exit(1); }
+fs.writeFileSync(gjs, gsrc.replace("var PUBLIC_BUILD = false;", "var PUBLIC_BUILD = true;"));
+const left = INTERNAL_FILES.filter((f) => fs.existsSync(path.join(OUT, f)));
+if (left.length) { console.error("내부 자료가 남음: " + left.join(", ")); process.exit(1); }
+
 const idx = path.join(OUT, "index.html");
 const html = fs.readFileSync(idx, "utf8");
 if (!html.includes("__VWORLD_KEY__")) { console.error("index.html 에 지도 키 자리표시자가 없음"); process.exit(1); }

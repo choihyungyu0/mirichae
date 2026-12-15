@@ -105,7 +105,7 @@
     if (done) {
       var o = g.old30 || {};
       h += '<div class="kpi" role="group" aria-label="판정 결과">' +
-        '<div class="k1"><span class="k">대상 건물</span><span class="v">' + fmt(g.counts.대상) + '<i>동</i></span><span class="s">두 기준 모두 해당</span></div>' +
+        '<div class="k1"><span class="k">대상 건물</span><span class="v">' + fmt(g.counts.대상) + '<i>동</i></span><span class="s">지도 기준 · 두 기준 모두 해당</span></div>' +
         '<div><span class="k">대상 필지</span><span class="v">' + fmt(g.parcels.대상) + '<i>필지</i></span><span class="s">정비구역 속성 기준</span></div>' +
         '<div><span class="k">확인 필요</span><span class="v">' + fmt(g.counts.경계선) + '<i>동</i></span><span class="s">' + (g.parcels.확인필요 ? "한쪽 기준만 해당 " + fmt(g.parcels.확인필요) + "필지" : "한쪽 기준만 해당") + "</span></div>" +
         '<div><span class="k">30년 이상</span><span class="v">' + (o.pct == null ? "-" : o.pct + "<i>%</i>") + '</span><span class="s">' + (o.pct == null ? "사용승인일 없음" : fmt(o.count) + " / " + fmt(o.known) + "동") + "</span></div>" +
@@ -135,7 +135,7 @@
     if (g.status === "판정") {
       if (g.pending) h += '<div class="callout"><b>반영 대기</b><p>구역 도형은 ' + esc(dt(g.zone_gosi_date)) + " 고시 기준이며 이번 고시(" + esc(dt(g.date)) + ")의 변경이 도형에 반영되지 않았을 수 있음. 대구시에 도형 갱신 여부 확인 필요.</p></div>";
       var c = g.counts;
-      h += '<h3 class="sec-h">판정 집계</h3><table class="grid-tbl"><thead><tr><th>구분</th><th class="num">건물(동)</th><th class="num">필지</th><th>설명</th></tr></thead><tbody>' +
+      h += '<h3 class="sec-h">판정 집계</h3><table class="grid-tbl"><thead><tr><th>구분</th><th class="num">지도 건물(동)</th><th class="num">필지</th><th>설명</th></tr></thead><tbody>' +
         '<tr><td><span class="sw sw-t"></span>대상</td><td class="num"><b>' + fmt(c.대상) + '</b></td><td class="num">' + fmt(g.parcels.대상) + "</td><td>두 기준 모두 해당</td></tr>" +
         '<tr><td><span class="sw sw-n"></span>확인 필요</td><td class="num">' + fmt(c.경계선) + '</td><td class="num">' + fmt(g.parcels.확인필요 || 0) + "</td><td>한쪽 기준만 해당, 담당자 확인</td></tr>" +
         (g.old30.pct == null ? "" : '<tr><td><span class="sw"></span>30년 이상</td><td class="num">' + fmt(g.old30.count) + '</td><td class="num">-</td><td>사용승인일 있는 ' + fmt(g.old30.known) + "동 중 " + g.old30.pct + "%</td></tr>") +
@@ -221,6 +221,10 @@
     ["permits", "공개 인허가 자료 점검", "공통"],
     ["guide", "지침 근거 검색", "공통"],
   ];
+  // 공개 배포에서 빼는 내부 화면. 배포 빌드(server/scripts/vercel-build.js)가 아래 줄의 false 를 true 로 바꾸고 자료 파일도 지운다
+  var PUBLIC_BUILD = false;
+  var INTERNAL = { candidates: 1 };
+  if (PUBLIC_BUILD) WORKS = WORKS.filter(function (w) { return !INTERNAL[w[0]]; });
   var LAW = {
     mismatch: "토지이용규제 기본법 제8조 제9항",
     history: "토지이용규제 기본법 제8조 제9항",
@@ -234,6 +238,7 @@
   function stageSrc(z) { var f = z.stage_final; return f ? f.source + (f.evidence ? " 「" + f.evidence + "」" : "") + (f.ledger && f.ledger !== f.value ? " · 국토부 자료는 " + f.ledger : "") + (f.partial ? " · " + f.partial.no + " 「" + f.partial.evidence + "」" : "") : ""; }
   function currentWork() {
     var m = location.search.match(/[?&]work=(zones|lookup|history|mismatch|prescreen|notice|safety|regna|candidates|permits|guide)/);
+    if (m && PUBLIC_BUILD && INTERNAL[m[1]]) return "";
     return m ? (m[1] === "notice" ? "safety" : m[1]) : "";
   }
   function qget(k) { return new URLSearchParams(location.search).get(k) || ""; }
@@ -587,7 +592,7 @@
       '<button class="btn" type="button" id="btn-csv">CSV 내려받기</button><button class="btn ghost" type="button" id="btn-hwpx-w">한글(HWPX) 내려받기</button>',
       [["주건축물", fmt(t.tot[1]) + "<i>동</i>", "5개 구역 합계"], ["세대수", fmt(t.tot[2 + nS + nA]) + "<i>세대</i>", "대장 세대수 합"], [SMALL_OLD, fmt(t.tot[3 + nS + nA]) + "<i>동</i>", "구역 합계"],
         ["구역", fmt(P.zones.length) + "<i>곳</i>", "판정 마침"]]);
-    h += '<div class="g-body"><div id="tab-panel"><div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th rowspan="2">구역</th><th class="num" rowspan="2">주건축물</th><th colspan="' + nS + '">구조별 동수</th><th colspan="' + nA + '">연식별 동수 (사용승인 후)</th><th class="num" rowspan="2">세대수</th><th class="num" rowspan="2">' + esc(SMALL_OLD) + "</th></tr><tr>" +
+    h += '<div class="g-body"><div id="tab-panel"><div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th rowspan="2">구역</th><th class="num" rowspan="2">주건축물 (건축물대장 기준)</th><th colspan="' + nS + '">구조별 동수</th><th colspan="' + nA + '">연식별 동수 (사용승인 후)</th><th class="num" rowspan="2">세대수</th><th class="num" rowspan="2">' + esc(SMALL_OLD) + "</th></tr><tr>" +
       S.STRUCT_GROUPS.concat(S.AGE_BANDS).map(function (k) { return '<th class="num">' + esc(k) + "</th>"; }).join("") + "</tr></thead><tbody>" +
       t.rows.concat([t.tot]).map(function (r, ri) { return "<tr" + (ri === t.rows.length ? ' style="font-weight:600"' : "") + '><td class="k">' + esc(r[0]) + "</td>" + r.slice(1).map(function (v, i) { return cell(v, i + 1); }).join("") + "</tr>"; }).join("") +
       "</tbody></table></div>" +
