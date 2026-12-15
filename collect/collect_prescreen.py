@@ -3,11 +3,12 @@
   title   : 건축물대장 표제부(BldRgstHubService/getBrTitleInfo)를 남구 법정동 3곳 전체로 받아 data/namgu_title.csv 로 저장
             (구조, 사용승인일, 연면적, 용적률산정연면적, 세대수, 층수). 키는 .env 의 DATA_GO_KR_KEY 에서만 읽고 출력하지 않는다.
   parcels : 브이월드 연속지적도(LP_PA_CBND_BUBUN)를 법정동별 pnu 앞자리로 받아 필지 면적(도형 면적, EPSG:5186)을
-            data/namgu_parcel_area.csv 로 저장. 키는 .env 의 VWORLD_KEY 에서만 읽는다.
+            data/namgu_parcel_area.csv 로, 도형을 data/namgu_parcels.geojson 으로 저장. 키는 .env 의 VWORLD_KEY 에서만 읽는다.
 
 사용: python collect/collect_prescreen.py title | parcels
 """
 import csv
+import json
 import os
 import sys
 import time
@@ -24,6 +25,7 @@ DATA = os.path.join(ROOT, "data")
 DONGS = {"2720010100": "이천동", "2720010200": "봉덕동", "2720010300": "대명동"}
 TITLE_OUT = os.path.join(DATA, "namgu_title.csv")
 AREA_OUT = os.path.join(DATA, "namgu_parcel_area.csv")
+GEO_OUT = os.path.join(DATA, "namgu_parcels.geojson")
 
 
 def s(x):
@@ -63,6 +65,13 @@ def title():
     return 0
 
 
+def rnd(g):
+    """좌표를 소수 6자리(약 0.1m)로 줄인다"""
+    def r(c):
+        return [round(c[0], 6), round(c[1], 6)] if isinstance(c[0], (int, float)) else [r(x) for x in c]
+    return {"type": g["type"], "coordinates": r(g["coordinates"])}
+
+
 def parcels():
     from pyproj import Transformer
     from shapely.geometry import shape
@@ -70,7 +79,7 @@ def parcels():
     from collect_gosi_zone import Api, load_key, DATA_API
     to_m = Transformer.from_crs("EPSG:4326", "EPSG:5186", always_xy=True).transform
     api = Api(load_key())
-    rows, calls = {}, 0
+    rows, calls, geo = {}, 0, {}
     for cd, nm in DONGS.items():
         page, total = 1, None
         while True:
@@ -88,6 +97,7 @@ def parcels():
                 pr = ft["properties"]
                 rows[pr["pnu"]] = {"pnu": pr["pnu"], "jibun": pr.get("jibun", ""),
                                    "area_m2": round(transform(to_m, shape(ft["geometry"])).area, 1)}
+                geo[pr["pnu"]] = {"type": "Feature", "geometry": rnd(ft["geometry"]), "properties": {"pnu": pr["pnu"], "jibun": pr.get("jibun", "")}}
             if page >= total or not feats:
                 break
             page += 1
@@ -97,7 +107,9 @@ def parcels():
         w = csv.DictWriter(f, fieldnames=["pnu", "jibun", "area_m2"])
         w.writeheader()
         w.writerows(sorted(rows.values(), key=lambda r: r["pnu"]))
-    print("저장 data/namgu_parcel_area.csv", len(rows), "필지 · 호출", calls)
+    with open(GEO_OUT, "w", encoding="utf-8") as f:
+        json.dump({"type": "FeatureCollection", "features": [geo[k] for k in sorted(geo)]}, f, ensure_ascii=False, separators=(",", ":"))
+    print("저장 data/namgu_parcel_area.csv", len(rows), "필지 · data/namgu_parcels.geojson · 호출", calls)
     return 0
 
 

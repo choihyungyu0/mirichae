@@ -633,6 +633,7 @@
     pnus.forEach(function (p) { (X.by[p] || []).forEach(function (b) { bs.push(b); }); if (X.area[p] == null) noArea++; else sum += X.area[p]; });
     var r = Prescreen.compute(bs, Math.round(sum * 10) / 10, D.pre.base_date, { parcels: pnus.length, noArea: noArea });
     r.label = label;
+    r.pnus = pnus;
     return r;
   }
   function preVal(it) {
@@ -662,6 +663,34 @@
       r.rows.slice(0, 400).map(function (x, i) { var b = x.b; return '<tr><td class="num">' + (i + 1) + "</td><td>" + esc(b[1]) + "</td><td>" + esc(b[4] || "-") + "</td><td>" + esc(b[6] || "-") + "</td><td>" + esc(preDay(b[7])) + '</td><td class="num">' + (x.area.area == null ? "-" : fmt(Math.round(x.area.area * 100) / 100)) + "</td><td>" + (x.old.status === "미상" ? '<span class="tg tg-warn">미상</span> ' + esc(x.old.reason) : esc(x.old.status)) + "</td><td>" + esc(x.old.rule || "-") + "</td></tr>"; }).join("") +
       "</tbody></table></div>" + (r.rows.length > 400 ? '<p class="note">화면에는 400동까지 보입니다. 전체는 CSV로 내려받으세요.</p>' : "");
   }
+  // B. 경계설정 적정성 점검 (web/boundary.js). 판정하지 않고 확인 대상 목록만
+  function addrOf(pnu) {
+    var DN = { "2720010100": "이천동", "2720010200": "봉덕동", "2720010300": "대명동" };
+    return DN[pnu.slice(0, 10)] + " " + (pnu[10] === "2" ? "산" : "") + (+pnu.slice(11, 15)) + (+pnu.slice(15) ? "-" + (+pnu.slice(15)) : "");
+  }
+  function bndRows(c) {
+    var R = [];
+    c.adjOut.forEach(function (x) { R.push(["1. 구역에 접한 제외 필지", addrOf(x.pnu), x.jimok, "맞닿은 길이 " + x.shared + "m (둘레의 " + Math.round(x.ratio * 100) + "%)", x.bldgs.map(function (b) { return (b.day ? b.day.slice(0, 4) + "년" : "사용승인 연도 없음") + " " + (b.flr === "" ? "층수 없음" : b.flr + "층") + (b.isNew ? " 신축" : ""); }).join(", ") || "건물 없음", x.hasNew ? "신축" : ""]); });
+    c.straddle.forEach(function (x) { R.push(["2. 경계선이 걸리는 건물", x.inPnus.map(addrOf).join(", ") + " / 밖 " + x.outPnus.map(addrOf).join(", "), "", "안 " + Math.round(x.inShare * 100) + "% · 밖 " + Math.round(x.outShare * 100) + "%", (x.day ? x.day.slice(0, 4) + "년 " : "") + (x.flr === "" ? "" : x.flr + "층"), "건물 " + x.id]); });
+    c.otherZone.forEach(function (x) { R.push(["3. 다른 정비구역에 포함된 필지", addrOf(x.pnu), "", "관리번호 " + x.manage.join(", "), x.alsoMain ? "대표 관리번호에도 포함" : "", ""]); });
+    c.residual.forEach(function (x) { R.push(["4. 블록 안 잔여 필지", addrOf(x.pnu), x.jimok, "둘레의 " + Math.round(x.ratio * 100) + "%가 구역 필지와 맞닿음", x.bldgs.length + "동", ""]); });
+    c.sens.forEach(function (x) { R.push(["5. 60% 선 민감 필지", addrOf(x.pnu), "", x.act + " 시 노후도(동수) " + (Math.round(x.pct * 10) / 10) + "%", "노후 " + x.old + " / 판정 " + x.known + "동", ""]); });
+    return R;
+  }
+  function bndHtml(c) {
+    var R = bndRows(c), n = function (k) { return R.filter(function (r) { return r[0].indexOf(k) === 0; }).length; };
+    var sum = [["1. 구역에 접한 제외 필지", n("1."), "신축 있는 필지 " + fmt(c.adjOut.filter(function (x) { return x.hasNew; }).length) + "곳 (사용승인 " + Boundary.RULE.newYears + "년 이하)"],
+      ["2. 경계선이 걸리는 건물", n("2."), "지도 건물이 구역 안·밖에 각각 " + Boundary.RULE.straddle * 100 + "% 이상"],
+      ["3. 다른 정비구역에 포함된 필지", n("3."), "대표 관리번호 " + (c.main || "없음") + " (" + fmt(c.mainCount) + "필지). 등록 자료 없는 필지 " + fmt(c.regNoData) + "곳은 토지이음 확인"],
+      ["4. 블록 안 잔여 필지", n("4."), "둘레의 " + Boundary.RULE.residual * 100 + "% 이상이 구역 필지와 맞닿은 제외 필지"],
+      ["5. 60% 선 민감 필지", n("5."), "지금 노후도(동수) " + (c.oldPct == null ? "산정 불가" : (Math.round(c.oldPct * 10) / 10) + "%") + ", 필지 하나를 빼거나 더하면 60% 선을 넘나드는 필지"]];
+    return '<h3 class="sec-h">경계설정 적정성 점검 · 확인 대상</h3><p class="note">' + esc(Boundary.SRC) + "의 기준을 규칙으로 옮겨 목록만 냅니다. 적정 여부는 판정하지 않습니다. 도로·구거·하천·철도·제방 필지를 통해서만 닿는 필지는 세지 않습니다.</p>" +
+      '<table class="grid-tbl"><thead><tr><th>점검</th><th class="num">확인 대상</th><th>기준</th></tr></thead><tbody>' + sum.map(function (r) { return '<tr><td class="k">' + esc(r[0]) + '</td><td class="num"><b>' + fmt(r[1]) + "</b></td><td>" + esc(r[2]) + "</td></tr>"; }).join("") + "</tbody></table>" +
+      (R.length ? '<div class="tbl-scroll" style="margin-top:8px"><table class="grid-tbl"><thead><tr><th>점검</th><th>필지</th><th>지목</th><th>내용</th><th>건물</th><th>표시</th></tr></thead><tbody>' +
+        R.slice(0, 300).map(function (r) { return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td><td>" + esc(jimokName(r[2])) + "</td><td>" + esc(r[3]) + "</td><td>" + esc(r[4]) + '</td><td><span class="tg">확인 대상</span>' + (r[5] === "신축" ? ' <span class="tg tg-warn">신축</span>' : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+        (R.length > 300 ? '<p class="note">화면에는 300줄까지 보입니다. 전체는 CSV로 내려받으세요.</p>' : "") : "") +
+      '<div class="toolbar" style="margin-top:8px"><button class="btn ghost" type="button" id="btn-bnd-csv">경계 점검 CSV 내려받기</button></div>';
+  }
   function preDay(s) { s = String(s || ""); return /^\d{8}$/.test(s) ? s.slice(0, 4) + "." + s.slice(4, 6) + "." + s.slice(6) : s || "-"; }
   function prescreenHtml() {
     var P = D.pre, mode = qget("m") === "list" ? "list" : "zone", z = zoneByName(qget("z")) || D.off.zones[0];
@@ -682,7 +711,12 @@
     var last = null;
     var show = function (r) {
       last = r;
-      document.getElementById("ps-out").innerHTML = preResultHtml(r);
+      var X = preIndex();
+      r.bnd = Boundary.check(r.pnus, D.bnd, X.by, D.pre.base_date);
+      document.getElementById("ps-out").innerHTML = preResultHtml(r) + bndHtml(r.bnd);
+      document.getElementById("btn-bnd-csv").onclick = function () {
+        csvDownload("경계설정_적정성_점검_" + tag() + ".csv", ["점검", "필지", "지목", "내용", "건물", "표시"], bndRows(r.bnd).map(function (x) { return x.slice(0, 5).concat(["확인 대상" + (x[5] === "신축" ? " · 신축" : "")]); }).concat([[Boundary.SRC], ["판정하지 않음, 확인 대상"]]));
+      };
       document.getElementById("btn-csv").disabled = false;
       document.getElementById("btn-hwpx-w").disabled = false;
     };
@@ -793,9 +827,9 @@
   function renderWork(w) {
     var V = { zones: zonesHtml, lookup: lookupHtml, history: historyHtml, mismatch: mismatchHtml, prescreen: prescreenHtml, safety: safetyHtml, regna: regnaHtml, permits: permitsHtml };
     var B = { lookup: bindLookup, mismatch: bindMismatch, prescreen: bindPrescreen, safety: bindSafety, regna: bindRegna };
-    if ((w === "prescreen" || w === "safety") && !D.pre) {
+    if ((w === "prescreen" || w === "safety") && (!D.pre || (w === "prescreen" && !D.bnd))) {
       $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail"><p class="note">건축물대장 자료를 읽는 중…</p></section></div>';
-      getJSON("data/namgu/prescreen.json").then(function (r) { D.pre = r; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
+      Promise.all([D.pre || getJSON("data/namgu/prescreen.json"), w === "prescreen" ? D.bnd || getJSON("data/namgu/boundary.json") : null]).then(function (r) { D.pre = r[0]; if (r[1]) D.bnd = r[1]; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
       return;
     }
     $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail">' + V[w]() + "</section></div>";
