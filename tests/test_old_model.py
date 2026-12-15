@@ -28,3 +28,21 @@ def test_pred_only_unknown_buildings():
 def test_screen_label():
     src = open(os.path.join(ROOT, "web", "gosi.js"), encoding="utf-8").read()
     assert "추정, 법정 산정 아님" in src and "현장 확인 순서" in src
+
+
+def test_chosen_model_is_better():
+    a, b = EV["model"]["auc"], EV["model_no_neighbor"]["auc"]
+    assert EV["chosen"] == ("model" if a > b else "model_no_neighbor")
+    assert PRED["cv"]["auc"] == max(a, b) and PRED["cv"]["other_auc"] == min(a, b)
+    assert PRED["features"] == EV["features"]
+    assert os.path.exists(os.path.join(ROOT, "models", "old_model_no_neighbor.joblib"))
+    if EV["chosen"] == "model_no_neighbor":
+        assert not any("이웃" in f for f in PRED["features"])
+
+
+def test_independent_check_in_docs():
+    res = json.load(open(os.path.join(ROOT, "analysis", "independent_check", "res.json"), encoding="utf-8"))
+    doc = open(os.path.join(ROOT, "docs", "ai_check.md"), encoding="utf-8").read()
+    assert "| 그래디언트 부스팅 | %.3f |" % res["부스팅 (격자)"]["auc"] in doc
+    assert "| 격자 분할, 이웃 통계 제외 | %.3f |" % res["부스팅: 이웃 통계 제외"]["auc"] in doc
+    assert "| 무작위 분할 | %.3f |" % res["부스팅 (무작위 분할)"]["auc"] in doc

@@ -6,7 +6,8 @@
   area    연면적(log), flr 지상층, ugrnd 지하층, hhld 세대수, purps 주용도(범주), parcel 필지 면적(log)
 평가: 250m 격자 단위로 묶은 5겹 교차검증 (같은 격자 건물은 학습과 평가에 같이 들어가지 않음).
       이웃 특성도 그 겹의 학습 건물로만 계산한다. 기준선: 이웃 8동 다수결(노후 비율 0.5 이상이면 노후).
-출력: models/old_model.joblib, data/old_model_eval.json, web/data/namgu/old_pred.json (미상 건물 대장 관리번호 → 추정 확률)
+두 모델: 기존(이웃 통계 포함)과 이웃 통계 제외. 같은 격자 5겹 AUC 가 높은 쪽을 화면(old_pred.json)에 쓴다.
+출력: models/old_model.joblib (기존), models/old_model_no_neighbor.joblib, data/old_model_eval.json, web/data/namgu/old_pred.json (미상 건물 대장 관리번호 → 추정 확률)
 사용: python collect/train_old_model.py
 """
 import json
@@ -68,12 +69,16 @@ def nb_feat(train_xy, train_y, q_xy, exclude_self):
 
 
 def X_of(rs, nb):
+    """nb 가 None 이면 이웃 통계를 뺀 입력 (주용도 범주 열 위치가 하나 앞으로)"""
+    if nb is None:
+        return np.column_stack([[r["area"] for r in rs], [r["flr"] for r in rs], [r["ugrnd"] for r in rs],
+                                [r["hhld"] for r in rs], [pc[r["purps"]] for r in rs], [r["parcel"] for r in rs]])
     return np.column_stack([nb, [r["area"] for r in rs], [r["flr"] for r in rs], [r["ugrnd"] for r in rs],
                             [r["hhld"] for r in rs], [pc[r["purps"]] for r in rs], [r["parcel"] for r in rs]])
 
 
-def model():
-    return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, categorical_features=[5], random_state=SEED)
+def model(nb=True):
+    return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, categorical_features=[5 if nb else 4], random_state=SEED)
 
 
 # 250m 격자 → 겹 (격자 번호를 섞어 5묶음)
@@ -85,13 +90,15 @@ order = rng.permutation(len(cells))
 fold_of_cell = {cells[i]: k % FOLDS for k, i in enumerate(order)}
 fold = np.array([fold_of_cell[c] for c in cell])
 
-p_m, p_b = np.zeros(len(lab)), np.zeros(len(lab))
+# 두 모델을 같은 겹으로 평가: 기존(이웃 통계 포함)과 이웃 통계 제외
+p_m, p_n, p_b = np.zeros(len(lab)), np.zeros(len(lab)), np.zeros(len(lab))
 for k in range(FOLDS):
     tr, te = np.where(fold != k)[0], np.where(fold == k)[0]
+    L_tr, L_te = [lab[i] for i in tr], [lab[i] for i in te]
     nb_tr = nb_feat(xy_l[tr], y_all[tr], xy_l[tr], True)
     nb_te = nb_feat(xy_l[tr], y_all[tr], xy_l[te], False)
-    m = model().fit(X_of([lab[i] for i in tr], nb_tr), y_all[tr])
-    p_m[te] = m.predict_proba(X_of([lab[i] for i in te], nb_te))[:, 1]
+    p_m[te] = model(True).fit(X_of(L_tr, nb_tr), y_all[tr]).predict_proba(X_of(L_te, nb_te))[:, 1]
+    p_n[te] = model(False).fit(X_of(L_tr, None), y_all[tr]).predict_proba(X_of(L_te, None))[:, 1]
     p_b[te] = nb_te
 
 
@@ -101,25 +108,43 @@ def metrics(p):
             "p90_n": int(hi.sum()), "p90_old_rate": round(float(y_all[hi].mean()), 4) if hi.any() else None}
 
 
+FEAT_NB = ["이웃 8동 노후 비율", "연면적(log)", "지상층", "지하층", "세대수", "주용도(범주)", "필지 면적(log)"]
+FEAT_NO = FEAT_NB[1:]
+m_nb, m_no = metrics(p_m), metrics(p_n)
+use_nb = m_nb["auc"] > m_no["auc"]  # 격자 5겹 AUC 가 높은 쪽을 화면에 쓴다 (같으면 단순한 쪽)
 ev = {"labels": len(lab), "old": int(y_all.sum()), "old_rate": round(float(y_all.mean()), 4), "unknown": len(unk), "grid_m": GRID, "folds": FOLDS,
-      "cells": len(cells), "k": K, "model": metrics(p_m), "baseline_knn8": metrics(p_b),
-      "features": ["이웃 8동 노후 비율", "연면적(log)", "지상층", "지하층", "세대수", "주용도(범주)", "필지 면적(log)"],
+      "cells": len(cells), "k": K, "model": m_nb, "model_no_neighbor": m_no, "baseline_knn8": metrics(p_b),
+      "chosen": "model" if use_nb else "model_no_neighbor", "features": FEAT_NB if use_nb else FEAT_NO,
+      "features_by_model": {"model": FEAT_NB, "model_no_neighbor": FEAT_NO},
       "note": "학습 모델 추정, 법정 산정 아님. 구조·사용승인일은 입력에 쓰지 않음"}
 print("교차검증 (250m 격자 5겹)")
-print("  모델  ", ev["model"])
-print("  기준선", ev["baseline_knn8"])
+print("  기존 모델 (이웃 통계 포함)", m_nb)
+print("  이웃 통계 제외 모델       ", m_no)
+print("  기준선 (이웃 8동 다수결)  ", ev["baseline_knn8"])
+print("  화면에 쓰는 모델:", "기존 모델" if use_nb else "이웃 통계 제외 모델")
 
-# 전체로 다시 학습해 미상 건물 추정
+# 전체로 다시 학습해 미상 건물 추정 (두 모델 모두 저장, 화면에는 고른 쪽)
 nb_l = nb_feat(xy_l, y_all, xy_l, True)
-final = model().fit(X_of(lab, nb_l), y_all)
-pred = {}
+final_nb = model(True).fit(X_of(lab, nb_l), y_all)
+final_no = model(False).fit(X_of(lab, None), y_all)
+pred, pred_other = {}, {}
 if unk:
     xy_u = np.array([[r["x"], r["y"]] for r in unk])
-    p_u = final.predict_proba(X_of(unk, nb_feat(xy_l, y_all, xy_u, False)))[:, 1]
-    pred = {r["pk"]: round(float(p), 3) for r, p in zip(unk, p_u)}
+    pu_nb = final_nb.predict_proba(X_of(unk, nb_feat(xy_l, y_all, xy_u, False)))[:, 1]
+    pu_no = final_no.predict_proba(X_of(unk, None))[:, 1]
+    a, b = (pu_nb, pu_no) if use_nb else (pu_no, pu_nb)
+    pred = {r["pk"]: round(float(p), 3) for r, p in zip(unk, a)}
+    pred_other = {r["pk"]: round(float(p), 3) for r, p in zip(unk, b)}
 ev["unknown_pred"] = {"n": len(pred), "p90": sum(1 for v in pred.values() if v >= 0.9), "p50": sum(1 for v in pred.values() if v >= 0.5)}
+ev["unknown_pred_other"] = {"n": len(pred_other), "p90": sum(1 for v in pred_other.values() if v >= 0.9), "p50": sum(1 for v in pred_other.values() if v >= 0.5),
+                            "same_side_of_0.5": sum(1 for k in pred if (pred[k] >= 0.5) == (pred_other[k] >= 0.5))}
 os.makedirs(os.path.join(ROOT, "models"), exist_ok=True)
-joblib.dump({"model": final, "purps_codes": purps_codes, "k": K, "features": ev["features"]}, os.path.join(ROOT, "models", "old_model.joblib"))
+joblib.dump({"model": final_nb, "purps_codes": purps_codes, "k": K, "features": FEAT_NB}, os.path.join(ROOT, "models", "old_model.joblib"))
+joblib.dump({"model": final_no, "purps_codes": purps_codes, "features": FEAT_NO}, os.path.join(ROOT, "models", "old_model_no_neighbor.joblib"))
 json.dump(ev, open(os.path.join(ROOT, "data", "old_model_eval.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-json.dump({"base_date": pre["base_date"], "note": ev["note"], "cv": {"auc": ev["model"]["auc"], "baseline_auc": ev["baseline_knn8"]["auc"], "grid_m": GRID, "folds": FOLDS}, "pred": pred}, open(os.path.join(WEB, "old_pred.json"), "w", encoding="utf-8"), ensure_ascii=False)
-print("미상 건물 추정", ev["unknown_pred"], "· 저장 models/old_model.joblib, data/old_model_eval.json, web/data/namgu/old_pred.json")
+chosen = m_nb if use_nb else m_no
+json.dump({"base_date": pre["base_date"], "note": ev["note"], "model": "기존 모델 (이웃 통계 포함)" if use_nb else "이웃 통계 제외 모델", "features": ev["features"],
+           "cv": {"auc": chosen["auc"], "other_auc": (m_no if use_nb else m_nb)["auc"], "baseline_auc": ev["baseline_knn8"]["auc"], "grid_m": GRID, "folds": FOLDS},
+           "pred": pred}, open(os.path.join(WEB, "old_pred.json"), "w", encoding="utf-8"), ensure_ascii=False)
+print("미상 건물 추정", ev["unknown_pred"], "· 다른 모델과 0.5 기준 같은 쪽", ev["unknown_pred_other"]["same_side_of_0.5"], "동")
+print("저장 models/old_model.joblib, models/old_model_no_neighbor.joblib, data/old_model_eval.json, web/data/namgu/old_pred.json")
