@@ -731,6 +731,25 @@
       }).catch(function (err) { box.innerHTML = '<p class="note">읽지 못했습니다: ' + esc(err.message) + "</p>"; });
     });
   }
+  // D. 노후도 세 값과 미상 건물 현장 확인 순서 (collect/train_old_model.py 추정, 법정 산정 아님)
+  var EST = "추정, 법정 산정 아님";
+  function predHtml(r) {
+    var n = r.counts.main, unk = r.rows.filter(function (x) { return x.old.status === "미상"; }), P = (D.pred && D.pred.pred) || {};
+    if (!n) return "";
+    var withP = unk.filter(function (x) { return P[x.b[13]] != null; }), sumP = withP.reduce(function (a, x) { return a + P[x.b[13]]; }, 0);
+    var known = n - unk.length, v1 = known ? r.counts.old / known * 100 : null, v2 = (r.counts.old + unk.length) / n * 100;
+    var v3 = (known + withP.length) ? (r.counts.old + sumP) / (known + withP.length) * 100 : null;
+    var f = function (v) { return v == null ? "-" : (Math.round(v * 10) / 10) + "%"; };
+    var order = unk.slice().sort(function (a, b) { return (P[b.b[13]] == null ? -1 : P[b.b[13]]) - (P[a.b[13]] == null ? -1 : P[a.b[13]]); });
+    return '<h3 class="sec-h">노후도(동수) 세 값</h3><table class="grid-tbl"><thead><tr><th>값</th><th class="num">노후도(동수)</th><th>셈</th></tr></thead><tbody>' +
+      '<tr><td class="k">미상 제외 (법정 계산과 같은 값)</td><td class="num"><b>' + f(v1) + "</b></td><td>노후 " + fmt(r.counts.old) + " / 판정 " + fmt(known) + "동</td></tr>" +
+      '<tr><td class="k">미상 전부 노후로 가정</td><td class="num">' + f(v2) + "</td><td>(노후 " + fmt(r.counts.old) + " + 미상 " + fmt(unk.length) + ") / 전체 " + fmt(n) + "동</td></tr>" +
+      '<tr><td class="k">모델 추정 반영 <span class="tg tg-warn">' + EST + '</span></td><td class="num">' + f(v3) + "</td><td>(노후 " + fmt(r.counts.old) + " + 미상 " + fmt(withP.length) + "동의 추정 확률 합 " + (Math.round(sumP * 10) / 10) + ") / " + fmt(known + withP.length) + "동" + (unk.length - withP.length ? ", 추정 없는 미상 " + fmt(unk.length - withP.length) + "동 제외" : "") + "</td></tr></tbody></table>" +
+      '<p class="note">모델: 남구 표제부 주건축물로 학습한 분류 모델 (이웃 8동 노후 비율, 연면적, 층수, 세대수, 용도, 필지 면적). ' + (D.pred && D.pred.cv ? D.pred.cv.grid_m + "m 격자 " + D.pred.cv.folds + "겹 교차검증 AUC " + D.pred.cv.auc + " (이웃 8동 다수결 기준선 " + D.pred.cv.baseline_auc + ")." : "") + ' 배점과 입안 불가 구간은 첫째 값으로만 셉니다.</p>' +
+      (unk.length ? '<h3 class="sec-h">미상 건물 현장 확인 순서 · ' + fmt(unk.length) + "동</h3>" + '<div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th class="num">순서</th><th>주소</th><th>용도</th><th>미상 사유</th><th class="num">노후 추정 확률</th></tr></thead><tbody>' +
+        order.map(function (x, i) { var q = P[x.b[13]]; return '<tr><td class="num">' + (i + 1) + "</td><td>" + esc(x.b[1]) + "</td><td>" + esc(x.b[4] || "-") + "</td><td>" + esc(x.old.reason) + '</td><td class="num">' + (q == null ? "추정 없음" : Math.round(q * 100) + "%") + "</td></tr>"; }).join("") +
+        '</tbody></table></div><p class="note">추정 확률이 높은 순서입니다. ' + EST + ". 현장·대장으로 확인한 값만 법정 계산에 넣으세요.</p>" : "");
+  }
   function preDay(s) { s = String(s || ""); return /^\d{8}$/.test(s) ? s.slice(0, 4) + "." + s.slice(4, 6) + "." + s.slice(6) : s || "-"; }
   function prescreenHtml() {
     var P = D.pre, mode = qget("m") === "list" ? "list" : "zone", z = zoneByName(qget("z")) || D.off.zones[0];
@@ -753,7 +772,7 @@
       last = r;
       var X = preIndex();
       r.bnd = Boundary.check(r.pnus, D.bnd, X.by, D.pre.base_date);
-      document.getElementById("ps-out").innerHTML = preResultHtml(r) + bndHtml(r.bnd) + josuhHtml();
+      document.getElementById("ps-out").innerHTML = preResultHtml(r) + predHtml(r) + bndHtml(r.bnd) + josuhHtml();
       bindJosuh(r.pnus);
       document.getElementById("btn-bnd-csv").onclick = function () {
         csvDownload("경계설정_적정성_점검_" + tag() + ".csv", ["점검", "필지", "지목", "내용", "건물", "표시"], bndRows(r.bnd).map(function (x) { return x.slice(0, 5).concat(["확인 대상" + (x[5] === "신축" ? " · 신축" : "")]); }).concat([[Boundary.SRC], ["판정하지 않음, 확인 대상"]]));
@@ -868,9 +887,9 @@
   function renderWork(w) {
     var V = { zones: zonesHtml, lookup: lookupHtml, history: historyHtml, mismatch: mismatchHtml, prescreen: prescreenHtml, safety: safetyHtml, regna: regnaHtml, permits: permitsHtml };
     var B = { lookup: bindLookup, mismatch: bindMismatch, prescreen: bindPrescreen, safety: bindSafety, regna: bindRegna };
-    if ((w === "prescreen" || w === "safety") && (!D.pre || (w === "prescreen" && !D.bnd))) {
+    if ((w === "prescreen" || w === "safety") && (!D.pre || (w === "prescreen" && (!D.bnd || !D.pred)))) {
       $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail"><p class="note">건축물대장 자료를 읽는 중…</p></section></div>';
-      Promise.all([D.pre || getJSON("data/namgu/prescreen.json"), w === "prescreen" ? D.bnd || getJSON("data/namgu/boundary.json") : null]).then(function (r) { D.pre = r[0]; if (r[1]) D.bnd = r[1]; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
+      Promise.all([D.pre || getJSON("data/namgu/prescreen.json"), w === "prescreen" ? D.bnd || getJSON("data/namgu/boundary.json") : null, w === "prescreen" ? D.pred || getJSON("data/namgu/old_pred.json") : null]).then(function (r) { D.pre = r[0]; if (r[1]) D.bnd = r[1]; if (r[2]) D.pred = r[2]; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
       return;
     }
     $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail">' + V[w]() + "</section></div>";

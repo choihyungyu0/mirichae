@@ -46,7 +46,7 @@ const off = JSON.parse(fs.readFileSync(path.join(WEB, "officer.json"), "utf8"));
 
 const bldgs = title.map((r) => [r.pnu, (r.plat_plc || "").replace(/^대구광역시\s*남구\s*/, "") + (r.dong_nm ? " " + r.dong_nm : ""), r.main_atch === "주건축물" ? 1 : 0,
   r.main_purps_cd, r.main_purps_nm, r.strct_cd, r.strct_nm, r.useapr_day, r.tot_area === "" ? "" : +r.tot_area, r.vl_rat_area === "" ? "" : +r.vl_rat_area,
-  r.grnd_flr === "" ? "" : +r.grnd_flr, r.ugrnd_flr === "" ? "" : +r.ugrnd_flr, r.hhld_cnt === "" ? "" : +r.hhld_cnt]);
+  r.grnd_flr === "" ? "" : +r.grnd_flr, r.ugrnd_flr === "" ? "" : +r.ugrnd_flr, r.hhld_cnt === "" ? "" : +r.hhld_cnt, r.mgm_bldrgst_pk]);
 const byPnu = {};
 bldgs.forEach((b) => { (byPnu[b[0]] = byPnu[b[0]] || []).push(b); });
 const areaOf = {};
