@@ -1,7 +1,7 @@
 {
- "note": "자체 모델 판독 (TF-IDF + 로지스틱 회귀). 화면의 기존 변경 종류를 덮어쓰지 않고 옆에 보인다. collect/train_gosi_cls.py",
+ "note": "자체 모델 판독 (TF-IDF + 로지스틱 회귀). 화면의 기존 변경 종류를 덮어쓰지 않고 옆에 보인다. collect/train_gosi_cls.py 남구 39건 정확도는 정답 4건을 고친 뒤 값(2026.12.16, data/gosi_cls_eval_fix4.json), 고치기 전 값은 accuracy_39_before_fix4.",
  "model": "TF-IDF + 로지스틱 회귀",
- "accuracy_39": 0.8462,
+ "accuracy_39": 0.7949,
  "train_n": 1184,
  "pred": {
   "642303": "승인",
@@ -43,5 +43,6 @@
   "624586": "인가",
   "624571": "인가",
   "624561": "인가"
- }
+ },
+ "accuracy_39_before_fix4": 0.8462
 }

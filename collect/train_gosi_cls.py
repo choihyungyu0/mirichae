@@ -70,10 +70,11 @@ def load():
     test = []
     for g in nam:
         s = second[g["seq"]]
-        gold = human[g["seq"]] if (s["변경종류_판정"] == "애매" and g["seq"] in human) else gold_of(s["변경종류_재판독"])
+        # 팀 확정값(gosi_human.csv)이 있으면 그 값 (2026-12-16 기준 명문화 뒤 4건 수정으로 「애매」가 아닌 고시에도 적용)
+        gold = human[g["seq"]] if g["seq"] in human else gold_of(s["변경종류_재판독"])
         L = lab["items"].get(g["seq"], {})
         test.append({"seq": g["seq"], "no": g["no"], "title": g["title"], "body": (bodies.get(g["seq"]) or {}).get("body", ""), "gold": gold,
-                     "gold_src": "팀 확정(gosi_human.csv)" if g["seq"] in human and s["변경종류_판정"] == "애매" else "팀 재판독", "rule": L.get(RK), "rule_old": L.get("rule_old"), "ai": L.get(AK)})
+                     "gold_src": "팀 확정(gosi_human.csv)" if g["seq"] in human else "팀 재판독", "rule": L.get(RK), "rule_old": L.get("rule_old"), "ai": L.get(AK)})
     excl = {g["seq"] for g in nam} | {(g["no"], g["title"]) for g in nam}
     keep = None
     if V2:

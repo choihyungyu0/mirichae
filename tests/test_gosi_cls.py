@@ -85,3 +85,19 @@ def test_dedup_counts():
     reg = json.load(open(os.path.join(ROOT, "data", "gosi_region.json"), encoding="utf-8"))["items"]
     assert d["before"] == len(reg) and d["after"] == len(d["keep"]) == len({"".join(v["no"].split()) for v in reg.values()})
     assert d["before"] - d["after"] == len(d["dropped"])
+
+
+def test_rescore_fix4():
+    """정답 4건을 고친 뒤 다시 센 표: 고치기 전 값은 원래 표와 같고, 바뀐 정답은 사람이 정한 4건뿐"""
+    import csv
+    sys.path.insert(0, os.path.join(ROOT, "collect"))
+    import rescore_gosi_cls as R
+    ev = json.load(open(os.path.join(ROOT, "data", "gosi_cls_eval.json"), encoding="utf-8"))
+    human = {r["seq"]: r["value"] for r in csv.DictReader(open(os.path.join(ROOT, "data", "gosi_human.csv"), encoding="utf-8-sig")) if r["field"] == "change_type"}
+    out = R.rescore(ev, human)
+    assert {(c["seq"], c["before"], c["after"]) for c in out["changed"]} == {
+        ("639541", "작성", "인가"), ("639536", "작성", "변경"), ("624617", "작성", "변경"), ("631347", "정정", "변경")}
+    for r, c in zip(out["rows"], ev["compare"]):
+        assert r["accuracy_before"] == c["accuracy"]
+    saved = json.load(open(os.path.join(ROOT, "data", "gosi_cls_eval_fix4.json"), encoding="utf-8"))
+    assert [r["accuracy_after"] for r in saved["rows"]] == [r["accuracy_after"] for r in out["rows"]]

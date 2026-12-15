@@ -86,7 +86,8 @@ def test_jibun_sort_key():
 def test_human_decisions_applied():
     from gosi_second_compare import judge_type
     hum = {r["seq"]: r["value"] for r in csv.DictReader(open(os.path.join(ROOT, "data", "gosi_human.csv"), encoding="utf-8-sig"))}
-    assert hum == {"639550": "정정", "640354": "확인 필요"}
+    # 2026-12-16 기준 명문화 뒤 4건 수정(639541·639536·624617·631347)을 더한 값
+    assert hum == {"639550": "정정", "640354": "확인 필요", "639541": "인가", "639536": "변경", "624617": "변경", "631347": "변경"}
     g = {x["id"]: x for x in GOSI}
     for seq, v in hum.items():
         assert g[seq]["change"] == v
