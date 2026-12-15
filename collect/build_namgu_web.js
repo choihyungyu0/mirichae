@@ -87,6 +87,8 @@ const sources = readJson(path.join(DATA, "gosi_sources.json"));
 const gj = readCsv(path.join(DATA, "gosi_judge.csv"));
 const zs = readCsv(path.join(DATA, "zone_summary.csv"));
 const mism = readCsv(path.join(DATA, "gosi_mismatch.csv"));
+// 사람이 확정한 값 (data/gosi_human.csv). 규칙·AI 값보다 먼저 쓴다
+const human = fs.existsSync(path.join(DATA, "gosi_human.csv")) ? readCsv(path.join(DATA, "gosi_human.csv")) : [];
 const bcsv = readCsv(path.join(DATA, "buildings_남구.csv"));
 const bmin = readJson(path.join(OUT, "buildings.min.json"));
 const billsSrc = readJson(path.join(WEB, "data", "bills.json"));
@@ -133,6 +135,10 @@ if (!CHECK_ONLY) {
       if (ai.fields.zone_name && !item.zone_ai) item.zone_ai = ai.fields.zone_name.value;
       if (ai.fields.change_type && ai.fields.change_type.value !== "확인 필요") item.change = ai.fields.change_type.value;
     }
+    human.filter((h) => h.seq === g.seq).forEach((h) => {
+      if (h.field === "change_type") item.change = h.value;
+      item.human = Object.assign(item.human || {}, { [h.field]: { value: h.value, decided: h.decided, reason: h.reason } });
+    });
     const bd = bodies[g.seq];
     if (bd && bd.body) item.body = { text: bd.body, fetched_at: bd.fetched_at, attachments: bd.attachments || [] };
     if (pilotNos.includes(g.no)) {
@@ -475,6 +481,7 @@ function scan(label, text) {
   .forEach((f) => scan("web/" + f, fs.readFileSync(path.join(WEB, f), "utf8")));
 scan("web/data/demo_rules.json", JSON.stringify(demoW.demos.map((d) => ({ t: d.title, n: d.rule_note, c: d.conclusion }))));
 fs.readdirSync(path.join(WEB, "namgu")).filter((f) => /\.(html|js|css)$/.test(f)).forEach((f) => scan("web/namgu/" + f, fs.readFileSync(path.join(WEB, "namgu", f), "utf8")));
+if (fs.existsSync(path.join(OUT, "officer.json"))) scan("web/data/namgu/officer.json", fs.readFileSync(path.join(OUT, "officer.json"), "utf8"));
 gosiW.forEach((g) => scan("gosi " + g.no, JSON.stringify(Object.assign({}, g, { source: null, extract: (g.extract || []).map((e) => Object.assign({}, e, { evidence: "" })) }))));
 Object.values(draftsW).forEach((d) => { if (/[—–]/.test(JSON.stringify(d.sentences.map((s) => s.h + s.text)))) failures.push("BR-T1 대시(—) 사용: 초안 " + d.no); });
 Object.values(draftsW).forEach((d) => scan("초안 " + d.no, JSON.stringify(d.sentences.map((s) => ({ h: s.h, text: s.text })).concat([d.footer]))));

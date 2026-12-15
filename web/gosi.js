@@ -64,7 +64,7 @@
     });
     var wait = D.gosi.filter(function (g) { return g.status !== "판정"; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     var open = sel && sel.status !== "판정";
-    return '<div class="side-head"><b>고시 목록</b><span>' + fmt(D.gosi.length) + "건 · 2025.09~</span></div>" +
+    return workListHtml() + '<div class="side-head"><b>고시 목록</b><span>' + fmt(D.gosi.length) + "건 · 2025.09~</span></div>" +
       '<div class="side-cols"><span>구역 · 고시번호 · 고시일</span><span>대상</span></div>' +
       '<section class="list-group"><h3>구역 확인 <b>' + fmt(done.length) + '</b></h3><ul class="gosi-list">' + done.map(function (g) { return item(g, sel); }).join("") + "</ul></section>" +
       '<details class="list-group"' + (open ? " open" : "") + "><summary>구역 미확보 <b>" + fmt(wait.length) + '</b></summary><ul class="gosi-list">' + wait.map(function (g) { return item(g, sel); }).join("") + "</ul></details>";
@@ -151,7 +151,8 @@
   function checkHtml(g) {
     var rows = [];
     if (g.read) ["zone_name", "change_type", "rep_jibun"].forEach(function (k) {
-      var v = g.read.fields[k];
+      var v = g.read.fields[k], hu = g.human && g.human[k];
+      if (hu) { rows.push({ k: FIELD[k], v: hu.value, ev: hu.reason, src: "담당자 확정 " + dt(hu.decided), ok: true }); return; }
       rows.push(v ? { k: FIELD[k], v: v.value, ev: v.evidence, src: SRC[v.source] || v.source, ok: true } : { k: FIELD[k], v: "원문에서 찾지 못함", ev: "", src: "", ok: true });
     });
     (g.extract || []).filter(function (e) { return e.field === "이전 고시" || e.field === "근거 법령" || e.field === "구역 면적(㎡)"; })
@@ -197,8 +198,229 @@
     return h;
   }
 
+  // ------------------------------------------------------------ 담당자 업무 (?work=mismatch|lookup|notice)
+  // 자료: data/namgu/officer.json (collect/build_officer.js), 필지 색인은 data/namgu/resident.json. 화면에서 지어낸 숫자는 없다.
+  var WORKS = [["mismatch", "고시·등재 불일치 점검표"], ["lookup", "접수 필지 정비구역 저촉 확인"], ["notice", "공람·통지 대상 건물 목록"]];
+  var LAW = {
+    mismatch: "토지이용규제 기본법 제8조 제9항",
+    lookup: "도시 및 주거환경정비법 제19조",
+    notice: "도시 및 주거환경정비법 제15조",
+  };
+  var ART19 = "정비구역에서 건축물의 건축, 공작물의 설치, 토지의 형질변경, 토석의 채취, 토지분할, 물건을 쌓아 놓는 행위 등을 하려면 시장·군수등의 허가를 받아야 하며, 허가받은 사항을 변경할 때도 같습니다(도시 및 주거환경정비법 제19조 제1항). 허가가 필요한 행위의 세부와 예외는 같은 법 시행령과 원문으로 확인해 주세요.";
+  function currentWork() {
+    var m = location.search.match(/[?&]work=(mismatch|lookup|notice)/);
+    return m ? m[1] : "";
+  }
+  function qget(k) { return new URLSearchParams(location.search).get(k) || ""; }
+  function workListHtml() {
+    var w = currentWork(), O = D.off;
+    var sub = O ? { mismatch: fmt(O.totals.attr_only + O.totals.shape_only) + "필지", lookup: fmt(O.zones.length) + "구역", notice: fmt(O.totals.buildings) + "동" } : {};
+    return '<section class="list-group"><h3>담당자 업무 <b>' + WORKS.length + '</b></h3><ul class="gosi-list">' + WORKS.map(function (x) {
+      return '<li><a href="?work=' + x[0] + '"' + (w === x[0] ? ' aria-current="true"' : "") + '><span class="r1"><span class="t">' + esc(x[1]) + '</span><span class="n">' + esc(sub[x[0]] || "") + "</span></span>" +
+        '<span class="r2"><span>근거 ' + esc(LAW[x[0]]) + "</span></span></a></li>";
+    }).join("") + "</ul></section>";
+  }
+  function workHead(w, metaRows, acts, kpis) {
+    var name = WORKS.filter(function (x) { return x[0] === w; })[0][1];
+    return '<header class="rec"><nav class="crumb" aria-label="위치">담당자 업무 <i>/</i> <b>' + esc(name) + "</b></nav>" +
+      '<div class="rec-top"><div class="rec-title"><p class="tags"><span class="tg tg-line">근거 ' + esc(LAW[w]) + "</span></p><h2>" + esc(name) + "</h2></div>" +
+      '<div class="rec-act no-print">' + (acts || "") + "</div></div>" +
+      '<dl class="meta">' + metaRows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" +
+      (kpis ? '<div class="kpi" role="group" aria-label="집계">' + kpis.map(function (k, i) {
+        return "<div" + (i === 0 ? ' class="k1"' : "") + '><span class="k">' + esc(k[0]) + '</span><span class="v">' + k[1] + '</span><span class="s">' + esc(k[2]) + "</span></div>";
+      }).join("") + "</div>" : "") + "</header>";
+  }
+  function zoneByName(n) { return D.off.zones.filter(function (z) { return z.name === n; })[0]; }
+  function pct(v) { return v == null ? "-" : (Math.round(v * 1000) / 10) + "%"; }
+  function download(name, blob) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function hwpxButton(btn, paras, title, file) {
+    btn.disabled = true; btn.textContent = "만드는 중…";
+    Hwpx.build(paras, title).then(function (blob) { download(file, blob); })
+      .catch(function (e) { alert("한글 파일을 만들지 못했습니다: " + e.message); })
+      .then(function () { btn.disabled = false; btn.textContent = "한글(HWPX) 내려받기"; });
+  }
+
+  // 1. 고시·등재 불일치 점검표
+  var KIND_A = "필지 속성엔 있는데 구역 도형 밖", KIND_S = "도형 안인데 속성 없음";
+  function mismatchRows() {
+    var out = [];
+    D.off.zones.forEach(function (z) {
+      [[KIND_A, z.attr_only], [KIND_S, z.shape_only]].forEach(function (k) {
+        k[1].forEach(function (p) { out.push({ z: z, kind: k[0], p: p }); });
+      });
+    });
+    return out;
+  }
+  function mismatchHtml() {
+    var O = D.off, t = O.totals;
+    var h = workHead("mismatch", [["점검 범위", "판정을 마친 정비구역 " + fmt(t.zones) + "곳 · 필지 " + fmt(t.parcels) + "곳"], ["기준 1", "토지이용계획 정비구역 속성 (필지별 등재)"],
+      ["기준 2", "브이월드 구역 도형 (고시 지형도면), 필지 면적의 " + Math.round(O.min_overlap * 100) + "% 이상 겹치면 도형 안"], ["근거", esc(LAW.mismatch)]],
+      '<button class="btn" type="button" id="btn-csv">CSV 내려받기</button><button class="btn ghost" type="button" id="btn-hwpx-w">한글(HWPX) 내려받기</button>',
+      [["불일치 필지", fmt(t.attr_only + t.shape_only) + "<i>필지</i>", "두 기준이 어긋남"], ["속성엔 있는데 도형 밖", fmt(t.attr_only) + "<i>필지</i>", "등재는 있고 도형 밖"],
+        ["도형 안인데 속성 없음", fmt(t.shape_only) + "<i>필지</i>", "도형 안, 등재 없음"], ["점검 필지", fmt(t.parcels) + "<i>필지</i>", "구역 " + fmt(t.zones) + "곳"],
+        ["속성 미조회", fmt(t.unqueried) + "<i>필지</i>", "속성을 조회하지 못한 필지"]]);
+    h += '<div class="g-body"><div id="tab-panel">';
+    h += '<h3 class="sec-h">구역별 건수</h3><div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th>구역</th><th>구역번호</th><th>도형 기준일</th><th class="num">점검 필지</th><th class="num">속성엔 있는데 도형 밖</th><th class="num">도형 안인데 속성 없음</th></tr></thead><tbody>' +
+      O.zones.map(function (z) {
+        return '<tr><td class="k">' + esc(z.name) + "</td><td>" + esc(z.no) + "</td><td>" + esc(dt(z.shape_date)) + '</td><td class="num">' + fmt(z.parcels) + '</td><td class="num"><b>' + fmt(z.attr_only.length) + '</b></td><td class="num">' + fmt(z.shape_only.length) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    O.zones.forEach(function (z) {
+      [[KIND_A, z.attr_only], [KIND_S, z.shape_only]].forEach(function (k) {
+        h += '<h3 class="sec-h">' + esc(z.name) + " · " + esc(k[0]) + " " + fmt(k[1].length) + "필지</h3>";
+        if (!k[1].length) { h += '<p class="note">해당 필지 없음.</p>'; return; }
+        h += '<div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th>지번</th><th class="num">도형 겹침</th><th class="num">건물</th><th>이유</th><th>설명</th></tr></thead><tbody>' +
+          k[1].map(function (p) {
+            return '<tr><td class="k">' + esc(p.dong + " " + p.jibun) + '</td><td class="num">' + pct(p.overlap) + '</td><td class="num">' + fmt(p.bldg) + "</td><td>" + esc(p.reason || "이유 미분석") + '</td><td class="ev">' + esc(p.note) + "</td></tr>";
+          }).join("") + "</tbody></table></div>";
+      });
+    });
+    h += '<p class="note">「이유」는 구역 도형 고시일과 필지별 정비구역 등록일을 비교해 붙였습니다(서봉덕·대명3동 뉴타운 8필지만 분석). 불일치 여부의 확정은 담당자가 지형도면 원본으로 합니다.</p>';
+    return h + "</div>" + '<aside class="g-aside"><div class="box"><h4>점검 기준</h4><table class="mini"><tbody><tr><th>속성만</th><td>' + esc(KIND_A) + "</td></tr><tr><th>도형만</th><td>" + esc(KIND_S) +
+      "</td></tr><tr><th>근거</th><td>" + esc(LAW.mismatch) + '</td></tr></tbody></table><p class="sm">건축물 데이터 기반 추정, 확정은 담당자</p></div></aside></div>';
+  }
+  function csvCell(v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function bindMismatch() {
+    var rows = mismatchRows();
+    document.getElementById("btn-csv").onclick = function () {
+      var lines = [["구역", "구역번호", "구분", "법정동", "지번", "PNU", "도형 겹침 비율", "건물 동수", "이유", "설명", "근거"].join(",")];
+      rows.forEach(function (r) {
+        lines.push([r.z.name, r.z.no, r.kind, r.p.dong, r.p.jibun, r.p.pnu, r.p.overlap == null ? "" : r.p.overlap, r.p.bldg, r.p.reason || "이유 미분석", r.p.note, LAW.mismatch].map(csvCell).join(","));
+      });
+      download("고시등재_불일치_점검표.csv", new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }));
+    };
+    document.getElementById("btn-hwpx-w").onclick = function () {
+      var O = D.off, t = O.totals;
+      var paras = [{ text: "고시·등재 불일치 점검표", style: "title" },
+        { text: "근거: " + LAW.mismatch + " · 판정을 마친 정비구역 " + t.zones + "곳, 필지 " + fmt(t.parcels) + "곳 · 건축물 데이터 기반 추정, 확정은 담당자", style: "small" },
+        { text: "필지 속성엔 있는데 구역 도형 밖 " + fmt(t.attr_only) + "필지, 도형 안인데 속성 없음 " + fmt(t.shape_only) + "필지." }];
+      O.zones.forEach(function (z) {
+        paras.push({ text: z.name + " (" + z.no + ", 도형 기준일 " + dt(z.shape_date) + ")", style: "head" });
+        [[KIND_A, z.attr_only], [KIND_S, z.shape_only]].forEach(function (k) {
+          paras.push({ text: k[0] + " " + fmt(k[1].length) + "필지" + (k[1].length ? "" : ": 해당 없음") });
+          k[1].forEach(function (p, i) {
+            paras.push({ text: (i + 1) + ". " + p.dong + " " + p.jibun + " · 도형 겹침 " + pct(p.overlap) + " · 건물 " + p.bldg + "동 · " + (p.reason || "이유 미분석") + (p.note ? " (" + p.note + ")" : ""), style: "small" });
+          });
+        });
+      });
+      hwpxButton(this, paras, "고시·등재 불일치 점검표", "고시등재_불일치_점검표.hwpx");
+    };
+  }
+
+  // 2. 접수 필지 정비구역 저촉 확인
+  function normJibun(v) {
+    v = String(v || "").replace(/\s+/g, "").replace(/번지$/, "");
+    var san = /^산/.test(v); v = v.replace(/^산/, "");
+    var m = v.match(/^(\d+)(?:-(\d+))?$/);
+    if (!m) return null;
+    return (san ? "산" : "") + (m[2] && m[2] !== "0" ? m[1] + "-" + String(Number(m[2])) : String(Number(m[1])));
+  }
+  function lookupResult(dong, raw) {
+    var j = normJibun(raw);
+    if (!raw) return "";
+    if (!j) return '<div class="callout"><b>입력 확인</b><p>지번은 숫자로 적어 주세요. 예: 2301-2</p></div>';
+    var hits = (D.res.parcels[dong] || {})[j];
+    if (!hits) {
+      return '<div class="callout"><b>판정 범위 밖, 토지이음 확인</b><p>' + esc(dong + " " + j) + "번지는 판정을 마친 정비구역 " + fmt(D.off.zones.length) + "곳에 없습니다. 남구 정비구역 " + fmt(D.off.ledger_total) +
+        "곳 가운데 나머지 구역은 판정 전이라 해당 여부를 추정하지 않습니다. 토지이음(eum.go.kr) 토지이용계획에서 확인해 주세요.</p></div>";
+    }
+    return hits.map(function (hh) {
+      var z = zoneByName(D.res.zones[hh[0]].name), g = z.gosi[0], ok = hh[1] === 1;
+      var attrOnly = z.attr_only.some(function (p) { return p.dong === dong && p.jibun === j; });
+      return '<h3 class="sec-h">' + esc(dong + " " + j) + "번지 · " + esc(z.name) + "</h3>" +
+        '<table class="grid-tbl"><tbody>' +
+        '<tr><td class="k">정비구역 여부</td><td><b>' + (ok ? "정비구역 안" : "확인 필요") + "</b> " + (ok ? '<span class="tg tg-line">두 기준 모두 해당</span>' : '<span class="tg tg-warn">' + (attrOnly ? "필지 속성엔 있는데 구역 도형 밖" : "한쪽 기준만 해당") + "</span>") + "</td></tr>" +
+        '<tr><td class="k">구역명</td><td>' + esc(z.name) + " (" + esc(z.no) + " · " + esc(z.ledger_name) + ")</td></tr>" +
+        '<tr><td class="k">최근 고시</td><td>' + esc(g.no) + " (" + esc(dt(g.date)) + ")" + (g.status === "판정" ? ' · <a href="?gosi=' + esc(g.id) + '">고시 보기</a>' : "") + "</td></tr>" +
+        '<tr><td class="k">변경 종류</td><td>' + esc(g.change || "-") + "</td></tr>" +
+        '<tr><td class="k">사업 단계</td><td>' + esc(z.stage || "공개 자료 없음") + "</td></tr>" +
+        '<tr><td class="k">이 필지 건물</td><td>' + (hh[2] ? fmt(hh[2]) + "동" : "건축물 자료 없음") + "</td></tr>" +
+        '<tr><td class="k">구역 도형 기준일</td><td>' + esc(dt(z.shape_date)) + "</td></tr></tbody></table>" +
+        '<div class="callout" style="margin-top:12px"><b>행위제한 안내 (' + esc(LAW.lookup) + ")</b><p>" + esc(ART19) +
+        (ok ? "" : " 이 필지는 두 기준 중 한쪽만 해당하므로 지형도면 원본으로 구역 포함 여부를 먼저 확인해 주세요.") + "</p></div>";
+    }).join("");
+  }
+  function lookupHtml() {
+    var dong = qget("d") || "대명동", jb = qget("j");
+    var h = workHead("lookup", [["판정 범위", "판정을 마친 정비구역 " + fmt(D.off.zones.length) + "곳 (남구 정비구역 " + fmt(D.off.ledger_total) + "곳 중)"], ["판정 필지", fmt(D.res.total) + "곳"],
+      ["범위 밖", "추정하지 않고 「판정 범위 밖, 토지이음 확인」으로 표시"], ["근거", esc(LAW.lookup)]]);
+    h += '<div class="g-body"><div id="tab-panel">' +
+      '<form class="toolbar" id="lk-form" autocomplete="off"><label>법정동 <select id="lk-dong">' + ["대명동", "봉덕동", "이천동"].map(function (d) {
+        return '<option value="' + d + '"' + (d === dong ? " selected" : "") + ">" + d + "</option>";
+      }).join("") + '</select></label><label>지번 <input type="search" id="lk-jibun" placeholder="예: 2301-2" value="' + esc(jb) + '"></label><button class="btn" type="submit">확인</button></form>' +
+      '<div id="lk-out">' + lookupResult(dong, jb) + "</div>" +
+      '<p class="note">입력한 동·지번은 저장하거나 보내지 않습니다. 화면 결과는 공개 자료로 계산한 추정이며 확정은 담당자가 합니다.</p></div>' +
+      '<aside class="g-aside"><div class="box"><h4>판정을 마친 구역</h4><table class="mini"><tbody>' + D.off.zones.map(function (z) {
+        return "<tr><th>" + esc(z.no) + "</th><td>" + esc(z.name) + "</td></tr>";
+      }).join("") + "</tbody></table></div></aside></div>";
+    return h;
+  }
+  function bindLookup() {
+    document.getElementById("lk-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var d = document.getElementById("lk-dong").value, j = document.getElementById("lk-jibun").value.trim();
+      history.replaceState(null, "", "?work=lookup&d=" + encodeURIComponent(d) + "&j=" + encodeURIComponent(j));
+      document.getElementById("lk-out").innerHTML = lookupResult(d, j);
+    });
+  }
+
+  // 3. 공람·통지 대상 건물 목록
+  function yearsText(b) {
+    var y = b.years, s = !y.length ? "" : y.length <= 3 ? y.join("·") : y[0] + "~" + y[y.length - 1] + " (" + y.length + "개 연도)";
+    return (s || "") + (b.no_year ? (s ? ", " : "") + "미상 " + b.no_year + "동" : "");
+  }
+  function usesText(b) { return b.uses.map(function (u) { return u[0] + " " + u[1]; }).join(", "); }
+  function noticeHtml() {
+    var zs = D.off.zones, z = zoneByName(qget("z")) || zs[0];
+    var tgt = z.buildings.filter(function (b) { return b.judge === "대상"; });
+    var sumN = function (a) { return a.reduce(function (s, b) { return s + b.n; }, 0); };
+    var h = workHead("notice", [["구역", esc(z.name) + " (" + esc(z.no) + ")"], ["사업 단계", esc(z.stage || "공개 자료 없음")], ["담는 항목", "주소(지번), 동수, 사용승인연도, 주용도"], ["개인정보", "소유자 이름 등은 넣지 않음"], ["근거", esc(LAW.notice)]],
+      '<button class="btn" type="button" id="btn-hwpx-w">한글(HWPX) 내려받기</button>',
+      [["건물", fmt(z.bldg_total) + "<i>동</i>", "구역 필지 위 건물"], ["필지(주소)", fmt(z.buildings.length) + "<i>곳</i>", "건물이 있는 필지"], ["대상", fmt(sumN(tgt)) + "<i>동</i>", "두 기준 모두 해당"],
+        ["확인 필요", fmt(z.bldg_total - sumN(tgt)) + "<i>동</i>", "한쪽 기준만 해당"], ["구역 필지", fmt(z.parcels) + "<i>필지</i>", "도형 기준일 " + dt(z.shape_date)]]);
+    h += '<div class="g-body"><div id="tab-panel"><form class="toolbar" id="nt-form"><label>구역 <select id="nt-zone">' + zs.map(function (x) {
+      return '<option value="' + esc(x.name) + '"' + (x === z ? " selected" : "") + ">" + esc(x.name) + " (" + fmt(x.bldg_total) + "동)</option>";
+    }).join("") + "</select></label></form>" +
+      '<div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th class="num">번호</th><th>주소</th><th class="num">동수</th><th>사용승인연도</th><th>주용도</th><th>판정</th></tr></thead><tbody>' +
+      z.buildings.map(function (b, i) {
+        return '<tr><td class="num">' + (i + 1) + "</td><td>" + esc(b.addr) + '</td><td class="num">' + fmt(b.n) + "</td><td>" + esc(yearsText(b)) + "</td><td>" + esc(usesText(b)) + "</td><td>" + (b.judge === "대상" ? "대상" : '<span class="tg tg-warn">확인 필요</span>') + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      '<p class="note">건축물 데이터 기반 목록입니다. 통지 대상의 확정은 담당자가 토지·건축물 대장으로 합니다.</p></div>' +
+      '<aside class="g-aside"><div class="box"><h4>목록 기준</h4><table class="mini"><tbody><tr><th>대상</th><td>필지 속성·구역 도형 모두 해당</td></tr><tr><th>확인 필요</th><td>한쪽 기준만 해당</td></tr><tr><th>근거</th><td>' + esc(LAW.notice) + "</td></tr></tbody></table></div></aside></div>";
+    return h;
+  }
+  function bindNotice() {
+    document.getElementById("nt-zone").addEventListener("change", function () {
+      history.replaceState(null, "", "?work=notice&z=" + encodeURIComponent(this.value));
+      render();
+    });
+    document.getElementById("btn-hwpx-w").onclick = function () {
+      var z = zoneByName(qget("z")) || D.off.zones[0];
+      var paras = [{ text: z.name + " 공람·통지 대상 건물 목록", style: "title" },
+        { text: "근거: " + LAW.notice + " · " + z.no + " " + z.ledger_name + " · 사업 단계 " + (z.stage || "공개 자료 없음") + " · 건축물 데이터 기반 추정, 확정은 담당자", style: "small" },
+        { text: "건물 " + fmt(z.bldg_total) + "동, 필지(주소) " + fmt(z.buildings.length) + "곳. 소유자 이름 등 개인정보는 넣지 않았습니다." },
+        { text: "번호 · 주소 · 동수 · 사용승인연도 · 주용도 · 판정", style: "head" }];
+      z.buildings.forEach(function (b, i) {
+        paras.push({ text: (i + 1) + ". " + b.addr + " · " + b.n + "동 · " + (yearsText(b) || "미상") + " · " + usesText(b) + " · " + b.judge });
+      });
+      hwpxButton(this, paras, z.name + " 공람·통지 대상 건물 목록", z.no + "_" + z.name.replace(/\s+/g, "_") + "_공람통지_건물목록.hwpx");
+    };
+  }
+
+  function renderWork(w) {
+    var body = w === "mismatch" ? mismatchHtml() : w === "lookup" ? lookupHtml() : noticeHtml();
+    $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail">' + body + "</section></div>";
+    if (w === "mismatch") bindMismatch(); else if (w === "lookup") bindLookup(); else bindNotice();
+  }
+
   // ------------------------------------------------------------ 그리기
   function render() {
+    var w = currentWork();
+    if (w && D.off && D.res) { renderWork(w); return; }
     var sel = current(), tab = currentTab(sel);
     var tabs = TABS.filter(function (t) { return t[0] !== "draft" || D.drafts[sel.id]; });
     var h = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(sel) + "</aside>" +
@@ -259,7 +481,7 @@
   }
 
   document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest("a[href^='?gosi=']");
+    var a = e.target.closest && e.target.closest("a[href^='?gosi='], a[href^='?work=']");
     if (!a || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     history.pushState(null, "", a.getAttribute("href"));
@@ -270,8 +492,9 @@
 
   // 둘러보기(tour.js)가 탭을 바꿀 때 쓴다
   window.MirichaeGosi = { showTab: function (t) { if (D.gosi) showTab(t); }, ready: null };
-  window.MirichaeGosi.ready = Promise.all([getJSON("data/namgu/gosi.json"), getJSON("data/namgu/drafts.json")]).then(function (r) {
-    D.gosi = r[0]; D.drafts = r[1];
+  window.MirichaeGosi.ready = Promise.all([getJSON("data/namgu/gosi.json"), getJSON("data/namgu/drafts.json"),
+    getJSON("data/namgu/officer.json"), getJSON("data/namgu/resident.json")]).then(function (r) {
+    D.gosi = r[0]; D.drafts = r[1]; D.off = r[2]; D.res = r[3];
     document.getElementById("hdr-gosi").textContent = fmt(D.gosi.length);
     render();
   }).catch(function (e) { $view.innerHTML = "<p>자료를 불러오지 못했습니다: " + esc(e.message) + "</p>"; });

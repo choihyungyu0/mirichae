@@ -8,6 +8,7 @@
   - 화면 값이 바뀌었으면 새 값을 재판독 글과 다시 맞춘다: same_type()
     새 값의 낱말이 재판독 글에 들어 있으면 「일치」, 아니면 「다름」. 해제·연장은 해제 또는 연장이 있으면 된다.
     바뀐 행은 모두 표로 따로 낸다 (사람이 다시 확인할 수 있게)
+  - data/gosi_human.csv 에 사람이 확정한 변경 종류가 있으면 「사람 확정」으로 따로 센다 (기계 판정과 섞지 않음)
 구역명·대표 지번은 이번에 다시 읽지 않았으므로 화면 값이 CSV 화면값과 같은지만 확인한다.
 """
 import csv
@@ -19,6 +20,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV = os.path.join(ROOT, "data", "gosi_second_read.csv")
 GOSI = os.path.join(ROOT, "web", "data", "namgu", "gosi.json")
+HUMAN = os.path.join(ROOT, "data", "gosi_human.csv")
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -41,8 +43,10 @@ def same_type(value, second):
     return v in s
 
 
-def judge_type(row, screen):
-    """(판정, 근거) : 화면 값이 그대로면 사람 판정, 바뀌었으면 same_type"""
+def judge_type(row, screen, human=None):
+    """(판정, 근거) : 사람 확정이 있으면 「사람 확정」, 화면 값이 그대로면 사람 판정, 바뀌었으면 same_type"""
+    if human is not None and squash(human) == squash(screen):
+        return "사람 확정", "사람 확정"
     if squash(screen) == squash(row["변경종류_화면값"]):
         return row["변경종류_판정"], "사람 판정 그대로"
     return ("일치" if same_type(screen, row["변경종류_재판독"]) else "다름"), "새 값 재판정"
@@ -54,16 +58,20 @@ def main():
     with open(GOSI, encoding="utf-8") as f:
         items = json.load(f)
     gosi = {g["id"]: g for g in (items["items"] if isinstance(items, dict) else items)}
+    human = {}
+    if os.path.exists(HUMAN):
+        with open(HUMAN, encoding="utf-8-sig") as f:
+            human = {h["seq"]: h["value"] for h in csv.DictReader(f) if h["field"] == "change_type"}
     before = {"일치": 0, "다름": 0, "애매": 0}
-    after = {"일치": 0, "다름": 0, "애매": 0}
+    after = {"일치": 0, "다름": 0, "애매": 0, "사람 확정": 0}
     changed, other = [], []
     for r in rows:
         g = gosi[r["seq"]]
         before[r["변경종류_판정"]] = before.get(r["변경종류_판정"], 0) + 1
-        verdict, how = judge_type(r, g["change"])
+        verdict, how = judge_type(r, g["change"], human.get(r["seq"]))
         after[verdict] = after.get(verdict, 0) + 1
         if how != "사람 판정 그대로":
-            src = ((g.get("read") or {}).get("fields") or {}).get("change_type", {}).get("source", "규칙")
+            src = "사람 확정" if how == "사람 확정" else ((g.get("read") or {}).get("fields") or {}).get("change_type", {}).get("source", "규칙")
             changed.append((r["seq"], r["제목"], r["변경종류_화면값"], g["change"], src, r["변경종류_재판독"], r["변경종류_판정"], verdict))
         f = (g.get("read") or {}).get("fields") or {}
         zn = (f.get("zone_name") or {}).get("value", "")
@@ -73,7 +81,7 @@ def main():
     n = len(rows)
     print("| 변경 종류 | 고치기 전 | 고친 뒤 |")
     print("|---|---|---|")
-    for k in ("일치", "다름", "애매"):
+    for k in ("일치", "다름", "애매", "사람 확정"):
         print("| %s | %d | %d |" % (k, before.get(k, 0), after.get(k, 0)))
     print("| 일치율 | %d/%d | %d/%d |" % (before["일치"], n, after["일치"], n))
     print("\n화면 값이 바뀐 고시 %d건" % len(changed))
