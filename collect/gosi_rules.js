@@ -4,6 +4,8 @@
  *   extract(원문) → [{field, value, evidence}] 구역명·대표 지번·이전 고시·근거 법령·구역 면적
  */
 "use strict";
+const Check = require(require("path").join(__dirname, "..", "web", "namgu", "check.js"));
+const TYPES = ["지정", "변경", "해제·연장", "인가", "준공", "확인 필요"];
 // ---------------------------------------------------------------- 고시 변경 종류 (GSI-04)
 function changeType(title) {
   if (/준공|사용검사/.test(title)) return "준공";
@@ -36,4 +38,18 @@ function extract(text) {
   return out;
 }
 
-module.exports = { changeType, extract };
+// ---------------------------------------------------------------- 원문 대조 (BR-A1)
+// AI 읽기(ai_read_gosi.js)와 규칙·AI 비교(gosi_ai_compare.js)가 같은 함수를 쓴다
+function norm(v) { return Check.squash(String(v || "")).replace(/[「」『』()]/g, ""); }
+
+function verify(field, v, src) {
+  if (!v || !v.value) return { ok: false, why: "값 없음" };
+  if (!v.evidence || !Check.contains(src, v.evidence)) return { ok: false, why: "근거 문구가 원문에 없음" };
+  const cmp = Check.compare(v.value, [v.evidence]);
+  if (!cmp.pass) return { ok: false, why: "값의 숫자·지번이 근거에 없음: " + cmp.missing.join(",") };
+  if (field === "change_type" && TYPES.indexOf(v.value) < 0) return { ok: false, why: "변경 종류 목록 밖 값" };
+  if (field === "zone_name" && !Check.contains(src, v.value.replace(/[「」『』]/g, ""))) return { ok: false, why: "구역명이 원문에 그대로 없음" };
+  return { ok: true };
+}
+
+module.exports = { changeType, extract, verify, norm, TYPES };

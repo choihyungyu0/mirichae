@@ -15,13 +15,11 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
-const Check = require(path.join(__dirname, "..", "web", "namgu", "check.js"));
-const { changeType, extract } = require(path.join(__dirname, "gosi_rules.js"));
+const { changeType, extract, verify, norm } = require(path.join(__dirname, "gosi_rules.js"));
 
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "data", "gosi_ai.json");
 const KEEP = process.argv.includes("--keep");
-const TYPES = ["지정", "변경", "해제·연장", "인가", "준공", "확인 필요"];
 
 function envKey(name) {
   if (process.env[name]) return process.env[name].trim();
@@ -57,18 +55,6 @@ const SYS = [
   "rep_jibun: 고시가 가리키는 대표 지번 (예: 대명동 1111번지). 동 이름과 번지를 함께. 없으면 빈 문자열.",
   "evidence: 그 값을 뒷받침하는, 제목이나 본문에 글자 그대로 있는 짧은 문구(60자 이내). 고쳐 쓰지 말 것. 값이 없으면 둘 다 빈 문자열.",
 ].join("\n");
-
-function norm(v) { return Check.squash(String(v || "")).replace(/[「」『』()]/g, ""); }
-
-function verify(field, v, src) {
-  if (!v || !v.value) return { ok: false, why: "값 없음" };
-  if (!v.evidence || !Check.contains(src, v.evidence)) return { ok: false, why: "근거 문구가 원문에 없음" };
-  const cmp = Check.compare(v.value, [v.evidence]);
-  if (!cmp.pass) return { ok: false, why: "값의 숫자·지번이 근거에 없음: " + cmp.missing.join(",") };
-  if (field === "change_type" && TYPES.indexOf(v.value) < 0) return { ok: false, why: "변경 종류 목록 밖 값" };
-  if (field === "zone_name" && !Check.contains(src, v.value.replace(/[「」『』]/g, ""))) return { ok: false, why: "구역명이 원문에 그대로 없음" };
-  return { ok: true };
-}
 
 async function main() {
   const gosi = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "gosi.json"), "utf8"));

@@ -1,0 +1,2500 @@
+{
+ "generated_at": "2026-12-15",
+ "method": "저장된 AI 답 재검사 (API 호출 없음) · gosi_rules.verify",
+ "model": "gpt-4o-mini-2024-07-18",
+ "gosi": 39,
+ "tally": {
+  "gosi_no": {
+   "rule_value": 39,
+   "rule_pass": 5,
+   "ai_proposed": 0,
+   "ai_pass": 0,
+   "ai_rejected": 0,
+   "cross": 0,
+   "ai_only": 0,
+   "final_pass": 5
+  },
+  "zone_name": {
+   "rule_value": 5,
+   "rule_pass": 5,
+   "ai_proposed": 38,
+   "ai_pass": 33,
+   "ai_rejected": 5,
+   "cross": 5,
+   "ai_only": 28,
+   "final_pass": 33
+  },
+  "change_type": {
+   "rule_value": 36,
+   "rule_pass": 36,
+   "ai_proposed": 39,
+   "ai_pass": 36,
+   "ai_rejected": 3,
+   "cross": 31,
+   "ai_only": 5,
+   "final_pass": 39
+  },
+  "rep_jibun": {
+   "rule_value": 16,
+   "rule_pass": 16,
+   "ai_proposed": 17,
+   "ai_pass": 17,
+   "ai_rejected": 0,
+   "cross": 15,
+   "ai_only": 2,
+   "final_pass": 17
+  },
+  "gosi_date": {
+   "rule_value": 39,
+   "rule_pass": 5,
+   "ai_proposed": 0,
+   "ai_pass": 0,
+   "ai_rejected": 0,
+   "cross": 0,
+   "ai_only": 0,
+   "final_pass": 5
+  }
+ },
+ "totals": {
+  "all_fields": {
+   "rule_pass": 67,
+   "final_pass": 99
+  },
+  "ai_fields": {
+   "rule_pass": 57,
+   "final_pass": 89,
+   "ai_proposed": 94,
+   "ai_pass": 86,
+   "ai_rejected": 8,
+   "cross": 51,
+   "ai_only": 35
+  }
+ },
+ "stored_summary": {
+  "gosi": 39,
+  "ai_pass": 86,
+  "ai_rejected": 8,
+  "cross_match": 51,
+  "calls": 39
+ },
+ "items": [
+  {
+   "seq": "642303",
+   "no": "대구광역시 고시 제2026-181호",
+   "title": "주택건설사업계획 변경승인 및 지형도면 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 고시 제2026-181호",
+     "final_by": "목록",
+     "evidence": "대구광역시 고시 제2026-181호",
+     "pass": true,
+     "rule": "대구광역시 고시 제2026-181호",
+     "rule_pass": true,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명동 87-56 주거복합",
+     "final_by": "AI",
+     "evidence": "「 대명동 87-56 주거복합 」",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명동 87-56 주거복합",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "주택건설사업계획 변경에 대하여",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "대명동 87-56번지",
+     "final_by": "교차 일치",
+     "evidence": "대명동 87-56번지 일원",
+     "pass": true,
+     "rule": "대명동 87-56번지",
+     "rule_pass": true,
+     "ai": "대명동 87-56번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-10-01",
+     "final_by": "목록",
+     "evidence": "2026-10-01",
+     "pass": true,
+     "rule": "2026-10-01",
+     "rule_pass": true,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "641579",
+   "no": "대구광역시 고시 제2026-169호",
+   "title": "서봉덕 재개발사업 정비구역 변경지정 및 지형도면 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 고시 제2026-169호",
+     "final_by": "목록",
+     "evidence": "대구광역시 고시 제2026-169호",
+     "pass": true,
+     "rule": "대구광역시 고시 제2026-169호",
+     "rule_pass": true,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "서봉덕 재개발구역",
+     "final_by": "교차 일치",
+     "evidence": "「서봉덕 재개발구역」에 대하여",
+     "pass": true,
+     "rule": "서봉덕 재개발구역",
+     "rule_pass": true,
+     "ai": "서봉덕 재개발구역",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "정비구역 변경지정",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "봉덕동 540-1번지",
+     "final_by": "교차 일치",
+     "evidence": "봉덕동 540-1번지",
+     "pass": true,
+     "rule": "봉덕동 540-1번지",
+     "rule_pass": true,
+     "ai": "봉덕동 540-1번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-09-21",
+     "final_by": "목록",
+     "evidence": "2026-09-21",
+     "pass": true,
+     "rule": "2026-09-21",
+     "rule_pass": true,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "640354",
+   "no": "대구광역시 남구 고시 제2026-53호",
+   "title": "지적재조사사업 완료지구 지형도면 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-53호",
+     "final_by": "목록",
+     "evidence": "대구광역시 남구 고시 제2026-53호",
+     "pass": true,
+     "rule": "대구광역시 남구 고시 제2026-53호",
+     "rule_pass": true,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명 5 지구",
+     "final_by": "AI",
+     "evidence": "「 대명 5 지구 」 지적재조사사업 완료에 따라",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명 5 지구",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "AI",
+     "evidence": "지적도를 기준으로 변경하고",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-09-01",
+     "final_by": "목록",
+     "evidence": "2026-09-01",
+     "pass": true,
+     "rule": "2026-09-01",
+     "rule_pass": true,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639293",
+   "no": "대구광역시 남구 고시 제2026-48호",
+   "title": "도시관리계획(주차장 공원 공원조성계획) 변경결정 및 지형도면 작성 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-48호",
+     "final_by": "목록",
+     "evidence": "대구광역시 남구 고시 제2026-48호",
+     "pass": true,
+     "rule": "대구광역시 남구 고시 제2026-48호",
+     "rule_pass": true,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "주차장, 공원, 공원조성계획",
+     "final_by": "AI",
+     "evidence": "도시관리계획(주차장, 공원, 공원조성계획) 변경결정",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "주차장, 공원, 공원조성계획",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "규칙",
+     "evidence": "도시관리계획(주차장 공원 공원조성계획) 변경결정 및 지형도면 작성 고시",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": false,
+     "ai_why": "근거 문구가 원문에 없음"
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-08-10",
+     "final_by": "목록",
+     "evidence": "2026-08-10",
+     "pass": true,
+     "rule": "2026-08-10",
+     "rule_pass": true,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639541",
+   "no": "대구광역시 남구 고시 제2026-39호",
+   "title": "도시계획시설(학교)사업 실시계획 변경인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-39호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-39호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "실시계획 변경인가 고시",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-06-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-06-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639561",
+   "no": "대구광역시 남구 고시 제2026-29호",
+   "title": "대명3동 뉴타운 재개발사업 준공인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-29호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-29호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명3동 뉴타운 재개발사업",
+     "final_by": "AI",
+     "evidence": "「대명3동 뉴타운 재개발사업」",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명3동 뉴타운 재개발사업",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "준공",
+     "final_by": "교차 일치",
+     "evidence": "준공인가하고 이를 고시합니다.",
+     "pass": true,
+     "rule": "준공",
+     "rule_pass": true,
+     "ai": "준공",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "대명동 2301-2번지",
+     "final_by": "교차 일치",
+     "evidence": "대명동 2301-2번지 일원에",
+     "pass": true,
+     "rule": "대명동 2301-2번지",
+     "rule_pass": true,
+     "ai": "대명동 2301-2번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-04-22",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-04-22",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639516",
+   "no": "대구광역시 남구 고시 제2026-30호",
+   "title": "도시계획시설(공원)사업 실시계획 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-30호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-30호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "앞산공원 무장애 나눔길 조성사업",
+     "final_by": "AI",
+     "evidence": "도시계획시설「앞산공원 무장애 나눔길 조성사업」에 대하여",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "앞산공원 무장애 나눔길 조성사업",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "AI",
+     "evidence": "실시계획을 작성 및 고시하며",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-04-20",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-04-20",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639539",
+   "no": "대구광역시 남구 고시 제2026-26호",
+   "title": "도시관리계획(공원조성계획) 결정 변경 및 지형도면고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-26호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-26호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "문화지구 공원(어린이공원)",
+     "final_by": "AI",
+     "evidence": "문화지구 공원(어린이공원)의 공원조성계획 결정(변경)",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "문화지구 공원(어린이공원)",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "공원조성계획 결정(변경)에 대하여",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-04-10",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-04-10",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "632727",
+   "no": "대구광역시 남구 고시 제2026-25호",
+   "title": "봉덕2구역 가로주택정비사업 조합설립변경인가 및 지형도면 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-25호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-25호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "봉덕2구역 가로주택정비사업",
+     "final_by": "AI",
+     "evidence": "봉덕2구역 가로주택정비사업에 대하여",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "봉덕2구역 가로주택정비사업",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "조합설립변경인가 및 지형도면을 고시합니다.",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "봉덕동 1327번지",
+     "final_by": "교차 일치",
+     "evidence": "봉덕동 1327번지 일원",
+     "pass": true,
+     "rule": "봉덕동 1327번지",
+     "rule_pass": true,
+     "ai": "봉덕동 1327번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-04-01",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-04-01",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639545",
+   "no": "대구광역시 고시 제2026-51호",
+   "title": "대명3동 뉴타운 재개발사업 정비기본계획 변경 정비구역 변경지정 정정 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 고시 제2026-51호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 고시 제2026-51호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명3동 뉴타운 재개발구역",
+     "final_by": "교차 일치",
+     "evidence": "「대명3동 뉴타운 재개발구역」",
+     "pass": true,
+     "rule": "대명3동 뉴타운 재개발구역",
+     "rule_pass": true,
+     "ai": "대명3동 뉴타운 재개발구역",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "정비구역 변경지정 정정 고시",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "대명3동 2301-2번지",
+     "final_by": "교차 일치",
+     "evidence": "대구광역시 남구 대명3동 2301-2번지 일원",
+     "pass": true,
+     "rule": "대명3동 2301-2번지",
+     "rule_pass": true,
+     "ai": "대명3동 2301-2번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-03-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-03-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639524",
+   "no": "대구광역시 남구 고시 제2026-20호",
+   "title": "도시관리계획 변경결정(경미한 사항) 및 지형도면 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-20호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-20호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "도시계획시설: 공원",
+     "final_by": "AI",
+     "evidence": "도시관리계획(도시계획시설: 공원)에 대하여",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "도시계획시설: 공원",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "변경결정(경미한 사항)",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-03-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-03-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639508",
+   "no": "대구광역시 남구 고시 제2026-21호",
+   "title": "도시계획시설(공원)사업 실시계획변경(경미한사항) 인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-21호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-21호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명3동 뉴타운 주택재개발 정비사업 구역",
+     "final_by": "AI",
+     "evidence": "대명3동 뉴타운 주택재개발 정비사업 구역 내 도시계획시설 (공원)실시계획변경인가 신청",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명3동 뉴타운 주택재개발 정비사업 구역",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "AI",
+     "evidence": "실시계획을 변경(경미한 사항)을 작성하고",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-03-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-03-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639506",
+   "no": "대구광역시 남구 고시 제2026-15호",
+   "title": "도시관리계획(공원조성계획) 결정 변경 및 지형도면고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-15호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-15호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명3동 뉴타운 재개발 정비사업 구역 내 어린이 공원",
+     "ai_pass": false,
+     "ai_why": "구역명이 원문에 그대로 없음"
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "공원조성계획 결정(변경)에 대하여",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-03-10",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-03-10",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639550",
+   "no": "대구광역시 남구 고시 제2026-13호",
+   "title": "도시계획시설사업(도로) 사업인정 및 실시계획 변경인가 고시(정정)",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-13호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-13호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "중로3-659호선, 소로1-126호선, 소로3-302호선",
+     "final_by": "AI",
+     "evidence": "도시계획시설사업(도로: 중로3-659호선, 소로1-126호선, 소로3-302호선)",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "중로3-659호선, 소로1-126호선, 소로3-302호선",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "실시계획을 변경 인가하고",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-02-26",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-02-26",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639568",
+   "no": "대구광역시 고시 제2026-27호",
+   "title": "대명4동 재개발사업 정비구역 해제기한 연장 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 고시 제2026-27호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 고시 제2026-27호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명4동 재개발사업 정비구역",
+     "final_by": "교차 일치",
+     "evidence": "「대명4동 재개발사업 정비구역」",
+     "pass": true,
+     "rule": "대명4동 재개발사업 정비구역",
+     "rule_pass": true,
+     "ai": "대명4동 재개발사업 정비구역",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "해제·연장",
+     "final_by": "규칙",
+     "evidence": "대명4동 재개발사업 정비구역 해제기한 연장 고시",
+     "pass": true,
+     "rule": "해제·연장",
+     "rule_pass": true,
+     "ai": "연장",
+     "ai_pass": false,
+     "ai_why": "변경 종류 목록 밖 값"
+    },
+    "rep_jibun": {
+     "final": "대명동 3020-1번지",
+     "final_by": "교차 일치",
+     "evidence": "남구 대명동 3020-1번지 일원",
+     "pass": true,
+     "rule": "대명동 3020-1번지",
+     "rule_pass": true,
+     "ai": "대명동 3020-1번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-02-20",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-02-20",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639558",
+   "no": "대구광역시 고시 제2026-25호",
+   "title": "대명3동 뉴타운 재개발사업 정비기본계획 변경 정비구역 변경지정 및 지형도면 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 고시 제2026-25호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 고시 제2026-25호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명3동 뉴타운 재개발구역",
+     "final_by": "교차 일치",
+     "evidence": "「대명3동 뉴타운 재개발구역」에 대하여",
+     "pass": true,
+     "rule": "대명3동 뉴타운 재개발구역",
+     "rule_pass": true,
+     "ai": "대명3동 뉴타운 재개발구역",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "정비구역 변경지정 고시된",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "대명3동 2301-2번지",
+     "final_by": "교차 일치",
+     "evidence": "대구광역시 남구 대명3동 2301-2번지 일원",
+     "pass": true,
+     "rule": "대명3동 2301-2번지",
+     "rule_pass": true,
+     "ai": "대명3동 2301-2번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-02-20",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-02-20",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639557",
+   "no": "대구광역시 남구 고시 제2026-12호",
+   "title": "도시계획시설사업(도로) 사업인정 및 실시계획 변경인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-12호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-12호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "중로3-659호선, 소로1-126호선, 소로3-302호선",
+     "final_by": "AI",
+     "evidence": "도시계획시설사업(도로: 중로3-659호선, 소로1-126호선, 소로3-302호선)",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "중로3-659호선, 소로1-126호선, 소로3-302호선",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "실시계획을 변경 인가하고",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-02-13",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-02-13",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "631347",
+   "no": "대구광역시 남구 고시 제2026-12호",
+   "title": "대구광역시 지정유산 역사문화환경 보존지역 내 건축행위 등에 관한 허용기준 변경 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-12호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-12호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대구광역시 지정유산 역사문화환경 보존지역",
+     "final_by": "AI",
+     "evidence": "대구광역시 지정유산 역사문화환경 보존지역",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대구광역시 지정유산 역사문화환경 보존지역",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "정정 사항이 있어 다음과 같이 정정 고시합니다.",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-01-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-01-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639537",
+   "no": "대구광역시 남구 고시 제2026-5호",
+   "title": "도시관리계획(공원조성계획) 결정 변경 및 지형도면고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-5호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-5호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "용두소공원",
+     "final_by": "AI",
+     "evidence": "용두소공원의 공원조성계획 결정(변경)",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "용두소공원",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "공원조성계획 결정(변경)",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "봉덕동 1651번지",
+     "final_by": "AI",
+     "evidence": "대구광역시 남구 봉덕동 1651에 위치한",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "봉덕동 1651번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-01-20",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-01-20",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639504",
+   "no": "대구광역시 남구 고시 제2026-4호",
+   "title": "대구대명 LH참여형 가로주택정비사업 사업시행계획(변경)인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2026-4호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2026-4호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명동 1223-5번지 일원 계대지구 가로주택정비사업",
+     "final_by": "AI",
+     "evidence": "대명동 1223-5번지 일원 계대지구 가로주택정비사업과 관련하여",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명동 1223-5번지 일원 계대지구 가로주택정비사업",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "사업시행계획(변경)인가하고",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "대명동 1223-5번지",
+     "final_by": "교차 일치",
+     "evidence": "대명동 1223-5번지 일원",
+     "pass": true,
+     "rule": "대명동 1223-5번지",
+     "rule_pass": true,
+     "ai": "대명동 1223-5번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2026-01-15",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2026-01-15",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639571",
+   "no": "대구광역시 남구 고시 제2025-148호",
+   "title": "도시계획시설사업(36-1휴게음식점 녹지) 실시계획(변경) 인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-148호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-148호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "36-1휴게음식점 녹지",
+     "ai_pass": false,
+     "ai_why": "값의 숫자·지번이 근거에 없음: 36-1"
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "실시계획(변경)인가를 하고",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-12-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-12-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639536",
+   "no": "대구광역시 남구 고시 제2025-144호",
+   "title": "도시계획시설(도로)사업 실시계획 변경 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-144호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-144호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "소로2-남105호선, 소로2-남107호선",
+     "final_by": "AI",
+     "evidence": "도시계획시설사업(도로: 소로2-남105호선, 소로2-남107호선)",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "소로2-남105호선, 소로2-남107호선",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "실시계획을 변경 작성하여 이를 고시",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-12-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-12-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639519",
+   "no": "대구광역시 남구 고시 제2025-146호",
+   "title": "계대지구 가로주택정비사업 사업시행계획(변경)인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-146호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-146호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "계대지구 가로주택정비사업",
+     "final_by": "AI",
+     "evidence": "계대지구 가로주택정비사업과 관련하여",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "계대지구 가로주택정비사업",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "사업시행계획(변경)인가하고",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "대명동 2519-5번지",
+     "final_by": "교차 일치",
+     "evidence": "대명동 2519-5번지 일원",
+     "pass": true,
+     "rule": "대명동 2519-5번지",
+     "rule_pass": true,
+     "ai": "대명동 2519-5번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-12-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-12-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639517",
+   "no": "대구광역시 남구 고시 제2025-137호",
+   "title": "대명2동 명덕지구 재개발사업 부분 준공인가(동별 사용검사) 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-137호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-137호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명2동 명덕지구 재개발사업",
+     "final_by": "AI",
+     "evidence": "「대명2동 명덕지구 재개발사업」에 대하여",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명2동 명덕지구 재개발사업",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "준공",
+     "final_by": "교차 일치",
+     "evidence": "부분 준공 인가(동별사용검사)",
+     "pass": true,
+     "rule": "준공",
+     "rule_pass": true,
+     "ai": "준공",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "대명동 2017-2번지",
+     "final_by": "교차 일치",
+     "evidence": "대명동 2017-2번지 일원",
+     "pass": true,
+     "rule": "대명동 2017-2번지",
+     "rule_pass": true,
+     "ai": "대명동 2017-2번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-12-04",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-12-04",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639549",
+   "no": "대구광역시 남구 고시 제2025-134호",
+   "title": "문화지구 재개발사업 준공인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-134호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-134호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "문화지구 재개발사업",
+     "final_by": "AI",
+     "evidence": "문화지구 재개발사업조합으로부터",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "문화지구 재개발사업",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "준공",
+     "final_by": "교차 일치",
+     "evidence": "재개발사업 준공인가 신청이 있어",
+     "pass": true,
+     "rule": "준공",
+     "rule_pass": true,
+     "ai": "준공",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "이천동 474-1번지",
+     "final_by": "교차 일치",
+     "evidence": "이천동 474-1번지 일원에",
+     "pass": true,
+     "rule": "이천동 474-1번지",
+     "rule_pass": true,
+     "ai": "이천동 474-1번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-11-27",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-11-27",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "639573",
+   "no": "대구광역시 남구 고시 제2025-133호",
+   "title": "주택건설사업계획 변경 승인 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-133호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-133호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명동이천동지역주택조합 주택건설 사업",
+     "final_by": "AI",
+     "evidence": "「대명동이천동지역주택조합 주택건설 사업」",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명동이천동지역주택조합 주택건설 사업",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "AI",
+     "evidence": "「주택법」제15조 규정에 따라 승인하고 이를 고시합니다.",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "대명동 2043-1번지",
+     "final_by": "교차 일치",
+     "evidence": "대명동 2043-1번지 일원",
+     "pass": true,
+     "rule": "대명동 2043-1번지",
+     "rule_pass": true,
+     "ai": "대명동 2043-1번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-11-21",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-11-21",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "621876",
+   "no": "대구광역시 고시 제2025-206호",
+   "title": "대명2동 명덕지구 재개발사업 정비기본계획변경 정비구역 변경지정 지형도면 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 고시 제2025-206호",
+     "final_by": "목록",
+     "evidence": "대구광역시 고시 제2025-206호",
+     "pass": true,
+     "rule": "대구광역시 고시 제2025-206호",
+     "rule_pass": true,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명2동 명덕지구 재개발구역",
+     "ai_pass": false,
+     "ai_why": "구역명이 원문에 그대로 없음"
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "정비구역 변경지정 고시된",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "대명2동 2017-2번지",
+     "final_by": "교차 일치",
+     "evidence": "대구광역시 남구 대명2동 2017-2번지 일원",
+     "pass": true,
+     "rule": "대명2동 2017-2번지",
+     "rule_pass": true,
+     "ai": "대명2동 2017-2번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-11-10",
+     "final_by": "목록",
+     "evidence": "2025-11-10",
+     "pass": true,
+     "rule": "2025-11-10",
+     "rule_pass": true,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624608",
+   "no": "대구광역시 남구 고시 제2025-127호",
+   "title": "문화지구 재개발사업 관리처분계획(변경)인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-127호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-127호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "문화지구 재개발사업",
+     "final_by": "AI",
+     "evidence": "문화지구 재개발사업조합으로부터 관리처분계획(변경)인가 신청이 있어",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "문화지구 재개발사업",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "관리처분계획(변경)인가 신청이 있어",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "이천동 474-1번지",
+     "final_by": "교차 일치",
+     "evidence": "이천동 474-1번지 일원",
+     "pass": true,
+     "rule": "이천동 474-1번지",
+     "rule_pass": true,
+     "ai": "이천동 474-1번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-10-31",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-10-31",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624590",
+   "no": "대구광역시 남구 고시 제2025-126호",
+   "title": "도시계획시설(빨래터공원)사업 실시계획 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-126호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-126호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "빨래터공원",
+     "final_by": "AI",
+     "evidence": "「빨래터공원 빛문화 공간 조성사업」 및 「빨래터공원 산책로 정비공사」",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "빨래터공원",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "AI",
+     "evidence": "실시계획 작성하였기에 이를 고시하오며",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-10-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-10-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624578",
+   "no": "대구광역시 남구 고시 제2025-123호",
+   "title": "대명6동 44구역 재건축사업 사업시행계획인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-123호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-123호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명6동 44구역 재건축사업",
+     "final_by": "AI",
+     "evidence": "「대명6동 44구역 재건축사업」",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명6동 44구역 재건축사업",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "규칙",
+     "evidence": "대명6동 44구역 재건축사업 사업시행계획인가 고시",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": false,
+     "ai_why": "근거 문구가 원문에 없음"
+    },
+    "rep_jibun": {
+     "final": "대명동 1111번지",
+     "final_by": "교차 일치",
+     "evidence": "대명동 1111번지 일원의",
+     "pass": true,
+     "rule": "대명동 1111번지",
+     "rule_pass": true,
+     "ai": "대명동 1111번지",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-10-23",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-10-23",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624563",
+   "no": "대구광역시 고시 제2025-184호",
+   "title": "대명6동 44구역 재건축사업 변경지정 및 지형도면 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 고시 제2025-184호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 고시 제2025-184호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "대명6동 44구역 재건축구역",
+     "final_by": "교차 일치",
+     "evidence": "『대명6동 44구역 재건축구역』에 대하여",
+     "pass": true,
+     "rule": "대명6동 44구역 재건축구역",
+     "rule_pass": true,
+     "ai": "대명6동 44구역 재건축구역",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "변경지정하고 이를 고시하며",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "대명로 42(대명6동 1111번지)",
+     "final_by": "AI",
+     "evidence": "대구광역시남구 대명로 42(대명6동 1111번지)의",
+     "pass": true,
+     "rule": "대명6동 1111번지",
+     "rule_pass": true,
+     "ai": "대명로 42(대명6동 1111번지)",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-10-20",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-10-20",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624626",
+   "no": "대구광역시 남구 고시 제2025-115호",
+   "title": "도시계획시설(영선1 어린이공원)사업 실시계획 인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-115호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-115호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "영선1 어린이공원",
+     "final_by": "AI",
+     "evidence": "도시계획시설(영선1 어린이공원)",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "영선1 어린이공원",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "실시계획 인가",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-10-10",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-10-10",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624617",
+   "no": "대구광역시 남구 고시 제2025-120호",
+   "title": "도시계획시설(앞산근린공원)사업 실시계획(변경) 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-120호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-120호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "앞산근린공원",
+     "final_by": "AI",
+     "evidence": "앞산근린공원 : 숲속 책 쉼터 및 숲속 별마당 조성사업",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "앞산근린공원",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "변경",
+     "final_by": "교차 일치",
+     "evidence": "실시계획(변경) 고시",
+     "pass": true,
+     "rule": "변경",
+     "rule_pass": true,
+     "ai": "변경",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-10-10",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-10-10",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624588",
+   "no": "대구광역시 남구 고시 제2025-116호",
+   "title": "도시계획시설(영선2 소공원)사업 실시계획 인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-116호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-116호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "영선2 소공원",
+     "final_by": "AI",
+     "evidence": "도시계획시설(영선2 소공원)사업 실시계획 인가 고시",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "영선2 소공원",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "실시계획인가 하였기에 이를 고시하고",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-10-10",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-10-10",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624562",
+   "no": "대구광역시 남구 고시 제2025-118호",
+   "title": "도시계획시설(공원)사업 실시계획 인가 고시(대명3동어린이공원)",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-118호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-118호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대명3동어린이공원",
+     "ai_pass": false,
+     "ai_why": "값의 숫자·지번이 근거에 없음: 3"
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "실시계획 인가 고시",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-10-10",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-10-10",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624587",
+   "no": "대구광역시 남구 고시 제2025-117호",
+   "title": "도시계획시설사업(도로) 실시계획 변경인가 고시(대로3-1 외 3개소)",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-117호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-117호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "대로3-1 외 3개소",
+     "ai_pass": false,
+     "ai_why": "값의 숫자·지번이 근거에 없음: 3"
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "실시계획 변경인가 하였기에",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-09-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-09-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624586",
+   "no": "대구광역시 남구 고시 제2025-112호",
+   "title": "도시계획시설(도로)사업 사업인정 및 실시계획 인가 고시(중로3-602 외 2개소)",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-112호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-112호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "중로3-602호선",
+     "final_by": "AI",
+     "evidence": "도시계획시설사업(도로: 중로3-602호선, 소로1-123호선, 소로1-A호선)",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "중로3-602호선",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "실시계획을 인가하고",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-09-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-09-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624571",
+   "no": "대구광역시 남구 고시 제2025-110호",
+   "title": "도시계획시설(도로)사업 실시계획 변경인가 고시(중로3-602 외 4개소)",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-110호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-110호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "중로3-602",
+     "final_by": "AI",
+     "evidence": "중로3-602호선, 소로1-123호선, 소로3-244호선, 소로3-332호선, 소로3-333호선",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "중로3-602",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "실시계획 변경인가 하였기에 이를 고시",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-09-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-09-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  },
+  {
+   "seq": "624561",
+   "no": "대구광역시 남구 고시 제2025-114호",
+   "title": "도시계획시설(영선2 소공원)사업 실시계획 인가 고시",
+   "fields": {
+    "gosi_no": {
+     "final": "대구광역시 남구 고시 제2025-114호",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "대구광역시 남구 고시 제2025-114호",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "zone_name": {
+     "final": "영선2 소공원",
+     "final_by": "AI",
+     "evidence": "도시계획시설(영선2 소공원)",
+     "pass": true,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "영선2 소공원",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "change_type": {
+     "final": "인가",
+     "final_by": "교차 일치",
+     "evidence": "사업 실시계획 인가 고시",
+     "pass": true,
+     "rule": "인가",
+     "rule_pass": true,
+     "ai": "인가",
+     "ai_pass": true,
+     "ai_why": ""
+    },
+    "rep_jibun": {
+     "final": "",
+     "final_by": "",
+     "evidence": "",
+     "pass": false,
+     "rule": "",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    },
+    "gosi_date": {
+     "final": "2025-09-30",
+     "final_by": "목록",
+     "evidence": "",
+     "pass": false,
+     "rule": "2025-09-30",
+     "rule_pass": false,
+     "ai": "",
+     "ai_pass": false,
+     "ai_why": ""
+    }
+   }
+  }
+ ]
+}
