@@ -19,6 +19,15 @@
     var out = $("res-out"), j = norm(raw);
     if (!j) { out.innerHTML = '<div class="res-card"><p class="res-k">입력 확인</p><p class="res-t">지번은 숫자로 적어 주세요. 예: 1097-1</p></div>'; return; }
     var hits = (D.parcels[dong] || {})[j];
+    // 주거환경개선지구(UDS100) 필지는 관리자 화면과 같은 문구로 따로 알린다
+    var ui = !hits && D.uds && (D.uds.parcels[dong] || {})[j];
+    if (ui) {
+      var L = [];
+      ui.forEach(function (i) { if (L.indexOf(D.uds.labels[i]) < 0) L.push(D.uds.labels[i]); });
+      out.innerHTML = '<div class="res-card"><p class="res-k">판정을 마친 구역 기준</p><p class="res-t">' + esc(dong) + " " + esc(j) + "번지: " + D.zones.length + "곳에는 없음. " + esc(L.join(" · ")) + "</p>" +
+        '<p class="res-next">판정을 마친 정비구역 ' + D.zones.length + "곳에는 들어 있지 않고, 토지이용계획에 주거환경개선지구로 등록된 필지입니다. 정비구역과는 다른 지구라 자세한 내용은 남구청 건축과에 확인해 주세요.</p></div>";
+      return;
+    }
     if (!hits) {
       out.innerHTML = '<div class="res-card"><p class="res-k">판정을 마친 구역 기준</p><p class="res-t">' + esc(dong) + " " + esc(j) + "번지는 판정을 마친 정비구역 " + D.zones.length + "곳에 들어 있지 않습니다</p>" +
         '<p class="res-next">남구 정비구역 ' + D.ledger_total + "곳 가운데 " + (D.ledger_total - D.zones.length) + "곳은 아직 판정 전입니다. 정확한 내용은 남구청 건축과에 확인해 주세요.</p></div>";

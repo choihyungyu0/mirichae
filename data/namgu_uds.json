@@ -1,0 +1,2223 @@
+{
+ "note": "남구 주거환경개선지구(UDS100) 필지. 5개 정비구역 판정에는 쓰지 않고, 구역 여부 확인에서 따로 표시만 한다",
+ "code": "UDS100",
+ "name_source": "브이월드 토지이용계획은 종류 이름만, 토지이음 필지 화면 문구: 주거환경개선지구(건축과에서 건축후퇴선 도면을 열람(발급)하시기 바랍니다.)<도시저소득주민의주거환경개선을위한임시조치법>. 대구 고시 목록에 해당 고시 없음",
+ "coverage": "5개 구역 조회와 시범 고시 구역 둘레 조회에서 함께 저장된 줄만 모았다. 지구 전체 필지를 찾은 것이 아니다",
+ "districts": [
+  {
+   "manage_no": "15000002720000000000UDS1000003003",
+   "name": null,
+   "zone_gosi": "0000-0",
+   "label": "주거환경개선지구 해당(지구 이름 자료 없음)",
+   "parcels": 152,
+   "main_bldg": 152,
+   "parcels_with_bldg": 148,
+   "by_bonbun": {
+    "대명동 2250": {
+     "parcels": 15,
+     "main_bldg": 15
+    },
+    "대명동 2251": {
+     "parcels": 22,
+     "main_bldg": 21
+    },
+    "대명동 2252": {
+     "parcels": 28,
+     "main_bldg": 28
+    },
+    "대명동 2253": {
+     "parcels": 30,
+     "main_bldg": 30
+    },
+    "대명동 2262": {
+     "parcels": 29,
+     "main_bldg": 29
+    },
+    "대명동 2263": {
+     "parcels": 20,
+     "main_bldg": 21
+    },
+    "대명동 2264": {
+     "parcels": 7,
+     "main_bldg": 7
+    },
+    "대명동 2321": {
+     "parcels": 1,
+     "main_bldg": 1
+    }
+   },
+   "by_dong": {
+    "대명동": 152
+   }
+  },
+  {
+   "manage_no": "15000002720000000000UDS1000006006",
+   "name": null,
+   "zone_gosi": "0000-0",
+   "label": "주거환경개선지구 해당(지구 이름 자료 없음)",
+   "parcels": 1,
+   "main_bldg": 1,
+   "parcels_with_bldg": 1,
+   "by_bonbun": {
+    "대명동 2321": {
+     "parcels": 1,
+     "main_bldg": 1
+    }
+   },
+   "by_dong": {
+    "대명동": 1
+   }
+  },
+  {
+   "manage_no": "62700002720020210367UDS1000001001",
+   "name": null,
+   "zone_gosi": "2021-367",
+   "label": "주거환경개선지구 해당(지구 이름 자료 없음, 등록 고시번호 2021-367)",
+   "parcels": 1,
+   "main_bldg": 1,
+   "parcels_with_bldg": 1,
+   "by_bonbun": {
+    "대명동 2321": {
+     "parcels": 1,
+     "main_bldg": 1
+    }
+   },
+   "by_dong": {
+    "대명동": 1
+   }
+  }
+ ],
+ "parcels": [
+  {
+   "pnu": "2720010300122500020",
+   "dong": "대명동",
+   "jibun": "2250-20",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500022",
+   "dong": "대명동",
+   "jibun": "2250-22",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500023",
+   "dong": "대명동",
+   "jibun": "2250-23",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500024",
+   "dong": "대명동",
+   "jibun": "2250-24",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500025",
+   "dong": "대명동",
+   "jibun": "2250-25",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500026",
+   "dong": "대명동",
+   "jibun": "2250-26",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500027",
+   "dong": "대명동",
+   "jibun": "2250-27",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500028",
+   "dong": "대명동",
+   "jibun": "2250-28",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500030",
+   "dong": "대명동",
+   "jibun": "2250-30",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500033",
+   "dong": "대명동",
+   "jibun": "2250-33",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500034",
+   "dong": "대명동",
+   "jibun": "2250-34",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500035",
+   "dong": "대명동",
+   "jibun": "2250-35",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500036",
+   "dong": "대명동",
+   "jibun": "2250-36",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500037",
+   "dong": "대명동",
+   "jibun": "2250-37",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122500039",
+   "dong": "대명동",
+   "jibun": "2250-39",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510004",
+   "dong": "대명동",
+   "jibun": "2251-4",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 0,
+   "all_bldg": 0,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510009",
+   "dong": "대명동",
+   "jibun": "2251-9",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510014",
+   "dong": "대명동",
+   "jibun": "2251-14",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510017",
+   "dong": "대명동",
+   "jibun": "2251-17",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510018",
+   "dong": "대명동",
+   "jibun": "2251-18",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510021",
+   "dong": "대명동",
+   "jibun": "2251-21",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510022",
+   "dong": "대명동",
+   "jibun": "2251-22",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510023",
+   "dong": "대명동",
+   "jibun": "2251-23",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510025",
+   "dong": "대명동",
+   "jibun": "2251-25",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510026",
+   "dong": "대명동",
+   "jibun": "2251-26",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510027",
+   "dong": "대명동",
+   "jibun": "2251-27",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510028",
+   "dong": "대명동",
+   "jibun": "2251-28",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510029",
+   "dong": "대명동",
+   "jibun": "2251-29",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510030",
+   "dong": "대명동",
+   "jibun": "2251-30",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510031",
+   "dong": "대명동",
+   "jibun": "2251-31",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510032",
+   "dong": "대명동",
+   "jibun": "2251-32",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510038",
+   "dong": "대명동",
+   "jibun": "2251-38",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510039",
+   "dong": "대명동",
+   "jibun": "2251-39",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510040",
+   "dong": "대명동",
+   "jibun": "2251-40",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510044",
+   "dong": "대명동",
+   "jibun": "2251-44",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510045",
+   "dong": "대명동",
+   "jibun": "2251-45",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122510046",
+   "dong": "대명동",
+   "jibun": "2251-46",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520001",
+   "dong": "대명동",
+   "jibun": "2252-1",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520004",
+   "dong": "대명동",
+   "jibun": "2252-4",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520005",
+   "dong": "대명동",
+   "jibun": "2252-5",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520006",
+   "dong": "대명동",
+   "jibun": "2252-6",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 2,
+   "all_bldg": 2,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520008",
+   "dong": "대명동",
+   "jibun": "2252-8",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520009",
+   "dong": "대명동",
+   "jibun": "2252-9",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520010",
+   "dong": "대명동",
+   "jibun": "2252-10",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520012",
+   "dong": "대명동",
+   "jibun": "2252-12",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520013",
+   "dong": "대명동",
+   "jibun": "2252-13",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520014",
+   "dong": "대명동",
+   "jibun": "2252-14",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520015",
+   "dong": "대명동",
+   "jibun": "2252-15",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520016",
+   "dong": "대명동",
+   "jibun": "2252-16",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520017",
+   "dong": "대명동",
+   "jibun": "2252-17",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520018",
+   "dong": "대명동",
+   "jibun": "2252-18",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520019",
+   "dong": "대명동",
+   "jibun": "2252-19",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520020",
+   "dong": "대명동",
+   "jibun": "2252-20",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520022",
+   "dong": "대명동",
+   "jibun": "2252-22",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 0,
+   "all_bldg": 0,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520025",
+   "dong": "대명동",
+   "jibun": "2252-25",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520028",
+   "dong": "대명동",
+   "jibun": "2252-28",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520029",
+   "dong": "대명동",
+   "jibun": "2252-29",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520030",
+   "dong": "대명동",
+   "jibun": "2252-30",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520031",
+   "dong": "대명동",
+   "jibun": "2252-31",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520032",
+   "dong": "대명동",
+   "jibun": "2252-32",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520034",
+   "dong": "대명동",
+   "jibun": "2252-34",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520037",
+   "dong": "대명동",
+   "jibun": "2252-37",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520039",
+   "dong": "대명동",
+   "jibun": "2252-39",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520040",
+   "dong": "대명동",
+   "jibun": "2252-40",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122520041",
+   "dong": "대명동",
+   "jibun": "2252-41",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530001",
+   "dong": "대명동",
+   "jibun": "2253-1",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530002",
+   "dong": "대명동",
+   "jibun": "2253-2",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530003",
+   "dong": "대명동",
+   "jibun": "2253-3",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530007",
+   "dong": "대명동",
+   "jibun": "2253-7",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530008",
+   "dong": "대명동",
+   "jibun": "2253-8",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530009",
+   "dong": "대명동",
+   "jibun": "2253-9",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530011",
+   "dong": "대명동",
+   "jibun": "2253-11",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530013",
+   "dong": "대명동",
+   "jibun": "2253-13",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530017",
+   "dong": "대명동",
+   "jibun": "2253-17",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530018",
+   "dong": "대명동",
+   "jibun": "2253-18",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530019",
+   "dong": "대명동",
+   "jibun": "2253-19",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530020",
+   "dong": "대명동",
+   "jibun": "2253-20",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530023",
+   "dong": "대명동",
+   "jibun": "2253-23",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530024",
+   "dong": "대명동",
+   "jibun": "2253-24",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530026",
+   "dong": "대명동",
+   "jibun": "2253-26",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530027",
+   "dong": "대명동",
+   "jibun": "2253-27",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530029",
+   "dong": "대명동",
+   "jibun": "2253-29",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530030",
+   "dong": "대명동",
+   "jibun": "2253-30",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530031",
+   "dong": "대명동",
+   "jibun": "2253-31",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530032",
+   "dong": "대명동",
+   "jibun": "2253-32",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530035",
+   "dong": "대명동",
+   "jibun": "2253-35",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530036",
+   "dong": "대명동",
+   "jibun": "2253-36",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530038",
+   "dong": "대명동",
+   "jibun": "2253-38",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530039",
+   "dong": "대명동",
+   "jibun": "2253-39",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530041",
+   "dong": "대명동",
+   "jibun": "2253-41",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530042",
+   "dong": "대명동",
+   "jibun": "2253-42",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530045",
+   "dong": "대명동",
+   "jibun": "2253-45",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530052",
+   "dong": "대명동",
+   "jibun": "2253-52",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530053",
+   "dong": "대명동",
+   "jibun": "2253-53",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122530054",
+   "dong": "대명동",
+   "jibun": "2253-54",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620001",
+   "dong": "대명동",
+   "jibun": "2262-1",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620002",
+   "dong": "대명동",
+   "jibun": "2262-2",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620003",
+   "dong": "대명동",
+   "jibun": "2262-3",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620005",
+   "dong": "대명동",
+   "jibun": "2262-5",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620006",
+   "dong": "대명동",
+   "jibun": "2262-6",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620008",
+   "dong": "대명동",
+   "jibun": "2262-8",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620009",
+   "dong": "대명동",
+   "jibun": "2262-9",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620010",
+   "dong": "대명동",
+   "jibun": "2262-10",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620013",
+   "dong": "대명동",
+   "jibun": "2262-13",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620015",
+   "dong": "대명동",
+   "jibun": "2262-15",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620018",
+   "dong": "대명동",
+   "jibun": "2262-18",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620019",
+   "dong": "대명동",
+   "jibun": "2262-19",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620020",
+   "dong": "대명동",
+   "jibun": "2262-20",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620022",
+   "dong": "대명동",
+   "jibun": "2262-22",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620023",
+   "dong": "대명동",
+   "jibun": "2262-23",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620024",
+   "dong": "대명동",
+   "jibun": "2262-24",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620025",
+   "dong": "대명동",
+   "jibun": "2262-25",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620026",
+   "dong": "대명동",
+   "jibun": "2262-26",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620028",
+   "dong": "대명동",
+   "jibun": "2262-28",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620037",
+   "dong": "대명동",
+   "jibun": "2262-37",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620041",
+   "dong": "대명동",
+   "jibun": "2262-41",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620042",
+   "dong": "대명동",
+   "jibun": "2262-42",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620045",
+   "dong": "대명동",
+   "jibun": "2262-45",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620046",
+   "dong": "대명동",
+   "jibun": "2262-46",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620047",
+   "dong": "대명동",
+   "jibun": "2262-47",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620050",
+   "dong": "대명동",
+   "jibun": "2262-50",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620054",
+   "dong": "대명동",
+   "jibun": "2262-54",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620058",
+   "dong": "대명동",
+   "jibun": "2262-58",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122620060",
+   "dong": "대명동",
+   "jibun": "2262-60",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630001",
+   "dong": "대명동",
+   "jibun": "2263-1",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630003",
+   "dong": "대명동",
+   "jibun": "2263-3",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630006",
+   "dong": "대명동",
+   "jibun": "2263-6",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 3,
+   "all_bldg": 3,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630007",
+   "dong": "대명동",
+   "jibun": "2263-7",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630008",
+   "dong": "대명동",
+   "jibun": "2263-8",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630009",
+   "dong": "대명동",
+   "jibun": "2263-9",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 0,
+   "all_bldg": 0,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630013",
+   "dong": "대명동",
+   "jibun": "2263-13",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630014",
+   "dong": "대명동",
+   "jibun": "2263-14",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630015",
+   "dong": "대명동",
+   "jibun": "2263-15",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630016",
+   "dong": "대명동",
+   "jibun": "2263-16",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630017",
+   "dong": "대명동",
+   "jibun": "2263-17",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630020",
+   "dong": "대명동",
+   "jibun": "2263-20",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630021",
+   "dong": "대명동",
+   "jibun": "2263-21",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630022",
+   "dong": "대명동",
+   "jibun": "2263-22",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630023",
+   "dong": "대명동",
+   "jibun": "2263-23",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630024",
+   "dong": "대명동",
+   "jibun": "2263-24",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630025",
+   "dong": "대명동",
+   "jibun": "2263-25",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630026",
+   "dong": "대명동",
+   "jibun": "2263-26",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630027",
+   "dong": "대명동",
+   "jibun": "2263-27",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122630029",
+   "dong": "대명동",
+   "jibun": "2263-29",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122640015",
+   "dong": "대명동",
+   "jibun": "2264-15",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122640016",
+   "dong": "대명동",
+   "jibun": "2264-16",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122640017",
+   "dong": "대명동",
+   "jibun": "2264-17",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122640019",
+   "dong": "대명동",
+   "jibun": "2264-19",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122640020",
+   "dong": "대명동",
+   "jibun": "2264-20",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122640024",
+   "dong": "대명동",
+   "jibun": "2264-24",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 2,
+   "all_bldg": 2,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300122640031",
+   "dong": "대명동",
+   "jibun": "2264-31",
+   "manage_no": [
+    "15000002720000000000UDS1000003003"
+   ],
+   "src": [
+    "gosi_zone_parcels.csv (대명3동 뉴타운 재개발구역 둘레 조회)"
+   ],
+   "main_bldg": 0,
+   "all_bldg": 0,
+   "in_zone5": false
+  },
+  {
+   "pnu": "2720010300123210001",
+   "dong": "대명동",
+   "jibun": "2321-1",
+   "manage_no": [
+    "15000002720000000000UDS1000003003",
+    "15000002720000000000UDS1000006006",
+    "62700002720020210367UDS1000001001"
+   ],
+   "src": [
+    "zone_landuse.csv (5개 구역 필지 조회)"
+   ],
+   "main_bldg": 1,
+   "all_bldg": 1,
+   "in_zone5": false
+  }
+ ],
+ "overlap_zone5": 0
+}

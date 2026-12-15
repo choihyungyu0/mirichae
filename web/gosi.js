@@ -393,6 +393,14 @@
     if (!m) return null;
     return (san ? "산" : "") + (m[2] && m[2] !== "0" ? m[1] + "-" + String(Number(m[2])) : String(Number(m[1])));
   }
+  // 주거환경개선지구(UDS100) 필지: 5개 구역 판정에는 넣지 않고 따로 알린다 (resident.json uds, collect/namgu_uds.py)
+  function udsText(dong, j) {
+    var U = D.res.uds, ix = U && (U.parcels[dong] || {})[j];
+    if (!ix) return "";
+    var L = [];
+    ix.forEach(function (i) { if (L.indexOf(U.labels[i]) < 0) L.push(U.labels[i]); });
+    return fmt(D.off.zones.length) + "곳에는 없음. " + L.join(" · ");
+  }
   function lookupResult(dong, raw) {
     var j = normJibun(raw);
     if (!raw) return "";
@@ -410,6 +418,11 @@
         return '<div class="callout"><b>' + esc(KIND_N) + "</b><p>" + esc(dong + " " + j) + "번지는 " + esc(x.z.name) + " 관리번호로 토지이용계획에 「접함」만 등록되고 구역 도형 밖이라 구역 필지로 보지 않습니다. 경계 부근이므로 지형도면 원본으로 확인해 주세요." +
           (otherInText(x.p) ? " 이 필지는 " + esc(otherInText(x.p)) + "으로 등록돼 있습니다. 그 구역은 판정 전이라 토지이음(eum.go.kr)에서 확인해 주세요." : "") + "</p></div>";
       }).join("");
+    }
+    var ut = !hits && udsText(dong, j);
+    if (ut) {
+      return '<div class="callout"><b>' + esc(ut) + "</b><p>" + esc(dong + " " + j) + "번지는 판정을 마친 정비구역 " + fmt(D.off.zones.length) +
+        "곳에 없습니다. 토지이용계획에는 주거환경개선지구(도시저소득주민의 주거환경개선을 위한 임시조치법)로 등록돼 있습니다. 정비구역 판정과는 다른 지구라 행위제한 안내는 하지 않습니다. 건축후퇴선 등은 토지이음(eum.go.kr)과 남구청 건축과에서 확인해 주세요.</p></div>";
     }
     if (!hits) {
       return '<div class="callout"><b>판정 범위 밖, 토지이음 확인</b><p>' + esc(dong + " " + j) + "번지는 판정을 마친 정비구역 " + fmt(D.off.zones.length) + "곳에 없습니다. 남구 정비구역 " + fmt(D.off.ledger_total) +
@@ -434,7 +447,7 @@
   function lookupHtml() {
     var dong = qget("d") || "대명동", jb = qget("j");
     var h = workHead("lookup", [["판정 범위", "판정을 마친 정비구역 " + fmt(D.off.zones.length) + "곳 (남구 정비구역 " + fmt(D.off.ledger_total) + "곳 중)"], ["판정 필지", fmt(D.res.total) + "곳"],
-      ["범위 밖", "추정하지 않고 「판정 범위 밖, 토지이음 확인」으로 표시"], ["근거", esc(LAW.lookup)]]);
+      ["범위 밖", "추정하지 않고 「판정 범위 밖, 토지이음 확인」으로 표시"], ["주거환경개선지구", "「" + fmt(D.off.zones.length) + "곳에는 없음. 주거환경개선지구 해당」으로 따로 표시"], ["근거", esc(LAW.lookup)]]);
     h += '<div class="g-body"><div id="tab-panel">' +
       '<form class="toolbar" id="lk-form" autocomplete="off"><label>법정동 <select id="lk-dong">' + ["대명동", "봉덕동", "이천동"].map(function (d) {
         return '<option value="' + d + '"' + (d === dong ? " selected" : "") + ">" + d + "</option>";
@@ -475,7 +488,7 @@
     });
     document.getElementById("btn-lk-csv").onclick = function () {
       csvDownload("정비구역_저촉확인_" + last.length + "건.csv", ["입력", "법정동", "지번", "결과", "구역명", "구역번호", "최근 고시", "고시일", "변경 종류", "사업 단계", "이 필지 건물(동)", "안내"],
-        last.map(function (r) { return r.concat([r[3] === "판정 범위 밖, 토지이음 확인" || r[3] === "입력 확인" ? "" : LAW.lookup + " 행위제한 확인"]); }));
+        last.map(function (r) { return r.concat([r[3] === "판정 범위 밖, 토지이음 확인" || r[3] === "입력 확인" ? "" : r[3].indexOf("주거환경개선지구 해당") >= 0 ? "토지이음(eum.go.kr) 토지이용계획 확인" : LAW.lookup + " 행위제한 확인"]); }));
     };
   }
   // 여러 줄 → [입력, 법정동, 지번, 결과, 구역명, 구역번호, 최근 고시, 고시일, 변경 종류, 사업 단계, 건물 동수]
@@ -507,6 +520,8 @@
         nb.forEach(function (x) { var g = x.z.gosi[0]; out.push([line, dong, j, KIND_N + (otherInText(x.p) ? " · " + otherInText(x.p) : ""), x.z.name, x.z.no, g.no, g.date, g.change || "", stageOf(x.z), x.p.bldg]); });
         return;
       }
+      var ut = !hits && udsText(dong, j);
+      if (ut) { out.push([line, dong, j, ut, "", "", "", "", "", "", ""]); return; }
       if (!hits) { out.push([line, dong, j, "판정 범위 밖, 토지이음 확인", "", "", "", "", "", "", ""]); return; }
       hits.forEach(function (hh) {
         var z = zoneByName(D.res.zones[hh[0]].name), g = z.gosi[0];
