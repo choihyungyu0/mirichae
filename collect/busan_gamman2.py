@@ -41,6 +41,9 @@ CACHE = os.path.join(ROOT, "data", "busan_gamman2_cache.json")
 REP = "2629011100100440000"  # 부산 남구 감만동 44
 RADIUS_M = 450
 STOP_M = 100
+# 2026-12-16: 부산 수영1 은 정비구역이 UDR100(주택재개발정비구역)으로만 붙어 있어 두 코드를 모두 본다.
+# 처음 계산(UDT100 만)과 비교하려고 새 조회는 캐시의 landuse2 에 따로 둔다
+CODES = ("UDT100", "UDR100")
 BASES = ["2026-12-16", "2024-07-31"]  # 우리 자료 받은 날, 의안의 정비구역 지정 신청일(추진경위)
 
 OFFICIAL = {
@@ -106,8 +109,8 @@ def main():
     C = load_cache()
     # 1. 대표 필지 정비구역 관리번호
     rep_rows = landuse(api, REP)
-    rep_mn = sorted({r.get("manageNo") for r in rep_rows if r.get("prposAreaDstrcCode") == "UDT100"})
-    rep_reg = [r.get("registDt") for r in rep_rows if r.get("prposAreaDstrcCode") == "UDT100"]
+    rep_mn = sorted({r.get("manageNo") for r in rep_rows if r.get("prposAreaDstrcCode") in CODES})
+    rep_reg = [r.get("registDt") for r in rep_rows if r.get("prposAreaDstrcCode") in CODES]
     print("대표 필지 정비구역 관리번호", rep_mn, "등록일", rep_reg)
     # 2. 주변 연속지적도 필지
     if "parcels" not in C:
@@ -135,7 +138,8 @@ def main():
     print("주변 필지", len(P))
     # 3. 토지이용계획 (이어받기). 대표 필지에서 가까운 필지부터 조회하고, 구역 필지 중 가장 먼 것보다 STOP_M 더 나간 뒤에도
     #    새 구역 필지가 없으면 멈춘다 (구역 52,762㎡ 에 비해 조회 범위가 넓어 3천 필지를 모두 묻지 않으려고)
-    C.setdefault("landuse", {})
+    LU = "landuse2"
+    C.setdefault(LU, {})
     cx, cy = C["center"]
     kx, ky = 111320 * math.cos(math.radians(cy)), 110540
     def dist(p):
@@ -143,25 +147,25 @@ def main():
         return math.hypot((c.x - cx) * kx, (c.y - cy) * ky)
     D = {p: dist(p) for p in P}
     def zmax():
-        z = [D[p] for p, rows in C["landuse"].items() if p in D and any(r["mn"] in rep_mn and r["cnflc"] in ("1", "2") for r in rows)]
+        z = [D[p] for p, rows in C[LU].items() if p in D and any(r["mn"] in rep_mn and r["cnflc"] in ("1", "2") for r in rows)]
         return max(z) if z else 0
-    todo = sorted((p for p in P if p not in C["landuse"]), key=lambda p: D[p])
+    todo = sorted((p for p in P if p not in C[LU]), key=lambda p: D[p])
     stop_at = None
     for i, p in enumerate(todo):
         if i % 50 == 0 and zmax() > 0 and D[p] > zmax() + STOP_M:
             stop_at = round(D[p], 1)
             break
-        C["landuse"][p] = [{"code": r.get("prposAreaDstrcCode"), "mn": r.get("manageNo"), "cnflc": r.get("cnflcAt")} for r in landuse(api, p)
-                           if r.get("prposAreaDstrcCode") == "UDT100"]
+        C[LU][p] = [{"code": r.get("prposAreaDstrcCode"), "mn": r.get("manageNo"), "cnflc": r.get("cnflcAt")} for r in landuse(api, p)
+                    if r.get("prposAreaDstrcCode") in CODES]
         time.sleep(0.05)
-        if i % 200 == 199:
+        if i % 50 == 49:
             json.dump(C, open(CACHE, "w", encoding="utf-8"), ensure_ascii=False)
-            print("  토지이용계획", i + 1, "/", len(todo))
+            print("  토지이용계획", i + 1, "/", len(todo), time.strftime("%H:%M:%S"), flush=True)
     json.dump(C, open(CACHE, "w", encoding="utf-8"), ensure_ascii=False)
-    zone = sorted(p for p, rows in C["landuse"].items() if any(r["mn"] in rep_mn and r["cnflc"] in ("1", "2") for r in rows))
-    cnf = Counter(r["cnflc"] for p in zone for r in C["landuse"][p] if r["mn"] in rep_mn)
+    zone = sorted(p for p, rows in C[LU].items() if any(r["mn"] in rep_mn and r["cnflc"] in ("1", "2") for r in rows))
+    cnf = Counter(r["cnflc"] for p in zone for r in C[LU][p] if r["mn"] in rep_mn)
     edge = [p for p in zone if p in D and D[p] > RADIUS_M * 0.9]
-    asked = [p for p in C["landuse"] if p in D]
+    asked = [p for p in C[LU] if p in D]
     print("조회한 필지", len(asked), "/", len(P), "· 구역 필지 가장 먼 거리", round(zmax(), 1), "m · 멈춘 거리", stop_at)
     print("구역 필지", len(zone), dict(cnf), "· 조회 범위 가장자리 가까운 구역 필지", len(edge))
     # 4. 면적 (EPSG:5186)
@@ -192,7 +196,7 @@ def main():
             known = len(main) - unk
             r[name] = {"old": old, "unknown": unk, "known": known, "rate": round(old / known * 100, 1) if known else None}
         res[base] = r
-    cz = {p: next(r["cnflc"] for r in C["landuse"][p] if r["mn"] in rep_mn and r["cnflc"] in ("1", "2")) for p in zone}
+    cz = {p: next(r["cnflc"] for r in C[LU][p] if r["mn"] in rep_mn and r["cnflc"] in ("1", "2")) for p in zone}
     by_cnflc = {k: {"parcels": sum(1 for p in zone if cz[p] == k), "area_m2": round(sum(area[p] for p in zone if cz[p] == k), 1),
                     "main_bldg": sum(1 for b in main if cz[b["pnu"]] == k)} for k in ("1", "2")}
     print("포함(1)·저촉(2) 나눔", by_cnflc)
