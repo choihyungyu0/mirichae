@@ -516,8 +516,9 @@
     return '<aside class="g-aside"><div class="box"><h4>자료 기준</h4><table class="mini"><tbody>' + rows.map(function (r) { return "<tr><th>" + esc(r[0]) + "</th><td>" + esc(r[1]) + "</td></tr>"; }).join("") +
       '</tbody></table><p class="sm">' + esc(refLine()) + "</p></div></aside>";
   }
-  function zoneSelect(id, z, label) {
-    return '<label>' + (label || "구역") + ' <select id="' + id + '">' + D.off.zones.map(function (x) {
+  // demo: 시연용 가상 구역 (collect/build_candidates.py → data/namgu/demo_zone.json). 맨 앞에 두고 z 가 없으면 고른다
+  function zoneSelect(id, z, label, demo) {
+    return '<label>' + (label || "구역") + ' <select id="' + id + '">' + (demo ? '<option value="' + esc(demo.name) + '"' + (!z ? " selected" : "") + ">[가상] " + esc(demo.name) + "</option>" : "") + D.off.zones.map(function (x) {
       return '<option value="' + esc(x.name) + '"' + (x === z ? " selected" : "") + ">" + esc(x.name) + "</option>";
     }).join("") + "</select></label>";
   }
@@ -662,7 +663,7 @@
   function preResultHtml(r) {
     var oc = r.items.filter(function (x) { return x.key === "old_cnt"; })[0];
     var rangeNote = oc.rangeScore[0] !== oc.rangeScore[1] && r.counts.unknown ? '<p class="note">미상 ' + fmt(r.counts.unknown) + "동을 모두 노후 아님으로 보면 " + pct(oc.range[0] / 100) + ", 모두 노후로 보면 " + pct(oc.range[1] / 100) + "로 노후도(동수) 점수가 달라집니다.</p>" : "";
-    return '<div class="callout"><b>' + esc(PRE_REF) + "</b><p>" + esc(r.label) + " · 기준일 " + esc(dt(r.base)) + " · 노후 연한 " + esc(Prescreen.ORD) + " · 산정식·배점 " + esc(Prescreen.FORM) + "</p></div>" +
+    return (r.label.indexOf("[가상]") === 0 ? '<p class="tags" style="margin:0 0 8px"><span class="tg tg-warn">가상 · 시연용 가상 구역, 실제 신청 아님</span></p>' : "") + '<div class="callout"><b>' + esc(PRE_REF) + "</b><p>" + esc(r.label) + " · 기준일 " + esc(dt(r.base)) + " · 노후 연한 " + esc(Prescreen.ORD) + " · 산정식·배점 " + esc(Prescreen.FORM) + "</p></div>" +
       (r.blocked ? '<p class="tags" style="margin:10px 0"><span class="tg tg-warn">입안 불가 구간: 노후도(동수) 60% 미만</span></p>' : "") +
       '<div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th>구분</th><th>산정식 (서식)</th><th class="num">산정값</th><th class="num">배점</th><th>근거</th></tr></thead><tbody>' +
       r.items.map(function (it) {
@@ -765,12 +766,12 @@
   }
   function preDay(s) { s = String(s || ""); return /^\d{8}$/.test(s) ? s.slice(0, 4) + "." + s.slice(4, 6) + "." + s.slice(6) : s || "-"; }
   function prescreenHtml() {
-    var P = D.pre, mode = qget("m") === "list" ? "list" : "zone", z = zoneByName(qget("z")) || D.off.zones[0];
+    var P = D.pre, mode = qget("m") === "list" ? "list" : "zone", demoOn = !!D.demo && (!qget("z") || qget("z") === D.demo.name), z = demoOn ? null : zoneByName(qget("z")) || D.off.zones[0];
     var h = workHead("prescreen", [["기준일", esc(dt(P.base_date))], ["산정식·배점", esc(P.form)], ["노후 연한", esc(P.ordinance)], ["자료", esc(P.sources.title) + " · " + esc(P.sources.area)]],
       '<button class="btn" type="button" id="btn-csv" disabled>CSV 내려받기</button><button class="btn ghost" type="button" id="btn-hwpx-w" disabled>한글(HWPX) 내려받기</button>');
     h += '<div class="g-body"><div id="tab-panel"><div class="callout"><b>' + esc(PRE_REF) + "</b><p>서식의 주거정비지수 체크리스트 산정식과 배점표로 계산한 항목만 보입니다. 주민동의, 도로, 사업시급성은 계산하지 않고 「주민 제출값 확인 필요」로 둡니다.</p></div>" +
       '<form class="toolbar" id="ps-mode"><label><input type="radio" name="ps-m" value="zone"' + (mode === "zone" ? " checked" : "") + '> 기존 정비구역 선택</label><label><input type="radio" name="ps-m" value="list"' + (mode === "list" ? " checked" : "") + "> 지번 여러 줄 붙여넣기</label></form>" +
-      (mode === "zone" ? '<form class="toolbar" id="ps-zone-form">' + zoneSelect("ps-zone", z) + "</form>" :
+      (mode === "zone" ? '<form class="toolbar" id="ps-zone-form">' + zoneSelect("ps-zone", z, null, D.demo) + "</form>" :
         '<form id="ps-list-form" autocomplete="off"><div class="toolbar"><label>지번만 적은 줄의 법정동 <select id="ps-dong">' + ["대명동", "봉덕동", "이천동"].map(function (d) { return '<option value="' + d + '">' + d + "</option>"; }).join("") + "</select></label></div>" +
           '<textarea id="ps-list" rows="7" aria-label="지번 목록" placeholder="대명동 2301-2&#10;봉덕동 536-3&#10;1097-1" style="width:100%;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line-2);border-radius:var(--r-md);box-sizing:border-box"></textarea>' +
           '<div class="toolbar" style="margin-top:8px"><button class="btn" type="submit">계산</button></div></form><div id="ps-lines"></div>') +
@@ -799,6 +800,7 @@
     var zs = document.getElementById("ps-zone");
     if (zs) {
       var runZone = function () {
+        if (D.demo && zs.value === D.demo.name) { show(preRun(D.demo.pnus, "[가상] " + D.demo.name + " · 필지 " + fmt(D.demo.pnus.length) + "곳")); return; }
         var pz = D.pre.zones.filter(function (x) { return x.name === zs.value; })[0], oz = zoneByName(zs.value);
         show(preRun(pz.pnus, oz.name + " (" + oz.no + ") 일치 필지 " + fmt(pz.pnus.length) + "곳"));
       };
@@ -983,7 +985,7 @@
     }
     if ((w === "prescreen" || w === "safety") && (!D.pre || (w === "prescreen" && (!D.bnd || !D.pred || !D.road)))) {
       $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail"><p class="note">건축물대장 자료를 읽는 중…</p></section></div>';
-      Promise.all([D.pre || getJSON("data/namgu/prescreen.json"), w === "prescreen" ? D.bnd || getJSON("data/namgu/boundary.json") : null, w === "prescreen" ? D.pred || getJSON("data/namgu/old_pred.json") : null, w === "prescreen" ? D.road || getJSON("data/namgu/road.json") : null]).then(function (r) { D.pre = r[0]; if (r[1]) D.bnd = r[1]; if (r[2]) D.pred = r[2]; if (r[3]) D.road = r[3]; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
+      Promise.all([D.pre || getJSON("data/namgu/prescreen.json"), w === "prescreen" ? D.bnd || getJSON("data/namgu/boundary.json") : null, w === "prescreen" ? D.pred || getJSON("data/namgu/old_pred.json") : null, w === "prescreen" ? D.road || getJSON("data/namgu/road.json") : null, w === "prescreen" ? D.demo || getJSON("data/namgu/demo_zone.json").catch(function () { return null; }) : null]).then(function (r) { D.pre = r[0]; if (r[1]) D.bnd = r[1]; if (r[2]) D.pred = r[2]; if (r[3]) D.road = r[3]; if (r[4]) D.demo = r[4]; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
       return;
     }
     $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail">' + V[w]() + "</section></div>";

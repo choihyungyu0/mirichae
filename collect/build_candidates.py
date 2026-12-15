@@ -208,3 +208,15 @@ json.dump(summ, open(os.path.join(ROOT, "data", "candidates_summary.json"), "w",
 print("블록", NB, "· 제외", len(excl), "· 대표 지번 찾음", rep_found, "(같은 본번으로 대신", len(rep_bonbun), ") 못 찾음", len(rep_missing), rep_missing)
 print("묶음", len(groups), "· 동별", by_dong, "· 묶음 블록 수", Counter(len(g["blocks"]) for g in groups))
 print("저장 web/data/namgu/candidates.json", os.path.getsize(os.path.join(WEB, "candidates.json")), "바이트")
+
+# 시연용 가상 구역 (실제 신청 아님): 대명동 묶음 중 주건축물 100~300동, 미상 5동 이상. 여럿이면 면적이 가장 작은 것
+# demo_zone.json 은 공개 화면(사전 검증)이 읽으므로 필지 목록만 넣고 후보 묶음 정보(번호·다른 묶음)는 넣지 않는다
+DEMO_LABEL = "시연용 가상 구역(실제 신청 아님)"
+demo = [g for g in groups if g["dong"] == "대명동" and 100 <= g["bldg"] <= 300 and g["bldg"] - g["known"] >= 5]
+if demo:
+    d = min(demo, key=lambda g: g["area"])
+    pnus = sorted(P[i][0] for b in d["blocks"] for i in members[roots[b]])
+    json.dump({"name": DEMO_LABEL, "no": "가상", "label": DEMO_LABEL, "demo": True, "base_date": pre["base_date"],
+               "rule": "대명동 후보 묶음 중 주건축물 100~300동·미상 5동 이상, 여럿이면 면적이 가장 작은 것 (기존 정비구역 42곳과 겹치지 않음)",
+               "pnus": pnus}, open(os.path.join(WEB, "demo_zone.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("가상 구역: 묶음", d["id"], "주건축물", d["bldg"], "미상", d["bldg"] - d["known"], "면적", d["area"], "필지", len(pnus), "· 조건 맞는 묶음", [(g["id"], g["bldg"], g["bldg"] - g["known"], g["area"]) for g in demo])
