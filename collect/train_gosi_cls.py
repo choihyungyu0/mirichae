@@ -9,6 +9,8 @@
       ② 같은 입력 + 작은 신경망 (은닉 64, relu, 드롭아웃 0.2, 출력 softmax, Adam 0.005, 분류 가중, 검증 정확도가 15번 안 오르면 멈춤). server/lib/nn.js 형식으로 내보낸다
       ③ klue/roberta-small 파인튜닝 (CPU). 한 번 학습이 40분을 넘을 것 같으면 표본·길이를 줄이고 그 사실을 남긴다
 비교: 다수 분류(기준선) / 규칙만 / ①②③ / gpt-4o-mini. 남구 39건 정확도, 분류별 재현율, 처리 시간, 호출 비용
+2판 (--v2, 2026-12-16): 정답 후보를 규칙 2판(changeTypeLast2)과 AI 2판(같은 기준 지시문)의 일치분으로 바꾸고,
+      같은 고시번호를 하나로 줄인 고시(data/gosi_region_dedup.json keep)만 쓴다. 1판 결과표는 data/gosi_cls_eval_v1.json 에 남긴다
 결과: data/gosi_cls_eval.json, models/gosi_cls_*.joblib|pt, web/data/namgu/gosi_cls.json (화면 「자체 모델 판독」 열)
 사용: python collect/train_gosi_cls.py [--no-bert]
 """
@@ -18,6 +20,7 @@ import json
 import os
 import random
 import sys
+import re
 import time
 from collections import Counter
 
@@ -53,6 +56,10 @@ def gold_of(text):
     return "확인 필요"
 
 
+V2 = "--v2" in sys.argv
+RK, AK = ("rule2", "ai2") if V2 else ("rule", "ai")
+
+
 def load():
     reg = json.load(open(D("data", "gosi_region.json"), encoding="utf-8"))["items"]
     lab = json.load(open(D("data", "gosi_cls_labels.json"), encoding="utf-8"))
@@ -66,18 +73,25 @@ def load():
         gold = human[g["seq"]] if (s["변경종류_판정"] == "애매" and g["seq"] in human) else gold_of(s["변경종류_재판독"])
         L = lab["items"].get(g["seq"], {})
         test.append({"seq": g["seq"], "no": g["no"], "title": g["title"], "body": (bodies.get(g["seq"]) or {}).get("body", ""), "gold": gold,
-                     "gold_src": "팀 확정(gosi_human.csv)" if g["seq"] in human and s["변경종류_판정"] == "애매" else "팀 재판독", "rule": L.get("rule"), "rule_old": L.get("rule_old"), "ai": L.get("ai")})
+                     "gold_src": "팀 확정(gosi_human.csv)" if g["seq"] in human and s["변경종류_판정"] == "애매" else "팀 재판독", "rule": L.get(RK), "rule_old": L.get("rule_old"), "ai": L.get(AK)})
     excl = {g["seq"] for g in nam} | {(g["no"], g["title"]) for g in nam}
+    keep = None
+    if V2:
+        keep = set(json.load(open(D("data", "gosi_region_dedup.json"), encoding="utf-8"))["keep"])
+        excl |= {re.sub(r"\s+", "", g["no"]) for g in nam}
     pool, agree = [], []
     for seq, it in reg.items():
-        if seq in excl or (it["no"], it["title"]) in excl:
+        if seq in excl or (it["no"], it["title"]) in excl or (V2 and re.sub(r"\s+", "", it["no"]) in excl):
+            continue
+        if keep is not None and seq not in keep:
             continue
         L = lab["items"].get(seq, {})
-        if not L.get("ai"):
+        if not L.get(AK):
             continue
-        row = {"seq": seq, "title": it["title"], "body": it.get("body") or "", "rule": L["rule"], "rule_old": L.get("rule_old"), "ai": L["ai"], "sido": it.get("sido")}
+        row = {"seq": seq, "title": it["title"], "body": it.get("body") or "", "rule": L[RK], "rule_old": L.get("rule_old"), "ai": L[AK], "sido": it.get("sido"),
+               "rule1": L.get("rule"), "ai1": L.get("ai")}
         pool.append(row)
-        if L["rule"] == L["ai"]:
+        if L[RK] == L[AK]:
             agree.append(row)
     return reg, lab, test, pool, agree
 
@@ -225,11 +239,11 @@ def main():
     # 규칙 처리 시간: node 안에서 39건 판정에 걸린 시간 (node 시작 시간 제외)
     import subprocess
     js = ("const R=require('./collect/gosi_rules.js');const T=JSON.parse(require('fs').readFileSync(0,'utf8'));"
-          "const t=process.hrtime.bigint();T.forEach(d=>R.changeTypeLast(d[0],d[1]));console.log(Number(process.hrtime.bigint()-t)/1e9)")
+          "const t=process.hrtime.bigint();T.forEach(d=>R.%s(d[0],d[1]));console.log(Number(process.hrtime.bigint()-t)/1e9)") % ("changeTypeLast2" if V2 else "changeTypeLast")
     rule_s = float(subprocess.run(["node", "-e", js], input=json.dumps([[d["title"], d["body"]] for d in test]), capture_output=True, text=True, encoding="utf-8", cwd=ROOT).stdout.strip())
     acc_o, rec_o = scores([d["rule_old"] for d in test], gold)
     rows.append({"name": "기존 규칙 (화면 값, changeTypeEv)", "baseline": True, "accuracy": acc_o, "recall": rec_o, "pred": [d["rule_old"] for d in test], "seconds_39": None, "cost_usd": 0})
-    rows.append({"name": "규칙만 (맨 뒤 행위어)", "baseline": True, "accuracy": acc, "recall": rec, "pred": [d["rule"] for d in test], "seconds_39": round(rule_s, 4), "cost_usd": 0,
+    rows.append({"name": "규칙만 (맨 뒤 행위어 2판)" if V2 else "규칙만 (맨 뒤 행위어)", "baseline": True, "accuracy": acc, "recall": rec, "pred": [d["rule"] for d in test], "seconds_39": round(rule_s, 4), "cost_usd": 0,
                  "note": "규칙은 남구 39건을 보며 다듬었으므로 이 39건 정확도는 높게 나온다"})
 
     vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 3), lowercase=True, sublinear_tf=True, max_features=3000)
@@ -273,16 +287,17 @@ def main():
 
     ai_pred = [d["ai"] or "확인 필요" for d in test]
     acc, rec = scores(ai_pred, gold)
-    u = lab.get("usage", {})
+    u = lab.get("usage2" if V2 else "usage", {})
     per_call_in = u.get("prompt_tokens", 0) / max(1, u.get("calls", 1))
     per_call_out = u.get("completion_tokens", 0) / max(1, u.get("calls", 1))
     cost39 = len(test) * (per_call_in * PRICE_IN + per_call_out * PRICE_OUT) / 1e6
-    sec_per_call = lab.get("seconds", 0) / max(1, u.get("calls", 1))
-    rows.append({"name": "gpt-4o-mini", "baseline": True, "accuracy": acc, "recall": rec, "pred": ai_pred, "seconds_39": round(sec_per_call * len(test), 1), "cost_usd": round(cost39, 4),
+    sec_per_call = lab.get("seconds2" if V2 else "seconds", 0) / max(1, u.get("calls", 1))
+    rows.append({"name": "gpt-4o-mini (2판 지시문)" if V2 else "gpt-4o-mini", "baseline": True, "accuracy": acc, "recall": rec, "pred": ai_pred, "seconds_39": round(sec_per_call * len(test), 1), "cost_usd": round(cost39, 4),
                  "tokens_per_call": [round(per_call_in), round(per_call_out)]})
 
     # 기준 적용 전후 규칙·AI 일치율, 학습에서 빠진 불일치 건의 분류별 개수 (남구 39건 뺀 학습 후보 기준)
-    agree_old = sum(1 for d in pool if d["rule_old"] == d["ai"])
+    # 2판: 기준 적용 전 = 1판 규칙·1판 AI (같은 줄인 고시에서), 1판: 기존 규칙(changeTypeEv)·AI
+    agree_old = sum(1 for d in pool if d["rule1"] == d["ai1"]) if V2 else sum(1 for d in pool if d["rule_old"] == d["ai"])
     dis = [d for d in pool if d["rule"] != d["ai"]]
     dis_by = {c: {"rule": sum(1 for d in dis if d["rule"] == c), "ai": sum(1 for d in dis if d["ai"] == c)} for c in TYPES}
     dis_pairs = Counter((d["rule"], d["ai"]) for d in dis).most_common(12)
@@ -291,7 +306,8 @@ def main():
            "disagree": len(dis), "disagree_by_class": dis_by, "disagree_pairs": [[a, b, n] for (a, b), n in dis_pairs], "types": TYPES, "collected": len(reg), "sido": dict(Counter(v.get("sido") for v in reg.values())),
            "pool": len(pool), "agree": len(agree), "agree_rate": round(len(agree) / max(1, len(pool)), 4), "train_n": len(tr), "val_n": len(va),
            "train_labels": dict(cnt), "labels": labels, "test_n": len(test), "test_gold": dict(Counter(gold)),
-           "ai_model": lab.get("model"), "ai_usage": u, "ai_seconds": lab.get("seconds"), "price_per_1m": [PRICE_IN, PRICE_OUT],
+           "version": 2 if V2 else 1, "dedup": json.load(open(D("data", "gosi_region_dedup.json"), encoding="utf-8")) and {k: v for k, v in json.load(open(D("data", "gosi_region_dedup.json"), encoding="utf-8")).items() if k in ("before", "after", "groups", "groups_title_diff")} if V2 else None,
+           "ai_model": lab.get("model2" if V2 else "model"), "ai_usage": u, "ai_seconds": lab.get("seconds2" if V2 else "seconds"), "price_per_1m": [PRICE_IN, PRICE_OUT],
            "compare": rows, "test": [{k: d[k] for k in ("seq", "no", "title", "gold", "gold_src", "rule", "ai")} for d in test],
            "seconds_total": round(time.time() - t_all)}
     json.dump(out, open(D("data", "gosi_cls_eval.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

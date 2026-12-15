@@ -78,6 +78,41 @@ function changeTypeLast(title, body) {
   return { value: "확인 필요", evidence: "" };
 }
 
+// 「맨 뒤 행위어」 기준 2판 (2026-12-16, analysis/label_adjudication/ 판정 60건의 권고 반영)
+//   1판과 같고 다음만 다르다
+//   - 해제·연장 분류의 뜻: 해제, 폐지, 취소, 실효, 취하, 기간 연장. 이 낱말이 맨 뒤 행위어면 해제·연장
+//   - 의견청취·열람 공고는 결정 고시가 아니므로 제목의 다른 행위어와 상관없이 확인 필요
+//   - 지형도면만 고시한 건(제목에 지형도면 말고 행위어가 없음)은 확인 필요 (1판과 같음)
+//   - 「지형도면(일부취소)」처럼 지형도면 바로 뒤 괄호 안 낱말은 도면 이야기라 행위어로 보지 않는다
+//   - 「인가(변경)」「실시계획(변경)」처럼 괄호에 든 변경은 앞 행위어를 바꾸는 것이라 변경 (1판과 같음)
+const ACTS2 = ACTS.map(([re, v]) => (v === "해제·연장" ? [/해제|폐지|취소|실효|취하|연장/g, v] : [re, v]));
+const HEARING = /의견\s*청취|열람\s*공고/;
+function changeTypeLast2(title, body) {
+  const t0 = String(title || "");
+  const b = stripPrior(body);
+  const ft = b.replace(/\s+$/, "").slice(-80).match(/정정\s*고시(?:합니다|함)?\.?$/);
+  if (ft) return { value: "정정", evidence: ft[0] };
+  const hm = t0.match(HEARING);
+  if (hm) return { value: "확인 필요", evidence: hm[0] };
+  const blank = (m) => " ".repeat(m.length);
+  const t = t0.replace(/도면\s*작성/g, blank).replace(/(지형도면\s*)(\([^)]*\))/g, (m, a, c) => a + blank(c));
+  let best = null;
+  ACTS2.forEach(([re, v]) => {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(t))) {
+      const end = m.index + m[0].length;
+      if (!best || end > best.end || (end === best.end && m[0].length > best.len)) best = { end, len: m[0].length, value: v, evidence: t0.slice(m.index, end) };
+    }
+  });
+  if (best) return { value: best.value, evidence: best.evidence };
+  if (/실시계획/.test(t0)) {
+    const m = b.match(/실시계획을?\s*작성[^,.\n]{0,10}/);
+    if (m) return { value: "작성", evidence: m[0].trim() };
+  }
+  return { value: "확인 필요", evidence: "" };
+}
+
 // ---------------------------------------------------------------- 고시 읽기 규칙 (GSI-02, 규칙 추출)
 // 원문에서 구역명·대표 지번·이전 고시·면적을 뽑는다. 근거 문구는 원문 부분 문자열 그대로 (BR-A1 로 다시 확인)
 function extract(text) {
@@ -115,4 +150,4 @@ function verify(field, v, src) {
   return { ok: true };
 }
 
-module.exports = { changeType, changeTypeEv, changeTypeLast, stripPrior, extract, verify, norm, TYPES };
+module.exports = { changeTypeLast2, changeType, changeTypeEv, changeTypeLast, stripPrior, extract, verify, norm, TYPES };

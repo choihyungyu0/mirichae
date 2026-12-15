@@ -23,6 +23,9 @@ def test_gold_of():
 
 
 def test_split_and_agree():
+    v2 = EV.get("version") == 2
+    if v2:   # 2판 결과표면 학습 스크립트도 2판 칸(rule2, ai2)과 줄인 고시로 읽는다
+        T.V2, T.RK, T.AK = True, "rule2", "ai2"
     reg, lab, test, pool, agree = T.load()
     assert len(test) == 39
     tseq = {d["seq"] for d in test}
@@ -30,13 +33,17 @@ def test_split_and_agree():
     assert not any(d["seq"] in tseq for d in pool)
     assert not any((reg[d["seq"]]["no"], reg[d["seq"]]["title"]) in tkey for d in pool)
     assert all(d["rule"] == d["ai"] for d in agree)
-    assert EV["agree"] == len(agree) and EV["agree_before"] == sum(1 for d in pool if d["rule_old"] == d["ai"]) and EV["test_n"] == 39
+    before = sum(1 for d in pool if d["rule1"] == d["ai1"]) if v2 else sum(1 for d in pool if d["rule_old"] == d["ai"])
+    assert EV["agree"] == len(agree) and EV["agree_before"] == before and EV["test_n"] == 39
+    if v2:
+        keep = set(json.load(open(os.path.join(ROOT, "data", "gosi_region_dedup.json"), encoding="utf-8"))["keep"])
+        assert all(d["seq"] in keep for d in pool)
 
 
 def test_eval_numbers():
     gold = [d["gold"] for d in EV["test"]]
     names = [r["name"] for r in EV["compare"]]
-    assert any("기준선" in n for n in names) and "규칙만 (맨 뒤 행위어)" in names and any("기존 규칙" in n for n in names) and "gpt-4o-mini" in names
+    assert any("기준선" in n for n in names) and any(n.startswith("규칙만 (맨 뒤 행위어") for n in names) and any("기존 규칙" in n for n in names) and any(n.startswith("gpt-4o-mini") for n in names)
     for r in EV["compare"]:
         if r.get("accuracy") is None:
             assert r.get("error")
@@ -60,3 +67,21 @@ def test_last_action_word():
           "'부분 준공인가(동별 사용검사) 고시','결정 변경 및 지형도면고시','결정 및 지형도면 작성 고시','해제기한 연장 고시']"
           ".map(t=>R.changeTypeLast(t,'').value)))")
     assert json.loads(subprocess.check_output(["node", "-e", js], cwd=ROOT)) == ["승인", "정정", "인가", "준공", "변경", "지정", "해제·연장"]
+
+
+def test_last_action_word_v2():
+    # 2판: 해제·연장 = 해제, 폐지, 취소, 실효, 취하, 기간 연장 / 의견청취·열람 공고와 지형도면만 고시는 확인 필요 / 지형도면(…) 괄호는 행위어 아님
+    import subprocess
+    T2 = ["주택건설사업계획 변경승인 및 지형도면(일부취소) 고시", "도시계획시설사업 실시계획인가 취소 고시", "도로구역 결정(폐지) 및 지형도면 고시",
+          "도로구역 결정 및 사업인정을 위한 주민 등의 의견청취 공고", "창리천 소하천구역 지형도면 고시", "도시계획시설(공원)사업 실시계획인가(변경) 고시",
+          "도시관리계획 변경결정 및 지형도면 취하 고시", "결정의 실효 및 지형도면 작성 고시", "해제기한 연장 고시"]
+    js = "const R=require('./collect/gosi_rules.js');console.log(JSON.stringify(%s.map(t=>R.changeTypeLast2(t,'').value)))" % json.dumps(T2, ensure_ascii=False)
+    got = json.loads(subprocess.check_output(["node", "-e", js], cwd=ROOT))
+    assert got == ["승인", "해제·연장", "해제·연장", "확인 필요", "확인 필요", "변경", "해제·연장", "해제·연장", "해제·연장"]
+
+
+def test_dedup_counts():
+    d = json.load(open(os.path.join(ROOT, "data", "gosi_region_dedup.json"), encoding="utf-8"))
+    reg = json.load(open(os.path.join(ROOT, "data", "gosi_region.json"), encoding="utf-8"))["items"]
+    assert d["before"] == len(reg) and d["after"] == len(d["keep"]) == len({"".join(v["no"].split()) for v in reg.values()})
+    assert d["before"] - d["after"] == len(d["dropped"])
