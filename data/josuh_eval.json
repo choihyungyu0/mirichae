@@ -1,0 +1,523 @@
+{
+ "note": "시험용 조서: 건축물대장 표제부(대명4동 재개발구역 일치 필지 주건축물)를 옮겨 적고 오류를 일부러 심은 파일. 실제 제출 조서가 아님",
+ "seed": 2026,
+ "buildings": 970,
+ "planted": {
+  "struct": 20,
+  "year": 20,
+  "remove": 15,
+  "add": 15
+ },
+ "runs": [
+  {
+   "file": "시험용_조서_대명4동.csv",
+   "rows": 970,
+   "mapped": [
+    "addr",
+    "use",
+    "struct",
+    "area",
+    "day",
+    "permit"
+   ],
+   "report": [
+    {
+     "field": "addr",
+     "label": "주소",
+     "header": "소재지",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "use",
+     "label": "용도",
+     "header": "주용도",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "struct",
+     "label": "구조",
+     "header": "구조",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "area",
+     "label": "연면적",
+     "header": "연면적(㎡)",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "day",
+     "label": "사용승인일",
+     "header": "사용승인일",
+     "status": "통과",
+     "rate": 0.9989626556016598,
+     "n": 964,
+     "src": "규칙"
+    },
+    {
+     "field": "permit",
+     "label": "허가유무",
+     "header": "허가유무",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    }
+   ],
+   "result": {
+    "planted": {
+     "struct": 20,
+     "year": 20,
+     "remove": 15,
+     "add": 15
+    },
+    "caught": {
+     "struct": 20,
+     "year": 20,
+     "remove": 15,
+     "add": 15
+    },
+    "false_pos": 1,
+    "classes": {
+     "일치": 914,
+     "값 다름": 41,
+     "대장에만 있음": 15,
+     "조서에만 있음": 15
+    },
+    "false_list": [
+     {
+      "cls": "값 다름",
+      "pnu": "2720010300130180025",
+      "row": [
+       "대구광역시 남구 대명동 3018-25번지",
+       "단독주택",
+       "블록구조",
+       "62.97",
+       "1673.12.19"
+      ],
+      "diff": [
+       [
+        "사용승인일",
+        "1673.12.19",
+        "16731219"
+       ]
+      ],
+      "reason": ""
+     }
+    ],
+    "missed": {
+     "struct": 0,
+     "year": 0,
+     "remove": 0,
+     "add": 0
+    }
+   }
+  },
+  {
+   "file": "시험용_조서_대명4동.xlsx",
+   "rows": 970,
+   "mapped": [
+    "addr",
+    "use",
+    "struct",
+    "area",
+    "day",
+    "permit"
+   ],
+   "report": [
+    {
+     "field": "addr",
+     "label": "주소",
+     "header": "소재지",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "use",
+     "label": "용도",
+     "header": "주용도",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "struct",
+     "label": "구조",
+     "header": "구조",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "area",
+     "label": "연면적",
+     "header": "연면적(㎡)",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "day",
+     "label": "사용승인일",
+     "header": "사용승인일",
+     "status": "통과",
+     "rate": 0.9989626556016598,
+     "n": 964,
+     "src": "규칙"
+    },
+    {
+     "field": "permit",
+     "label": "허가유무",
+     "header": "허가유무",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    }
+   ],
+   "result": {
+    "planted": {
+     "struct": 20,
+     "year": 20,
+     "remove": 15,
+     "add": 15
+    },
+    "caught": {
+     "struct": 20,
+     "year": 20,
+     "remove": 15,
+     "add": 15
+    },
+    "false_pos": 1,
+    "classes": {
+     "일치": 914,
+     "값 다름": 41,
+     "대장에만 있음": 15,
+     "조서에만 있음": 15
+    },
+    "false_list": [
+     {
+      "cls": "값 다름",
+      "pnu": "2720010300130180025",
+      "row": [
+       "대구광역시 남구 대명동 3018-25번지",
+       "단독주택",
+       "블록구조",
+       "62.97",
+       "1673.12.19"
+      ],
+      "diff": [
+       [
+        "사용승인일",
+        "1673.12.19",
+        "16731219"
+       ]
+      ],
+      "reason": ""
+     }
+    ],
+    "missed": {
+     "struct": 0,
+     "year": 0,
+     "remove": 0,
+     "add": 0
+    }
+   }
+  },
+  {
+   "file": "시험용_조서_대명4동.hwpx",
+   "rows": 970,
+   "mapped": [
+    "addr",
+    "use",
+    "struct",
+    "area",
+    "day",
+    "permit"
+   ],
+   "report": [
+    {
+     "field": "addr",
+     "label": "주소",
+     "header": "소재지",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "use",
+     "label": "용도",
+     "header": "주용도",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "struct",
+     "label": "구조",
+     "header": "구조",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "area",
+     "label": "연면적",
+     "header": "연면적(㎡)",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    },
+    {
+     "field": "day",
+     "label": "사용승인일",
+     "header": "사용승인일",
+     "status": "통과",
+     "rate": 0.9989626556016598,
+     "n": 964,
+     "src": "규칙"
+    },
+    {
+     "field": "permit",
+     "label": "허가유무",
+     "header": "허가유무",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    }
+   ],
+   "result": {
+    "planted": {
+     "struct": 20,
+     "year": 20,
+     "remove": 15,
+     "add": 15
+    },
+    "caught": {
+     "struct": 20,
+     "year": 20,
+     "remove": 15,
+     "add": 15
+    },
+    "false_pos": 1,
+    "classes": {
+     "일치": 914,
+     "값 다름": 41,
+     "대장에만 있음": 15,
+     "조서에만 있음": 15
+    },
+    "false_list": [
+     {
+      "cls": "값 다름",
+      "pnu": "2720010300130180025",
+      "row": [
+       "대구광역시 남구 대명동 3018-25번지",
+       "단독주택",
+       "블록구조",
+       "62.97",
+       "1673.12.19"
+      ],
+      "diff": [
+       [
+        "사용승인일",
+        "1673.12.19",
+        "16731219"
+       ]
+      ],
+      "reason": ""
+     }
+    ],
+    "missed": {
+     "struct": 0,
+     "year": 0,
+     "remove": 0,
+     "add": 0
+    }
+   }
+  },
+  {
+   "file": "시험용_조서_대명4동_낯선열.csv",
+   "mapped": [
+    "permit"
+   ],
+   "report": [
+    {
+     "field": "addr",
+     "label": "주소",
+     "status": "못 찾음"
+    },
+    {
+     "field": "use",
+     "label": "용도",
+     "status": "못 찾음"
+    },
+    {
+     "field": "struct",
+     "label": "구조",
+     "status": "못 찾음"
+    },
+    {
+     "field": "area",
+     "label": "연면적",
+     "status": "못 찾음"
+    },
+    {
+     "field": "day",
+     "label": "사용승인일",
+     "status": "못 찾음"
+    },
+    {
+     "field": "permit",
+     "label": "허가유무",
+     "header": "허가 여부",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    }
+   ],
+   "result": null,
+   "mode": "규칙만"
+  },
+  {
+   "file": "시험용_조서_대명4동_낯선열.csv",
+   "rows": 970,
+   "mapped": [
+    "addr",
+    "use",
+    "struct",
+    "area",
+    "day",
+    "permit"
+   ],
+   "report": [
+    {
+     "field": "addr",
+     "label": "주소",
+     "header": "건물 소재",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "AI 판독"
+    },
+    {
+     "field": "use",
+     "label": "용도",
+     "header": "쓰임새",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "AI 판독"
+    },
+    {
+     "field": "struct",
+     "label": "구조",
+     "header": "골조",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "AI 판독"
+    },
+    {
+     "field": "area",
+     "label": "연면적",
+     "header": "바닥면적 합계",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "AI 판독"
+    },
+    {
+     "field": "day",
+     "label": "사용승인일",
+     "header": "준공 일자",
+     "status": "통과",
+     "rate": 0.9989626556016598,
+     "n": 964,
+     "src": "AI 판독"
+    },
+    {
+     "field": "permit",
+     "label": "허가유무",
+     "header": "허가 여부",
+     "status": "통과",
+     "rate": 1,
+     "n": 970,
+     "src": "규칙"
+    }
+   ],
+   "result": {
+    "planted": {
+     "struct": 20,
+     "year": 20,
+     "remove": 15,
+     "add": 15
+    },
+    "caught": {
+     "struct": 20,
+     "year": 20,
+     "remove": 15,
+     "add": 15
+    },
+    "false_pos": 1,
+    "classes": {
+     "일치": 914,
+     "값 다름": 41,
+     "대장에만 있음": 15,
+     "조서에만 있음": 15
+    },
+    "false_list": [
+     {
+      "cls": "값 다름",
+      "pnu": "2720010300130180025",
+      "row": [
+       "대구광역시 남구 대명동 3018-25번지",
+       "단독주택",
+       "블록구조",
+       "62.97",
+       "1673.12.19"
+      ],
+      "diff": [
+       [
+        "사용승인일",
+        "1673.12.19",
+        "16731219"
+       ]
+      ],
+      "reason": ""
+     }
+    ],
+    "missed": {
+     "struct": 0,
+     "year": 0,
+     "remove": 0,
+     "add": 0
+    }
+   },
+   "mode": "규칙 → AI 판독 → 원문 대조",
+   "ai_model": "gpt-4o-mini-2024-07-18"
+  }
+ ]
+}

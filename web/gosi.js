@@ -691,6 +691,46 @@
         (R.length > 300 ? '<p class="note">화면에는 300줄까지 보입니다. 전체는 CSV로 내려받으세요.</p>' : "") : "") +
       '<div class="toolbar" style="margin-top:8px"><button class="btn ghost" type="button" id="btn-bnd-csv">경계 점검 CSV 내려받기</button></div>';
   }
+  // C. 건축물조서 대조 (web/josuh.js). 규칙으로 열을 찾고 원문 대조를 통과한 열만 쓴다. 규칙으로 못 찾은 열은 collect/ai_read_josuh.js 판독 결과(.map.json)를 함께 올린다
+  function inflateRaw(d) { return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(); }
+  function josuhHtml() {
+    return '<h3 class="sec-h">건축물조서 대조</h3><p class="note">CSV·XLSX·HWPX 건축물조서를 올리면 표를 읽어 주소·용도·구조·연면적·사용승인일·허가유무 열을 찾고, 위 계산 범위의 건축물대장 표제부와 건물별로 맞춥니다. 열 이름을 규칙으로 못 찾으면 <code>node collect/ai_read_josuh.js 조서파일</code> 로 AI 판독(원문 대조 통과한 열만)한 .map.json 을 함께 올리세요. 파일은 이 화면 안에서만 읽고 보내지 않습니다.</p>' +
+      '<form class="toolbar" id="js-form"><label>조서 <input type="file" id="js-file" accept=".csv,.xlsx,.hwpx"></label><label>AI 판독 결과(선택) <input type="file" id="js-map" accept=".json"></label><button class="btn" type="submit">대조</button></form><div id="js-out"></div>';
+  }
+  function josuhResultHtml(prep, out) {
+    var C = ["일치", "값 다름", "조서에만 있음", "대장에만 있음"], n = function (c) { return out.filter(function (o) { return o.cls === c; }).length; };
+    var cell = function (o) { return o.r ? esc(String(o.r[prep.map.addr] || "")) : esc(o.b ? o.b[1] : ""); };
+    return '<table class="grid-tbl"><thead><tr><th>열</th><th>원문 열 이름</th><th>찾은 방법</th><th>원문 대조</th></tr></thead><tbody>' + prep.report.map(function (r) {
+        return '<tr><td class="k">' + esc(r.label) + "</td><td>" + esc(r.header || "-") + "</td><td>" + esc(r.src || "-") + "</td><td>" + (r.status === "통과" ? "통과 (형식 맞음 " + Math.round(r.rate * 100) + "%)" : '<span class="tg tg-warn">' + esc(r.status) + "</span>") + "</td></tr>";
+      }).join("") + "</tbody></table>" +
+      '<div class="kpi" role="group" aria-label="대조 집계" style="margin-top:10px">' + C.map(function (c, i) { return "<div" + (i === 0 ? ' class="k1"' : "") + '><span class="k">' + c + '</span><span class="v">' + fmt(n(c)) + '<i>동</i></span><span class="s">' + (i ? "확인 대상" : "조서 = 대장") + "</span></div>"; }).join("") + "</div>" +
+      '<div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th>구분</th><th>주소</th><th>다른 값 (조서 / 대장)</th><th>비고</th></tr></thead><tbody>' +
+      out.filter(function (o) { return o.cls !== "일치"; }).slice(0, 400).map(function (o) {
+        return "<tr><td>" + esc(o.cls) + "</td><td>" + cell(o) + "</td><td>" + esc((o.diff || []).map(function (d) { return d[0] + " " + d[1] + " / " + d[2]; }).join(", ")) + "</td><td>" + esc(o.reason || "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>" + '<div class="toolbar" style="margin-top:8px"><button class="btn ghost" type="button" id="btn-js-csv">대조 결과 CSV 내려받기</button></div>';
+  }
+  function bindJosuh(scope) {
+    var f = document.getElementById("js-form");
+    if (!f) return;
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var file = document.getElementById("js-file").files[0], mf = document.getElementById("js-map").files[0], box = document.getElementById("js-out");
+      if (!file) { box.innerHTML = '<p class="note">조서 파일을 고르세요.</p>'; return; }
+      box.innerHTML = '<p class="note">읽는 중…</p>';
+      Promise.all([file.arrayBuffer(), mf ? mf.text().then(JSON.parse) : null]).then(function (r) {
+        return Josuh.readTable(file.name, r[0], inflateRaw).then(function (rows) { return { rows: rows, ai: r[1] }; });
+      }).then(function (x) {
+        var prep = Josuh.prepare(x.rows, x.ai ? { header_row: x.ai.header_row, columns: x.ai.columns } : null);
+        if (prep.error || prep.map.addr == null) { box.innerHTML = '<p class="note">주소 열을 찾지 못해 대조하지 않았습니다. AI 판독 결과(.map.json)를 함께 올려 주세요.</p>' + (prep.report ? josuhResultHtml(prep, []) : ""); return; }
+        var out = Josuh.compare(prep.body, prep.map, preIndex().by, scope);
+        box.innerHTML = josuhResultHtml(prep, out);
+        document.getElementById("btn-js-csv").onclick = function () {
+          csvDownload("건축물조서_대조_" + file.name.replace(/\.[^.]+$/, "") + ".csv", ["구분", "조서 주소", "대장 주소", "다른 값 (조서 / 대장)", "비고"],
+            out.map(function (o) { return [o.cls, o.r ? o.r[prep.map.addr] : "", o.b ? o.b[1] : "", (o.diff || []).map(function (d) { return d[0] + " " + d[1] + " / " + d[2]; }).join(", "), o.reason || ""]; }));
+        };
+      }).catch(function (err) { box.innerHTML = '<p class="note">읽지 못했습니다: ' + esc(err.message) + "</p>"; });
+    });
+  }
   function preDay(s) { s = String(s || ""); return /^\d{8}$/.test(s) ? s.slice(0, 4) + "." + s.slice(4, 6) + "." + s.slice(6) : s || "-"; }
   function prescreenHtml() {
     var P = D.pre, mode = qget("m") === "list" ? "list" : "zone", z = zoneByName(qget("z")) || D.off.zones[0];
@@ -713,7 +753,8 @@
       last = r;
       var X = preIndex();
       r.bnd = Boundary.check(r.pnus, D.bnd, X.by, D.pre.base_date);
-      document.getElementById("ps-out").innerHTML = preResultHtml(r) + bndHtml(r.bnd);
+      document.getElementById("ps-out").innerHTML = preResultHtml(r) + bndHtml(r.bnd) + josuhHtml();
+      bindJosuh(r.pnus);
       document.getElementById("btn-bnd-csv").onclick = function () {
         csvDownload("경계설정_적정성_점검_" + tag() + ".csv", ["점검", "필지", "지목", "내용", "건물", "표시"], bndRows(r.bnd).map(function (x) { return x.slice(0, 5).concat(["확인 대상" + (x[5] === "신축" ? " · 신축" : "")]); }).concat([[Boundary.SRC], ["판정하지 않음, 확인 대상"]]));
       };
