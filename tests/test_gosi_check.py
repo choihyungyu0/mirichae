@@ -114,7 +114,7 @@ def test_rules_verify_via_node():
         ["zone_name", {"value": "서봉덕 재개발구역", "evidence": "「서봉덕 재개발구역」에 대하여"}, "남구 「서봉덕 재개발구역」에 대하여 고시"],
         ["zone_name", {"value": "서봉덕 재개발구역", "evidence": "없는 문구"}, "남구 「서봉덕 재개발구역」에 대하여 고시"],
         ["rep_jibun", {"value": "봉덕동 541번지", "evidence": "봉덕동 540-1번지"}, "(봉덕동 540-1번지) 일원"],
-        ["change_type", {"value": "정정", "evidence": "정정 고시"}, "정정 고시"],
+        ["change_type", {"value": "연장", "evidence": "연장 고시"}, "연장 고시"],
         ["change_type", {"value": "변경", "evidence": "변경지정"}, "정비구역 변경지정"],
     ]
     js = "const {verify}=require(process.argv[1]);const c=JSON.parse(process.argv[2]);console.log(JSON.stringify(c.map(x=>verify(x[0],x[1],x[2]))));"
@@ -125,3 +125,60 @@ def test_rules_verify_via_node():
     assert r[1]["why"] == "근거 문구가 원문에 없음"
     assert r[2]["why"].startswith("값의 숫자·지번이 근거에 없음")
     assert r[3]["why"] == "변경 종류 목록 밖 값"
+
+
+# ---------------------------------------------------------------- 변경 종류 규칙 (독립 재판독 4건)
+def _node(js, *args):
+    return json.loads(subprocess.run(["node", "-e", js, os.path.join(ROOT, "collect", "gosi_rules.js")] + list(args),
+                                     capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node 없음")
+def test_change_type_rules():
+    cases = [
+        # 639545: 정정 고시. 본문의 「변경지정 고시된」은 앞선 고시
+        ["대명3동 뉴타운 재개발사업 정비기본계획 변경 정비구역 변경지정 정정 고시",
+         "대구광역시 고시 제2026-25호(2026.02.20.)로 정비구역 변경지정 고시된 「대명3동 뉴타운 재개발구역」에 대하여 누락된 사항이 있어 다음과 같이 정정 고시합니다."],
+        # 본문 끝이 「정정 고시」 (제목에 정정 없음)
+        ["허용기준 변경 고시", "허용기준에 정정 사항이 있어 다음과 같이 정정 고시합니다."],
+        # 639573: 변경 승인
+        ["주택건설사업계획 변경 승인 고시", "「주택법」제15조 규정에 따라 승인하고 이를 고시합니다."],
+        # 639516: 인가 없는 실시계획 고시 → 작성
+        ["도시계획시설(공원)사업 실시계획 고시", "아래와 같이 실시계획을 작성 및 고시하며 관계도서를 비치합니다."],
+        # 인가가 있으면 인가
+        ["도시계획시설(학교)사업 실시계획 변경인가 고시", "실시계획을 변경인가하고"],
+        # 앞선 고시 구절만 있는 본문에서는 작성·정정을 찾지 않는다
+        ["도시계획시설 실시계획 고시", "제2020-1호로 실시계획을 작성 고시된 시설에 대하여, 다음과 같이 알립니다."],
+    ]
+    js = "const R=require(process.argv[1]);const c=JSON.parse(process.argv[2]);console.log(JSON.stringify(c.map(x=>R.changeTypeEv(x[0],x[1]))));"
+    r = _node(js, json.dumps(cases, ensure_ascii=False))
+    assert [x["value"] for x in r] == ["정정", "정정", "승인", "작성", "인가", "확인 필요"]
+    assert r[1]["evidence"].startswith("정정") and "고시" in r[1]["evidence"]
+    assert r[3]["evidence"].startswith("실시계획을 작성")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node 없음")
+def test_types_and_prior_phrase():
+    js = ("const R=require(process.argv[1]);const src='제2026-25호로 정비구역 변경지정 고시된 구역을 정정 고시합니다.';"
+          "console.log(JSON.stringify({types:R.TYPES,"
+          "prior:R.verify('change_type',{value:'변경',evidence:'정비구역 변경지정 고시된'},src),"
+          "ok:R.verify('change_type',{value:'정정',evidence:'정정 고시합니다'},src),"
+          "strip:R.stripPrior('가. 변경지정 고시된 구역, 나. 정정 고시합니다.')}));")
+    r = _node(js)
+    assert {"정정", "승인", "작성"} <= set(r["types"])
+    assert r["prior"] == {"ok": False, "why": "근거가 앞선 고시를 가리키는 구절"}
+    assert r["ok"] == {"ok": True}
+    assert "고시된" not in r["strip"] and "정정 고시합니다" in r["strip"]
+
+
+# ---------------------------------------------------------------- 독립 재판독 비교
+def test_second_read_judging():
+    import gosi_second_compare as S
+    assert S.same_type("작성", "실시계획 작성")
+    assert S.same_type("승인", "변경승인")
+    assert S.same_type("해제·연장", "해제기한 연장")
+    assert not S.same_type("정정", "실시계획 변경 인가")
+    assert not S.same_type("", "정정")
+    row = {"변경종류_화면값": "인가", "변경종류_재판독": "승인", "변경종류_판정": "다름"}
+    assert S.judge_type(row, "인가") == ("다름", "사람 판정 그대로")
+    assert S.judge_type(row, "승인") == ("일치", "새 값 재판정")

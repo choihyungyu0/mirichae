@@ -120,7 +120,7 @@ if (!CHECK_ONLY) {
   const gosi = gosiAll.map((g) => {
     const item = {
       id: g.seq, no: g.no, date: g.date, title: g.title, org: g.no.includes("남구") ? "대구광역시 남구" : "대구광역시",
-      kind: g.no.includes("남구") ? "남구 고시" : "대구시 고시", change: changeType(g.title),
+      kind: g.no.includes("남구") ? "남구 고시" : "대구시 고시", change: changeType(g.title, (bodies[g.seq] || {}).body),
       link: "https://www.eum.go.kr/web/gs/gv/gvGosiDet.jsp?seq=" + g.seq,
       role: g.case_role || "", status: "구역 미확보", counts: null,
     };

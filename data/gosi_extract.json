@@ -25,13 +25,13 @@
    "final_pass": 33
   },
   "change_type": {
-   "rule_value": 36,
-   "rule_pass": 36,
+   "rule_value": 38,
+   "rule_pass": 38,
    "ai_proposed": 39,
-   "ai_pass": 36,
-   "ai_rejected": 3,
-   "cross": 31,
-   "ai_only": 5,
+   "ai_pass": 38,
+   "ai_rejected": 1,
+   "cross": 34,
+   "ai_only": 4,
    "final_pass": 39
   },
   "rep_jibun": {
@@ -57,25 +57,26 @@
  },
  "totals": {
   "all_fields": {
-   "rule_pass": 67,
+   "rule_pass": 69,
    "final_pass": 99
   },
   "ai_fields": {
-   "rule_pass": 57,
+   "rule_pass": 59,
    "final_pass": 89,
    "ai_proposed": 94,
-   "ai_pass": 86,
-   "ai_rejected": 8,
-   "cross": 51,
-   "ai_only": 35
+   "ai_pass": 88,
+   "ai_rejected": 6,
+   "cross": 54,
+   "ai_only": 34
   }
  },
  "stored_summary": {
   "gosi": 39,
-  "ai_pass": 86,
-  "ai_rejected": 8,
-  "cross_match": 51,
-  "calls": 39
+  "ai_pass": 87,
+  "ai_rejected": 6,
+  "cross_match": 54,
+  "calls": 39,
+  "reread": "change_type"
  },
  "items": [
   {
@@ -106,13 +107,13 @@
      "ai_why": ""
     },
     "change_type": {
-     "final": "변경",
+     "final": "승인",
      "final_by": "교차 일치",
-     "evidence": "주택건설사업계획 변경에 대하여",
+     "evidence": "변경승인하고",
      "pass": true,
-     "rule": "변경",
+     "rule": "승인",
      "rule_pass": true,
-     "ai": "변경",
+     "ai": "승인",
      "ai_pass": true,
      "ai_why": ""
     },
@@ -170,7 +171,7 @@
     "change_type": {
      "final": "변경",
      "final_by": "교차 일치",
-     "evidence": "정비구역 변경지정",
+     "evidence": "정비구역 변경지정 하고",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
@@ -232,7 +233,7 @@
     "change_type": {
      "final": "변경",
      "final_by": "AI",
-     "evidence": "지적도를 기준으로 변경하고",
+     "evidence": "토지이용규제의 내용 ( 용도지역 · 지구 등 ) 을 새로이 조사 · 등록한 지적도를 기준으로 변경하고",
      "pass": true,
      "rule": "",
      "rule_pass": false,
@@ -293,14 +294,14 @@
     },
     "change_type": {
      "final": "변경",
-     "final_by": "규칙",
-     "evidence": "도시관리계획(주차장 공원 공원조성계획) 변경결정 및 지형도면 작성 고시",
+     "final_by": "교차 일치",
+     "evidence": "변경결정하고",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
      "ai": "변경",
-     "ai_pass": false,
-     "ai_why": "근거 문구가 원문에 없음"
+     "ai_pass": true,
+     "ai_why": ""
     },
     "rep_jibun": {
      "final": "",
@@ -356,7 +357,7 @@
     "change_type": {
      "final": "인가",
      "final_by": "교차 일치",
-     "evidence": "실시계획 변경인가 고시",
+     "evidence": "실시계획을 작성 및 고시 하며",
      "pass": true,
      "rule": "인가",
      "rule_pass": true,
@@ -478,13 +479,13 @@
      "ai_why": ""
     },
     "change_type": {
-     "final": "인가",
-     "final_by": "AI",
+     "final": "작성",
+     "final_by": "교차 일치",
      "evidence": "실시계획을 작성 및 고시하며",
      "pass": true,
-     "rule": "",
-     "rule_pass": false,
-     "ai": "인가",
+     "rule": "작성",
+     "rule_pass": true,
+     "ai": "작성",
      "ai_pass": true,
      "ai_why": ""
     },
@@ -542,7 +543,7 @@
     "change_type": {
      "final": "변경",
      "final_by": "교차 일치",
-     "evidence": "공원조성계획 결정(변경)에 대하여",
+     "evidence": "공원조성계획 결정 변경과 지형 도면 등을 다음과 같이 고시합니다.",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
@@ -664,13 +665,13 @@
      "ai_why": ""
     },
     "change_type": {
-     "final": "변경",
+     "final": "정정",
      "final_by": "교차 일치",
      "evidence": "정비구역 변경지정 정정 고시",
      "pass": true,
-     "rule": "변경",
+     "rule": "정정",
      "rule_pass": true,
-     "ai": "변경",
+     "ai": "정정",
      "ai_pass": true,
      "ai_why": ""
     },
@@ -728,7 +729,7 @@
     "change_type": {
      "final": "변경",
      "final_by": "교차 일치",
-     "evidence": "변경결정(경미한 사항)",
+     "evidence": "변경결정(경미한 사항)하고",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
@@ -788,15 +789,15 @@
      "ai_why": ""
     },
     "change_type": {
-     "final": "변경",
-     "final_by": "AI",
-     "evidence": "실시계획을 변경(경미한 사항)을 작성하고",
+     "final": "인가",
+     "final_by": "규칙",
+     "evidence": "도시계획시설(공원)사업 실시계획변경(경미한사항) 인가 고시",
      "pass": true,
      "rule": "인가",
      "rule_pass": true,
-     "ai": "변경",
-     "ai_pass": true,
-     "ai_why": ""
+     "ai": "인가",
+     "ai_pass": false,
+     "ai_why": "근거 문구가 원문에 없음"
     },
     "rep_jibun": {
      "final": "",
@@ -852,7 +853,7 @@
     "change_type": {
      "final": "변경",
      "final_by": "교차 일치",
-     "evidence": "공원조성계획 결정(변경)에 대하여",
+     "evidence": "공원조성계획 결정 변경과 지형도면 등을 다음과 같이 고시합니다.",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
@@ -912,11 +913,11 @@
      "ai_why": ""
     },
     "change_type": {
-     "final": "인가",
-     "final_by": "교차 일치",
-     "evidence": "실시계획을 변경 인가하고",
+     "final": "정정",
+     "final_by": "규칙(정정 우선)",
+     "evidence": "도시계획시설사업(도로) 사업인정 및 실시계획 변경인가 고시(정정)",
      "pass": true,
-     "rule": "인가",
+     "rule": "정정",
      "rule_pass": true,
      "ai": "인가",
      "ai_pass": true,
@@ -975,14 +976,14 @@
     },
     "change_type": {
      "final": "해제·연장",
-     "final_by": "규칙",
-     "evidence": "대명4동 재개발사업 정비구역 해제기한 연장 고시",
+     "final_by": "교차 일치",
+     "evidence": "정비구역 해제기한을 연장하고",
      "pass": true,
      "rule": "해제·연장",
      "rule_pass": true,
-     "ai": "연장",
-     "ai_pass": false,
-     "ai_why": "변경 종류 목록 밖 값"
+     "ai": "해제·연장",
+     "ai_pass": true,
+     "ai_why": ""
     },
     "rep_jibun": {
      "final": "대명동 3020-1번지",
@@ -1038,7 +1039,7 @@
     "change_type": {
      "final": "변경",
      "final_by": "교차 일치",
-     "evidence": "정비구역 변경지정 고시된",
+     "evidence": "정비구역 변경지정하고 이를 고시하며",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
@@ -1160,13 +1161,13 @@
      "ai_why": ""
     },
     "change_type": {
-     "final": "변경",
-     "final_by": "교차 일치",
+     "final": "정정",
+     "final_by": "AI",
      "evidence": "정정 사항이 있어 다음과 같이 정정 고시합니다.",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
-     "ai": "변경",
+     "ai": "정정",
      "ai_pass": true,
      "ai_why": ""
     },
@@ -1224,7 +1225,7 @@
     "change_type": {
      "final": "변경",
      "final_by": "교차 일치",
-     "evidence": "공원조성계획 결정(변경)",
+     "evidence": "공원조성계획 결정 변경과 지형도면 등을 다음과 같이 고시합니다.",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
@@ -1286,7 +1287,7 @@
     "change_type": {
      "final": "인가",
      "final_by": "교차 일치",
-     "evidence": "사업시행계획(변경)인가하고",
+     "evidence": "사업시행계획(변경)인가하고 아래와 같이 고시 합니다.",
      "pass": true,
      "rule": "인가",
      "rule_pass": true,
@@ -1410,7 +1411,7 @@
     "change_type": {
      "final": "변경",
      "final_by": "교차 일치",
-     "evidence": "실시계획을 변경 작성하여 이를 고시",
+     "evidence": "실시계획을 변경 작성하여 이를 고시하며",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
@@ -1472,7 +1473,7 @@
     "change_type": {
      "final": "인가",
      "final_by": "교차 일치",
-     "evidence": "사업시행계획(변경)인가하고",
+     "evidence": "사업시행계획(변경)인가하고 아래와 같이 고시 합니다.",
      "pass": true,
      "rule": "인가",
      "rule_pass": true,
@@ -1534,7 +1535,7 @@
     "change_type": {
      "final": "준공",
      "final_by": "교차 일치",
-     "evidence": "부분 준공 인가(동별사용검사)",
+     "evidence": "부분 준공 인가(동별사용검사)하고 이를 고시합니다.",
      "pass": true,
      "rule": "준공",
      "rule_pass": true,
@@ -1596,7 +1597,7 @@
     "change_type": {
      "final": "준공",
      "final_by": "교차 일치",
-     "evidence": "재개발사업 준공인가 신청이 있어",
+     "evidence": "준공인가하고 이를 고시합니다.",
      "pass": true,
      "rule": "준공",
      "rule_pass": true,
@@ -1656,13 +1657,13 @@
      "ai_why": ""
     },
     "change_type": {
-     "final": "인가",
-     "final_by": "AI",
-     "evidence": "「주택법」제15조 규정에 따라 승인하고 이를 고시합니다.",
+     "final": "승인",
+     "final_by": "교차 일치",
+     "evidence": "승인하고 이를 고시합니다.",
      "pass": true,
-     "rule": "변경",
+     "rule": "승인",
      "rule_pass": true,
-     "ai": "인가",
+     "ai": "승인",
      "ai_pass": true,
      "ai_why": ""
     },
@@ -1720,7 +1721,7 @@
     "change_type": {
      "final": "변경",
      "final_by": "교차 일치",
-     "evidence": "정비구역 변경지정 고시된",
+     "evidence": "정비구역 변경지정하고 이를 고시하며",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
@@ -1782,7 +1783,7 @@
     "change_type": {
      "final": "인가",
      "final_by": "교차 일치",
-     "evidence": "관리처분계획(변경)인가 신청이 있어",
+     "evidence": "인가하고 같은 법 시행규칙 제13조에 따라 이를 고시합니다.",
      "pass": true,
      "rule": "인가",
      "rule_pass": true,
@@ -1842,13 +1843,13 @@
      "ai_why": ""
     },
     "change_type": {
-     "final": "인가",
-     "final_by": "AI",
+     "final": "작성",
+     "final_by": "교차 일치",
      "evidence": "실시계획 작성하였기에 이를 고시하오며",
      "pass": true,
-     "rule": "",
-     "rule_pass": false,
-     "ai": "인가",
+     "rule": "작성",
+     "rule_pass": true,
+     "ai": "작성",
      "ai_pass": true,
      "ai_why": ""
     },
@@ -1905,14 +1906,14 @@
     },
     "change_type": {
      "final": "인가",
-     "final_by": "규칙",
-     "evidence": "대명6동 44구역 재건축사업 사업시행계획인가 고시",
+     "final_by": "교차 일치",
+     "evidence": "인가하고, 같은 법 시행규칙 제10조에 따라 아래와 같이 고시합니다.",
      "pass": true,
      "rule": "인가",
      "rule_pass": true,
      "ai": "인가",
-     "ai_pass": false,
-     "ai_why": "근거 문구가 원문에 없음"
+     "ai_pass": true,
+     "ai_why": ""
     },
     "rep_jibun": {
      "final": "대명동 1111번지",
@@ -2030,7 +2031,7 @@
     "change_type": {
      "final": "인가",
      "final_by": "교차 일치",
-     "evidence": "실시계획 인가",
+     "evidence": "실시계획인가 하였기에 이를 고시하고",
      "pass": true,
      "rule": "인가",
      "rule_pass": true,
@@ -2090,13 +2091,13 @@
      "ai_why": ""
     },
     "change_type": {
-     "final": "변경",
-     "final_by": "교차 일치",
-     "evidence": "실시계획(변경) 고시",
+     "final": "작성",
+     "final_by": "AI",
+     "evidence": "실시계획을 작성 및 고시하며",
      "pass": true,
      "rule": "변경",
      "rule_pass": true,
-     "ai": "변경",
+     "ai": "작성",
      "ai_pass": true,
      "ai_why": ""
     },
@@ -2216,7 +2217,7 @@
     "change_type": {
      "final": "인가",
      "final_by": "교차 일치",
-     "evidence": "실시계획 인가 고시",
+     "evidence": "실시계획인가 하였기에 이를 고시하고",
      "pass": true,
      "rule": "인가",
      "rule_pass": true,
@@ -2402,7 +2403,7 @@
     "change_type": {
      "final": "인가",
      "final_by": "교차 일치",
-     "evidence": "실시계획 변경인가 하였기에 이를 고시",
+     "evidence": "실시계획 변경인가 하였기에 이를 고시하며",
      "pass": true,
      "rule": "인가",
      "rule_pass": true,
@@ -2464,7 +2465,7 @@
     "change_type": {
      "final": "인가",
      "final_by": "교차 일치",
-     "evidence": "사업 실시계획 인가 고시",
+     "evidence": "실시계획인가 하였기에 이를 고시하고",
      "pass": true,
      "rule": "인가",
      "rule_pass": true,

@@ -8,7 +8,7 @@
  * 입력: data/gosi.json (목록·고시번호·고시일), data/gosi_bodies.json (본문), data/gosi_ai.json (AI 답)
  * 필드
  *   고시번호·고시일 : 목록 값. AI는 읽지 않으므로 규칙만 = 규칙+AI. 고시번호는 원문에 그대로, 고시일은 날짜 토큰이 원문에 있으면 통과
- *   구역명·변경 종류·대표 지번 : 규칙(gosi_rules.extract / changeType) 과 AI 답을 각각 verify
+ *   구역명·변경 종류·대표 지번 : 규칙(gosi_rules.extract / changeTypeEv) 과 AI 답을 각각 verify
  *   규칙+AI 최종값 = AI 값이 통과하면 AI, 아니면 통과한 규칙 값 (ai_read_gosi.js 와 같은 순서)
  * 출력: 고시별 참고값(최종값)·규칙값·통과 여부, 필드별 집계표. 정답표(gosi_gold.csv)와 OCR 대조가 이 파일을 쓴다.
  */
@@ -16,7 +16,7 @@
 const fs = require("fs");
 const path = require("path");
 const Check = require(path.join(__dirname, "..", "web", "namgu", "check.js"));
-const { changeType, extract, verify, norm } = require(path.join(__dirname, "gosi_rules.js"));
+const { changeTypeEv, extract, verify, norm } = require(path.join(__dirname, "gosi_rules.js"));
 
 const ROOT = path.resolve(__dirname, "..");
 const rd = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8"));
@@ -31,11 +31,11 @@ const LABEL = { gosi_no: "고시번호", zone_name: "구역명", change_type: "�
 function ruleValues(g, body) {
   const rx = extract(body);
   const pick = (f) => rx.find((e) => e.field === f) || null;
-  const z = pick("구역명"), j = pick("대표 지번"), ct = changeType(g.title);
+  const z = pick("구역명"), j = pick("대표 지번"), ct = changeTypeEv(g.title, body);
   return {
     gosi_no: { value: g.no, evidence: g.no },
     zone_name: z ? { value: z.value, evidence: z.evidence } : null,
-    change_type: ct !== "확인 필요" ? { value: ct, evidence: g.title } : null,
+    change_type: ct.value !== "확인 필요" ? { value: ct.value, evidence: ct.evidence } : null,
     rep_jibun: j ? { value: j.value, evidence: j.evidence } : null,
     gosi_date: { value: g.date, evidence: g.date },
   };
@@ -70,7 +70,7 @@ for (const g of gosi) {
     let aiv = null, ac = { ok: false };
     if (AI_FIELDS.includes(f)) {
       const kept = it.fields[f];
-      if (kept && kept.source !== "규칙") aiv = { value: kept.value, evidence: kept.evidence };
+      if (kept && !kept.source.startsWith("규칙")) aiv = { value: kept.value, evidence: kept.evidence };
       else if (it.rejected[f]) aiv = { value: it.rejected[f].value, evidence: it.rejected[f].evidence };
       if (aiv && aiv.value) {
         t.ai_proposed++;
@@ -82,7 +82,9 @@ for (const g of gosi) {
       }
     }
     const listed = f === "gosi_no" || f === "gosi_date";
-    const fin = ac.ok ? { value: aiv.value, evidence: aiv.evidence, by: rc.ok && norm(r.value) === norm(aiv.value) ? "교차 일치" : "AI" }
+    // 정정 우선 (ai_read_gosi.js 와 같음): 규칙이 정정이면 AI 값보다 먼저
+    const corr = f === "change_type" && rc.ok && r.value === "정정" && !(ac.ok && aiv.value === "정정");
+    const fin = corr ? { value: r.value, evidence: r.evidence, by: "규칙(정정 우선)" } : ac.ok ? { value: aiv.value, evidence: aiv.evidence, by: rc.ok && norm(r.value) === norm(aiv.value) ? "교차 일치" : "AI" }
       : rc.ok ? { value: r.value, evidence: r.evidence, by: listed ? "목록" : "규칙" } : null;
     if (fin) t.final_pass++;
     // 고시번호·고시일은 본문에 없어도 목록 값을 화면에 쓴다 (대조 통과는 아님)
@@ -129,7 +131,7 @@ for (const f of ALL) {
 const A = out.totals.ai_fields;
 console.log("AI 읽는 3필드 합계: 규칙만 " + A.rule_pass + " → 규칙+AI " + A.final_pass + " · AI 제안 " + A.ai_proposed + " / 통과 " + A.ai_pass + " / 거부 " + A.ai_rejected + " / 교차 " + A.cross + " / AI만 " + A.ai_only);
 console.log("5필드 합계: 규칙만 " + out.totals.all_fields.rule_pass + " → 규칙+AI " + out.totals.all_fields.final_pass + " (최대 " + items.length * ALL.length + ")");
-const old = { ai_proposed: 94, ai_pass: 86, cross: 51, ai_only: 35 };
+const old = { ai_proposed: 94, ai_pass: 86, cross: 51, ai_only: 35 };   // 2026-11-30 첫 판독 수치
 const diff = Object.keys(old).filter((k) => A[k] !== old[k]);
-console.log(diff.length ? "기존 수치와 다름: " + diff.map((k) => k + " " + old[k] + "→" + A[k]).join(", ") : "기존 수치(94·86·51·35)와 같음");
+console.log(diff.length ? "2026-11-30 수치(94·86·51·35)와 다름: " + diff.map((k) => k + " " + old[k] + "→" + A[k]).join(", ") : "기존 수치(94·86·51·35)와 같음");
 console.log("저장 data/gosi_extract.json");
