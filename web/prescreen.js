@@ -78,7 +78,24 @@
     area: { cuts: [10000, 15000, 20000, 25000, 30000], pts: [0, 2, 4, 6, 8, 10], unit: "㎡" },
     density: { cuts: [50, 55, 60, 65, 70], pts: [0, 1, 2, 3, 4, 5], unit: "호/ha" },
     newb: { cuts: [5, 10, 15, 20, 25], pts: [0, -1, -2, -3, -4, -5], unit: "%" },
+    road: { cuts: [10, 20, 30, 40, 50], pts: [0, 2, 4, 6, 8, 10], unit: "%" }, // 서식: 10% 미만 「-」
   };
+  // 도로 4m 미만 점유율 (도형으로 추정한 폭, 확인 필요). R = road.json 의 road {pnu: [이어 붙인 뒤 폭 하한, 필지 단독 폭, 필지 단독 길이, 이어 붙인 뒤 길이]}
+  //   이어 붙인 뒤 깎기: 4m 미만 = 폭 하한 < 4, 길이 = 이어 붙인 뒤 길이 / 필지 단독: 4m 미만 = 필지 단독 폭 < 4, 길이 = 필지 단독 길이
+  var ROAD_NOTE = "도형으로 추정한 폭, 확인 필요";
+  function roadShare(pnus, R) {
+    var n = 0, unk = 0, m = [0, 0], s = [0, 0];
+    pnus.forEach(function (p) {
+      var v = R && R[p];
+      if (!v) return;
+      n++;
+      if (v[1] == null || !v[2] || v[0] == null || !v[3]) { unk++; return; }
+      m[1] += v[3]; if (v[0] < 4) m[0] += v[3];
+      s[1] += v[2]; if (v[1] < 4) s[0] += v[2];
+    });
+    var pm = ratio(m[0], m[1]), ps = ratio(s[0], s[1]);
+    return { n: n, unknown: unk, merged: { pct: pm, score: scoreOf("road", pm), len: m[1], narrow: m[0] }, parcel: { pct: ps, score: scoreOf("road", ps), len: s[1], narrow: s[0] } };
+  }
   function scoreOf(key, v) {
     if (v == null || isNaN(v)) return null;
     var t = SCORE[key], i = 0;
@@ -118,7 +135,11 @@
         rangeScore: [scoreOf("old_cnt", ocLo), scoreOf("old_cnt", ocHi)], blocked: oc != null && oc < 60 },
       { key: "old_area", name: "노후도(연면적)", formula: "노후·불량건축물 연면적 ÷ 전체 건축물 연면적 (용적률산정용 연면적, 지하 제외)", value: oa, unit: "%", score: scoreOf("old_area", oa),
         detail: "노후 " + round1(aOld) + "㎡ / " + round1(aAll) + "㎡ (미상·면적 없음 " + aUnkN + "동 제외)" },
-      { key: "road", name: "도로 (4m 미만 도로 점유율 또는 4m 이상 주택 접도율, 택1)", formula: "4m 미만 도로 총길이 ÷ 전체 도로 길이 / 4m 이상 도로와 접한 건축물 동수 ÷ 전체 건축물 동수", value: null, score: null, pending: true },
+      opt.road && opt.road.n ? { key: "road", name: "도로 (4m 미만 도로 점유율)", formula: "4m 미만 도로 총길이 ÷ 전체 도로 길이 (4m 이상 주택 접도율은 계산하지 않음)", value: opt.road.merged.pct, unit: "%",
+        score: opt.road.merged.score, estimated: true, road: opt.road,
+        detail: ROAD_NOTE + ". 구역 안 도로 필지 " + opt.road.n + "곳, 4m 미만 " + round1(opt.road.merged.narrow) + "m / " + round1(opt.road.merged.len) + "m (이어 붙인 뒤 깎기)" + (opt.road.unknown ? ", 폭 미상 " + opt.road.unknown + "곳 제외" : "") }
+      : { key: "road", name: "도로 (4m 미만 도로 점유율 또는 4m 이상 주택 접도율, 택1)", formula: "4m 미만 도로 총길이 ÷ 전체 도로 길이 / 4m 이상 도로와 접한 건축물 동수 ÷ 전체 건축물 동수", value: null, score: null, pending: true,
+        detail: opt.road ? "입력한 필지에 도로(지목 도) 필지 없음" : "" },
       { key: "area", name: "구역면적", formula: "신청구역 면적 (입력한 필지 면적 합)", value: areaSum, unit: "㎡", score: scoreOf("area", areaSum), detail: (opt.parcels || 0).toLocaleString("ko-KR") + "필지 면적 합" + (opt.noArea ? ", 면적 없는 필지 " + opt.noArea + "곳" : "") },
       { key: "density", name: "호수밀도", formula: "기준층 세대수 ÷ 신청구역면적(ha), 공동주택 외 건축물은 1동 = 1호", value: dens, unit: "호/ha", score: scoreOf("density", dens),
         detail: ho.toLocaleString("ko-KR") + "호 (공동주택 " + aptN + "동 세대수 " + aptHh.toLocaleString("ko-KR") + ", 그 외 " + (n - aptN).toLocaleString("ko-KR") + "동) ÷ " + round2(ha) + "ha" + (aptZero ? ", 세대수 없는 공동주택 " + aptZero + "동" : "") },
@@ -126,7 +147,7 @@
         detail: "10년 이하 " + nNew + "동 / " + (n - nNoDay) + "동 (사용승인일 없음 " + nNoDay + "동 제외)" },
       { key: "urgency", name: "사업시급성", formula: "관리유도 / 정비유도 / 정비촉진 (대가구 정비방향 참조)", value: null, score: null, pending: true },
     ];
-    var sub = items.reduce(function (s, it) { return s + (it.pending || it.score == null ? 0 : it.score); }, 0);
+    var sub = items.reduce(function (s, it) { return s + (it.pending || it.estimated || it.score == null ? 0 : it.score); }, 0);
     return {
       items: items, subtotal: sub, blocked: oc != null && oc < 60, rows: rows,
       counts: { main: n, atch: bldgs.length - n, old: nOld, unknown: nUnk, old30: nOld30, unknown30: nUnk30, newb: nNew, ho: ho, apt: aptN, aptHh: aptHh },
@@ -164,6 +185,6 @@
     return { main: mains.length, struct: st, age: ag, hhld: hh, small_old: small };
   }
 
-  return { I: I, ORD: ORD, FORM: FORM, REF: REF, SCORE: SCORE, limitOf: limitOf, oldOf: oldOf, old30Of: old30Of, ageYears: ageYears, aboveArea: aboveArea,
+  return { I: I, ORD: ORD, FORM: FORM, REF: REF, SCORE: SCORE, limitOf: limitOf, oldOf: oldOf, roadShare: roadShare, ROAD_NOTE: ROAD_NOTE, old30Of: old30Of, ageYears: ageYears, aboveArea: aboveArea,
     scoreOf: scoreOf, compute: compute, status: status, structGroup: structGroup, STRUCT_GROUPS: STRUCT_GROUPS, AGE_BANDS: AGE_BANDS, isApt: isApt };
 });

@@ -633,7 +633,7 @@
   function preRun(pnus, label) {
     var X = preIndex(), bs = [], sum = 0, noArea = 0;
     pnus.forEach(function (p) { (X.by[p] || []).forEach(function (b) { bs.push(b); }); if (X.area[p] == null) noArea++; else sum += X.area[p]; });
-    var r = Prescreen.compute(bs, Math.round(sum * 10) / 10, D.pre.base_date, { parcels: pnus.length, noArea: noArea });
+    var r = Prescreen.compute(bs, Math.round(sum * 10) / 10, D.pre.base_date, { parcels: pnus.length, noArea: noArea, road: D.road ? Prescreen.roadShare(pnus, D.road.road) : null });
     r.label = label;
     r.pnus = pnus;
     return r;
@@ -645,6 +645,7 @@
   }
   function preScore(it) {
     if (it.pending) return "-";
+    if (it.key === "road" && it.value != null && it.value < 10) return "-";
     if (it.key === "old_cnt" && it.value != null && it.value < 60) return "입안 불가 구간";
     return it.score == null ? "-" : (it.score > 0 && (it.key === "area" || it.key === "density") ? "+" : "") + it.score;
   }
@@ -655,9 +656,9 @@
       (r.blocked ? '<p class="tags" style="margin:10px 0"><span class="tg tg-warn">입안 불가 구간: 노후도(동수) 60% 미만</span></p>' : "") +
       '<div class="tbl-scroll"><table class="grid-tbl"><thead><tr><th>구분</th><th>산정식 (서식)</th><th class="num">산정값</th><th class="num">배점</th><th>근거</th></tr></thead><tbody>' +
       r.items.map(function (it) {
-        return '<tr><td class="k">' + esc(it.name) + "</td><td>" + esc(it.formula) + '</td><td class="num">' + (it.pending ? '<span class="tg tg-warn">주민 제출값 확인 필요</span>' : esc(preVal(it))) + '</td><td class="num">' + esc(preScore(it)) + "</td><td>" + esc(it.detail || "") + "</td></tr>";
+        return '<tr><td class="k">' + esc(it.name) + "</td><td>" + esc(it.formula) + '</td><td class="num">' + (it.pending ? '<span class="tg tg-warn">' + (it.key === "road" ? "자료 대기" : "주민 제출값 확인 필요") + "</span>" : esc(preVal(it)) + (it.estimated ? '<br><span class="tg tg-warn">' + esc(Prescreen.ROAD_NOTE) + "</span>" : "") + (it.road ? '<br><small class="muted">필지 단독 ' + (it.road.parcel.pct == null ? "-" : Math.round(it.road.parcel.pct * 10) / 10 + "%") + "</small>" : "")) + '</td><td class="num">' + esc(preScore(it)) + (it.road ? '<br><small class="muted">필지 단독 ' + (it.road.parcel.pct != null && it.road.parcel.pct < 10 ? "-" : esc(String(it.road.parcel.score == null ? "-" : it.road.parcel.score))) + "</small>" : "") + "</td><td>" + esc(it.detail || "") + "</td></tr>";
       }).join("") +
-      '<tr style="font-weight:600"><td class="k">계산한 항목 소계</td><td colspan="2">노후도(동수)·노후도(연면적)·구역면적·호수밀도·신축건축물만. 주민동의·도로·사업시급성은 빼서 합계 점수는 내지 않음</td><td class="num">' + fmt(r.subtotal) + "</td><td></td></tr>" +
+      '<tr style="font-weight:600"><td class="k">계산한 항목 소계</td><td colspan="2">노후도(동수)·노후도(연면적)·구역면적·호수밀도·신축건축물만. 주민동의·사업시급성은 빼고, 도로는 도형으로 추정한 값이라 넣지 않아 합계 점수는 내지 않음</td><td class="num">' + fmt(r.subtotal) + "</td><td></td></tr>" +
       "</tbody></table></div>" + rangeNote +
       '<p class="note">건축물은 건축물대장 표제부 주건축물만 셉니다 (부속건축물 ' + fmt(r.counts.atch) + "동 제외, 대장이 없는 건물은 셀 수 없음). 노후는 연수경과만 봤고 구조안전·설비불량은 보지 않았습니다. 구조나 사용승인일이 없는 건물은 노후에도 노후 아님에도 넣지 않고 「미상」 " + fmt(r.counts.unknown) + "동으로 따로 셉니다. 공동주택 호수는 대장에 기준층 세대수가 없어 세대수로 셌습니다 (확인 필요). 구역면적은 연속지적도 도형 면적 합으로 토지대장 면적과 다를 수 있습니다.</p>" +
       '<h3 class="sec-h">근거 건물 ' + fmt(r.rows.length) + "동</h3>" +
@@ -938,9 +939,9 @@
       getJSON("data/namgu/candidates.json").then(function (r) { D.cand = r; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
       return;
     }
-    if ((w === "prescreen" || w === "safety") && (!D.pre || (w === "prescreen" && (!D.bnd || !D.pred)))) {
+    if ((w === "prescreen" || w === "safety") && (!D.pre || (w === "prescreen" && (!D.bnd || !D.pred || !D.road)))) {
       $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail"><p class="note">건축물대장 자료를 읽는 중…</p></section></div>';
-      Promise.all([D.pre || getJSON("data/namgu/prescreen.json"), w === "prescreen" ? D.bnd || getJSON("data/namgu/boundary.json") : null, w === "prescreen" ? D.pred || getJSON("data/namgu/old_pred.json") : null]).then(function (r) { D.pre = r[0]; if (r[1]) D.bnd = r[1]; if (r[2]) D.pred = r[2]; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
+      Promise.all([D.pre || getJSON("data/namgu/prescreen.json"), w === "prescreen" ? D.bnd || getJSON("data/namgu/boundary.json") : null, w === "prescreen" ? D.pred || getJSON("data/namgu/old_pred.json") : null, w === "prescreen" ? D.road || getJSON("data/namgu/road.json") : null]).then(function (r) { D.pre = r[0]; if (r[1]) D.bnd = r[1]; if (r[2]) D.pred = r[2]; if (r[3]) D.road = r[3]; if (currentWork() === w) render(); }).catch(function (e) { $view.querySelector(".gosi-detail").innerHTML = '<p class="note">자료를 읽지 못했습니다: ' + esc(e.message) + "</p>"; });
       return;
     }
     $view.innerHTML = '<div class="gosi-grid"><aside class="gosi-side" aria-label="고시 목록">' + listHtml(null) + '</aside><section class="gosi-detail">' + V[w]() + "</section></div>";
