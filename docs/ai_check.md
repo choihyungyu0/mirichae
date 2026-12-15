@@ -658,7 +658,7 @@ node collect/build_officer.js                # → web/data/namgu/officer.json
   - 사전타당성검토 가이드라인 별지서식(HWP): 57문단
   - 대구광역시 도시 및 주거환경정비 조례 제3조·제5조: 7문단, 대구광역시 남구 건축물관리 조례 제6조: 2문단. 국가법령정보센터 자치법규 원문(현행, ordinSeq 2181439·1789197)을 `data/guide_src/` 에 받아 두었다.
   - 보고서는 같은 글이 두 번 실려 있다(231~233쪽과 455~457쪽, 239쪽과 459쪽, 460쪽과 464쪽과 별지서식). 시험 정답은 같은 글이 있는 문단 전부로 잡았다.
-- 검색 코드: 빼곡 검색의 TF-IDF(`web/tfidf.js`, 글자 2~3개 묶음)와 RRF 결합식(`server/lib/similar.js`), 법안 임베딩과 같은 모델(paraphrase-multilingual-MiniLM-L12-v2)을 다시 썼다. BM25 는 같은 글자 묶음으로 새로 짰다(`web/guide.js`).
+- 검색 코드: 기존 검색 코드의 TF-IDF(`web/tfidf.js`, 글자 2~3개 묶음)와 RRF 결합식(`server/lib/similar.js`), 법안 임베딩과 같은 모델(paraphrase-multilingual-MiniLM-L12-v2)을 다시 썼다. BM25 는 같은 글자 묶음으로 새로 짰다(`web/guide.js`).
   - 이 PC 는 Windows 애플리케이션 제어 정책이 `regex` 패키지의 DLL 을 막아 transformers 를 불러오지 못했다. 표준 `re` 로 대신하는 최소 모듈(`collect/_shim/regex`)을 이 스크립트에서만 앞에 넣어 돌렸다.
 - 시험 질문: `data/guide_questions.json` 30개 (문서에 없는 질문 6개). 정답 문단과 답에 들어가야 할 말(key)을 사람이 정했다. 4번·7번은 AI 답을 본 뒤 뜻이 같은 표현(「허용되지 않」, 「아니되」)을 정답에 더했다.
 - 실행: `python collect/embed_guide.py` (약 110초, 처음엔 모델 내려받기 포함) → `node collect/eval_guide.js` → `data/guide_eval.json`, 그림 `python collect/fig_eval.py guide` → `docs/figs/guide_retrieval.png`
@@ -667,7 +667,7 @@ node collect/build_officer.js                # → web/data/namgu/officer.json
 
 | 방식 | 정답 문단 상위 1개 | 상위 3개 안 |
 |---|---|---|
-| TF-IDF 글자 묶음 (기준선, 빼곡 검색 방식) | 13/24 (0.542) | 22/24 (0.917) |
+| TF-IDF 글자 묶음 (기준선, 기존 검색 코드 방식) | 13/24 (0.542) | 22/24 (0.917) |
 | 단어 일치 BM25 | 14/24 (0.583) | 21/24 (0.875) |
 | 문장 임베딩 (MiniLM) | 11/24 (0.458) | 17/24 (0.708) |
 | BM25 + 임베딩 결합 (RRF) | 12/24 (0.500) | 19/24 (0.792) |
