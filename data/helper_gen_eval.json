@@ -1,0 +1,476 @@
+{
+ "date": "2026-12-16",
+ "site": "https://mirichae.vercel.app",
+ "gap_ms": 7000,
+ "set": "data/guide_questions.json 답이 있는 질문",
+ "summary": {
+  "n_in": 24,
+  "not_sent": 0,
+  "not_sent_why": {},
+  "sent": 24,
+  "passed": 22,
+  "failed": 2,
+  "fail_why": {
+   "생성형 AI 가 근거 문단으로 답할 수 없다고 함": 2
+  },
+  "http_error": 0,
+  "http_error_why": {},
+  "passed_key_in_answer": 18
+ },
+ "rows": [
+  {
+   "q": "사전타당성검토를 신청하려면 토지등소유자 동의율이 얼마 이상이어야 하나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    67,
+    147,
+    133
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "사전타당성검토를 신청하려면 토지등소유자 동의율이 60% 이상이어야 합니다. [1]",
+   "cites": [
+    1
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "사전타당성검토 결과를 통보받은 뒤 언제까지 정비구역지정 신청을 해야 하나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    72,
+    71,
+    74
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "사전타당성검토 결과 통보일로부터 3년 이내에 정비구역지정 신청을 하지 않으면 검토결과는 자동으로 효력을 상실합니다. [1]",
+   "cites": [
+    1
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "사전타당성검토로 확정된 경계는 어느 범위까지 조정할 수 있나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    73,
+    127,
+    194
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "사전타당성검토 결과에 따라 확정된 경계는 20% 미만 범위에서 조정이 가능합니다. 20% 이상 변경 시에는 취소됩니다. [1]",
+   "cites": [
+    1
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "정비구역 경계선은 원칙적으로 무엇을 기준으로 정하나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    6,
+    157,
+    10
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "정비구역 경계선은 원칙적으로 도로를 기준으로 정합니다. 만약 지적경계선을 기준으로 할 경우에는 가급적 직선의 형태로서 굴곡이 심하지 않도록 정합니다. [1] [2]",
+   "cites": [
+    1,
+    2
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "구역 경계선이 건축물을 지나가도 되나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    7,
+    158,
+    6
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "구역의 경계선은 불가피한 경우를 제외하고는 건축물에 저촉되지 않도록 해야 합니다. 따라서 경계선이 건축물을 지나가는 것은 원칙적으로 허용되지 않습니다. [1] [2]",
+   "cites": [
+    1,
+    2
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "동의를 받지 못한 도로변 필지를 구역에서 빼도 되나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    13,
+    164,
+    14
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "동의문제 등의 이유로 도로변의 일부 필지를 구역에서 제외하는 것은 불허합니다. 다만, 제외되는 필지의 건물규모나 신축년도 등을 고려하고 정비계획수립으로 기반시설 확보 등에 문제가 없을 경우 등 사전타당성 검토시 인정하는 경우에는 허용됩니다. [1] [2]",
+   "cites": [
+    1,
+    2
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "다른 대가구와 경계를 걸쳐서 정비구역을 지정할 수 있나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    23,
+    174,
+    22
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "다른 대가구와 경계를 걸쳐서 구역지정은 불허합니다. 이는 주민의 일상적인 생활권을 고려하여 구획된 대가구의 특성을 감안한 것입니다 [1][2].",
+   "cites": [
+    1,
+    2
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "공원이나 녹지, 나대지를 정비구역에 포함할 수 있나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    11,
+    162,
+    169
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "원칙적으로 공원·녹지·나대지를 포함하여서는 아니됩니다. 그러나 지형여건, 건물의 배치, 토지이용계획 증진을 위하여 필요한 경우 또는 순환정비방식으로 시행하기 위하여 특히 필요한 경우에는 이를 포함하여 계획할 수 있습니다. [3]",
+   "cites": [
+    3
+   ],
+   "key_in_answer": false,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "재건축사업은 어떤 경우에 사전타당성검토 대상이 되나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    131,
+    63,
+    194
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "재건축사업은 사전타당성검토의 대상에서 제외됩니다. 기존 정비예정구역도 사전타당성검토 대상에서 제외됩니다 [1][2].",
+   "cites": [
+    1,
+    2
+   ],
+   "key_in_answer": false,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "기존 정비예정구역도 사전타당성검토를 받아야 하나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    131,
+    63,
+    126
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "기존 정비예정구역은 사전타당성검토 대상에서 제외됩니다. 따라서 사전타당성검토를 받을 필요가 없습니다. [1] [2]",
+   "cites": [
+    1,
+    2
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "주거정비지수 총점이 70점에 못 미치면 어떻게 되나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    249,
+    343,
+    207
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "주거정비지수 총점이 70점 미만일 경우 “기준용적률 차등적용 기준”에 따른 기준용적률을 적용합니다. [3]",
+   "cites": [
+    3
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "노후도(동수)가 60% 미만이면 배점은 어떻게 되나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    212,
+    279,
+    233
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "노후도(동수)가 60% 미만이면 배점은 40입니다. [3]",
+   "cites": [
+    3
+   ],
+   "key_in_answer": false,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "4m 미만 도로 점유율이 35%이면 몇 점인가요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    271,
+    237,
+    283
+   ],
+   "status": 200,
+   "ok": false,
+   "why": "생성형 AI 가 근거 문단으로 답할 수 없다고 함",
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "구역면적이 2만 2천 제곱미터이면 추가 점수는 몇 점인가요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    241,
+    118,
+    286
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "구역면적이 2만 2천㎡인 경우, 1만㎡ 이상 ~ 1.5만㎡ 미만에 해당하므로 추가 점수는 8점입니다. [1]",
+   "cites": [
+    1
+   ],
+   "key_in_answer": false,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "호수밀도를 셀 때 공동주택이 아닌 건축물은 어떻게 세나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    121,
+    226,
+    273
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "공동주택 외 건축물은 1동을 1호로 계산하여 호수밀도를 셉니다. 따라서, 기준층 세대수는 1동으로 간주됩니다. [3]",
+   "cites": [
+    3
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "신축건축물의 경과년수는 무엇을 기준으로 계산하나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    123,
+    228,
+    274
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "신축건축물의 경과년수는 사용승인일을 기준으로 계산합니다. [1]",
+   "cites": [
+    1
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "노후도(연면적)를 계산할 때 지하 연면적도 넣나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    107,
+    270,
+    213
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "지하 연면적은 용적률 산정용 연면적으로 제외됩니다. 따라서 노후도(연면적)를 계산할 때 지하 연면적은 포함되지 않습니다. [2]",
+   "cites": [
+    2
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "사업시급성 항목에서 정비촉진 대가구는 몇 점인가요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    275,
+    247,
+    124
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "사업시급성 항목에서 정비촉진 대가구는 5점입니다. [2]",
+   "cites": [
+    2
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "남구는 대가구가 몇 개이고 어떻게 구분되나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    315,
+    316,
+    124
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "남구는 14개 대가구로 정비유도 2개소, 정비촉진 12개소로 구분됩니다. [1]",
+   "cites": [
+    1
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "기본계획 표에서 남구 건축물 노후도는 몇 퍼센트인가요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    106,
+    316,
+    212
+   ],
+   "status": 200,
+   "ok": false,
+   "why": "생성형 AI 가 근거 문단으로 답할 수 없다고 함",
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "1994년 이후 준공된 공동주택은 몇 년이 지나야 노후·불량건축물인가요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    381,
+    270,
+    328
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "1994년 1월 1일 이후 준공된 공동주택은 30년이 지나야 노후·불량건축물로 분류됩니다. [1]",
+   "cites": [
+    1
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "조례에서 정한 정비계획 입안대상지역 면적 기준은 얼마인가요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    152,
+    1,
+    383
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "조례에서 정한 정비계획 입안대상지역 면적 기준은 1만제곱미터 이상입니다. [3]",
+   "cites": [
+    3
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "주택정비형 재개발사업의 노후·불량건축물 수 요건은 무엇인가요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    270,
+    328,
+    385
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "주택정비형 재개발사업은 노후·불량건축물의 수가 대상구역 건축물 총수의 60퍼센트 이상인 지역에서 시행됩니다. 또한, 노후·불량건축물에 해당하는 건축물의 연면적 합계가 대상구역 전체 건축물의 연면적 합계의 60퍼센트 이상인 경우에도 해당합니다 [3].",
+   "cites": [
+    3
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  },
+  {
+   "q": "남구 조례에서 소규모 노후 건축물 점검 대상 규모는 어떻게 되나요?",
+   "kind": "guide",
+   "refused": false,
+   "sent": true,
+   "ids": [
+    388,
+    387,
+    316
+   ],
+   "status": 200,
+   "ok": true,
+   "answer": "소규모 노후 건축물 점검 대상 규모는 3층 이하로써 연면적 1천 제곱미터 이하인 건축물입니다. 이 경우 구조전문위원회의 자문결과 점검이 필요하다고 인정되는 경우에 해당합니다 [2].",
+   "cites": [
+    2
+   ],
+   "key_in_answer": true,
+   "model": "gpt-4o-mini"
+  }
+ ]
+}
