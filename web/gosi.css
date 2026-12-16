@@ -167,3 +167,18 @@ body.has-est-band { padding-bottom: 28px; }
   .g-body { display: block; padding: 0; }
   .fn-body[hidden] { display: none; }
 }
+
+/* 질문 도우미 (?work=guide) */
+.gd-ex { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 16px; }
+.gd-chip { border: 1px solid var(--line, #d5dae0); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; color: var(--ink-2, #333d4b); }
+.gd-chip:hover { border-color: #3182f6; color: #1b64da; }
+.gd-steps { list-style: none; counter-reset: gd; margin: 0 0 18px; padding: 0; border: 1px solid var(--line, #d5dae0); background: #fff; }
+.gd-steps li { counter-increment: gd; display: flex; align-items: baseline; gap: 8px; padding: 7px 12px; font-size: 13px; border-top: 1px solid var(--line, #e5e8eb); }
+.gd-steps li:first-child { border-top: 0; }
+.gd-steps li::before { content: counter(gd); width: 18px; color: #8b95a1; font-variant-numeric: tabular-nums; }
+.gd-steps li b { min-width: 76px; }
+.gd-steps li span { flex: 1; color: var(--ink-2, #333d4b); }
+.gd-steps li.ok span { color: #0b7a3b; }
+.gd-steps li.bad span { color: #b42318; }
+.gd-auto { font-style: normal; font-size: 11px; color: #4e5968; border: 1px solid #d5dae0; border-radius: 3px; padding: 0 5px; }
+.gd-num { font-size: 26px !important; font-weight: 700; color: var(--ink, #191f28) !important; }

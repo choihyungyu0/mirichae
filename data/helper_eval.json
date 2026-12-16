@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-16",
+ "cover_min": 0.6,
+ "max_retry": 2,
+ "tuned_set_30": {
+  "n_in": 24,
+  "in_answered": 24,
+  "in_key_in_sentence": 19,
+  "in_key_in_top3": 20,
+  "in_gold_top3": 22,
+  "n_out": 6,
+  "out_refused": 6,
+  "retried_ok": 3
+ },
+ "fresh_set_34": {
+  "guide": {
+   "n": 10,
+   "answered": 7
+  },
+  "out": {
+   "n": 10,
+   "refused": 9
+  },
+  "term": {
+   "n": 8,
+   "ok": 8
+  },
+  "fact": {
+   "n": 6,
+   "ok": 6
+  },
+  "kind_ok": 34,
+  "n": 34
+ }
+}
