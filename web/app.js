@@ -67,7 +67,8 @@
       document.head.appendChild(el);
     });
   }
-  var MAPLIBRE = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl";
+  // 같은 판을 사이트 안(web/vendor)에 둔다. 구청 망에서 바깥 CDN 이 막혀도 지도 그리기 라이브러리는 불러진다
+  var MAPLIBRE = (typeof document !== "undefined" && document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^/]*$/, "") : "") + "vendor/maplibre-gl-4.7.1/maplibre-gl";
   function loadMapLibre() {
     if (window.maplibregl) return Promise.resolve();
     return Promise.all([

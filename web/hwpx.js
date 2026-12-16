@@ -8,7 +8,8 @@
 (function (global) {
   "use strict";
 
-  var JSZIP = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+  // 같은 판을 사이트 안(web/vendor)에 둔다. 이 파일 위치 기준이라 web/namgu/ 쪽에서 불러도 맞는다
+  var JSZIP = (typeof document !== "undefined" && document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^/]*$/, "") : "") + "vendor/jszip-3.10.1/jszip.min.js";
 
   var NS = 'xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" ' +
     'xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" ' +

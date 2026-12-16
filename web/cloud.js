@@ -17,7 +17,8 @@
 (function () {
   "use strict";
 
-  var SDK = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+  // 같은 판을 사이트 안(web/vendor)에 둔다. SRI 값은 그대로 (같은 파일)
+  var SDK = (typeof document !== "undefined" && document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/[^/]*$/, "") : "") + "vendor/supabase-js-2.45.4/supabase.min.js";
   var SDK_SRI = "sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug";
   var BANNER = "시연용 클라우드 DB, 실제 도입 시 기관 내부 DB로 교체";
   var NOTICE = "시연용: 로그인 없이 역할을 고르는 방식. 실제 도입 시 기관 통합로그인(SSO)·공무원 인증서(GPKI)와 연동";
