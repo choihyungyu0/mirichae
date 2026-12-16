@@ -912,6 +912,7 @@
   // 1. 질문 도우미 (web/helper.js). 검색·근거 평가는 브라우저 안 코드, 근거가 충분할 때만 문장 쓰기를 생성형 AI(/api/write)에 맡기고 답은 서버 코드가 다시 검증. 질문 분류 → 도구 고르기(용어 사전, 남구 집계, 지침 검색) → 근거 평가(코드)
   //    → 부족하면 다시 찾기(최대 2번) → 그래도 부족하면 거절. 답은 문단의 문장을 원문 그대로 보인다. 평가: collect/eval_helper.js
   var GD_EX = ["주거정비지수가 뭐야?", "구역 경계선이 건축물을 지나가도 되나요?", "남구 점검 후보는 몇 동이야?", "건폐율 상한은 얼마인가요?"];
+  var GD_NUMQ = /몇|얼마|배점|점수|퍼센트|%|비율|이상이어야|기간|언제/;
   function guideHelper() {
     if (!D.helper) D.helper = Helper.create({ paras: D.guide.paras, glossary: D.glossary, oldSmall: D.oldSmall, numbers: D.numbersRaw });
     return D.helper;
@@ -926,8 +927,11 @@
       var r = guideHelper().ask(q);
       D.gdLast = r;
       // 문장 쓰기(생성형 AI)와 답 검증(서버 코드)은 근거가 충분한 지침 질문에만 붙는다. 결과는 bindGuide 가 채운다
-      var gen = r.kind === "guide" && !r.refused && genOn();
-      if (r.kind === "guide" && r.refused) r.steps.push({ tool: "문장 쓰기", text: "근거가 없어 생성형 AI 에 보내지 않음" });
+      // 숫자·배점·기간을 묻는 질문은 원문 문장만 보인다. 배포 평가(docs/ai_check.md)에서 생성형 AI 가 표의 다른 칸 숫자를 옮긴 오답 2개가 답 검증을 통과했기 때문
+      var numQ = r.kind === "guide" && !r.refused && GD_NUMQ.test(q);
+      var gen = r.kind === "guide" && !r.refused && !numQ && genOn();
+      if (numQ) r.steps.push({ tool: "문장 쓰기", text: "숫자·배점을 묻는 질문이라 생성형 AI 에 보내지 않고 원문 문장만 보임" });
+      else if (r.kind === "guide" && r.refused) r.steps.push({ tool: "문장 쓰기", text: "근거가 없어 생성형 AI 에 보내지 않음" });
       else if (r.kind === "guide" && !gen) r.steps.push({ tool: "문장 쓰기", text: "생성형 AI 꺼짐. 원문 문장만 보임" });
       h += '<h3 class="sec-h">처리 순서 ' + (r.steps.length + (gen ? 2 : 0)) + '단계</h3><ol class="gd-steps">' + r.steps.map(function (s) {
         return '<li class="' + (s.ok === false || s.tool === "거절" ? "bad" : s.ok ? "ok" : "") + '"><b>' + esc(s.tool) + "</b>" + (s.auto ? '<i class="gd-auto">코드 자동</i>' : "") + "<span>" + esc(s.text) + "</span></li>";
