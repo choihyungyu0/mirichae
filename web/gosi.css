@@ -182,3 +182,7 @@ body.has-est-band { padding-bottom: 28px; }
 .gd-steps li.bad span { color: #b42318; }
 .gd-auto { font-style: normal; font-size: 11px; color: #4e5968; border: 1px solid #d5dae0; border-radius: 3px; padding: 0 5px; }
 .gd-num { font-size: 26px !important; font-weight: 700; color: var(--ink, #191f28) !important; }
+
+.gd-gen-sw { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2, #333d4b); white-space: nowrap; }
+.gd-ai { color: #1b64da !important; border-color: #b9d3fb !important; background: #eff6ff; }
+.gd-gen { border-left: 3px solid #3182f6; margin-top: 10px; }

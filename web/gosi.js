@@ -219,7 +219,7 @@
     ["regna", "구역 내 대장 미결합 건물", "건축행정팀"],
     ["candidates", "요건 충족 후보 묶음 (내부 검토용)", "주거정비팀"],
     ["permits", "공개 인허가 자료 점검", "공통"],
-    ["guide", "질문 도우미 (외부 AI 없음)", "공통"],
+    ["guide", "질문 도우미 (에이전트)", "공통"],
   ];
   // 공개 배포에서 빼는 내부 화면. 배포 빌드(server/scripts/vercel-build.js)가 아래 줄의 false 를 true 로 바꾸고 자료 파일도 지운다
   var PUBLIC_BUILD = false;
@@ -909,7 +909,7 @@
         D.cand.groups.map(function (g) { return [CAND_NOTE, g.id, g.dong, g.blocks.length, g.area, g.pct, g.old, g.known, g.bldg]; }));
     };
   }
-  // 1. 질문 도우미 (web/helper.js, 외부 AI 를 부르지 않음). 질문 분류 → 도구 고르기(용어 사전, 남구 집계, 지침 검색) → 근거 평가(코드)
+  // 1. 질문 도우미 (web/helper.js). 검색·근거 평가는 브라우저 안 코드, 근거가 충분할 때만 문장 쓰기를 생성형 AI(/api/write)에 맡기고 답은 서버 코드가 다시 검증. 질문 분류 → 도구 고르기(용어 사전, 남구 집계, 지침 검색) → 근거 평가(코드)
   //    → 부족하면 다시 찾기(최대 2번) → 그래도 부족하면 거절. 답은 문단의 문장을 원문 그대로 보인다. 평가: collect/eval_helper.js
   var GD_EX = ["주거정비지수가 뭐야?", "구역 경계선이 건축물을 지나가도 되나요?", "남구 점검 후보는 몇 동이야?", "건폐율 상한은 얼마인가요?"];
   function guideHelper() {
@@ -919,24 +919,54 @@
   function guideHtml() {
     var G = D.guide, q = qget("q");
     var docs = Object.keys(G.docs).map(function (k) { return esc(k) + " " + fmt(G.docs[k]) + "문단"; }).join(" · ");
-    var h = workHead("guide", [["찾는 곳", docs + " · 용어 사전 " + fmt(D.glossary.terms.length) + "개 · 남구 집계"], ["하는 순서", "질문 분류 → 도구 고르기 → 근거 평가 → 부족하면 다시 찾기(최대 " + Helper.MAX_RETRY + "번) → 그래도 부족하면 거절"], ["외부 AI", "부르지 않습니다. 이 브라우저 안에서만 계산하므로 질문이 밖으로 나가지 않습니다"], ["답", "문단의 문장을 원문 그대로 보입니다. 판단은 근거 문단을 보고 담당자가 합니다"]]);
-    h += '<div class="g-body"><div id="tab-panel"><form class="toolbar" id="gd-form"><label style="flex:1">질문 <input id="gd-q" type="search" style="width:100%" value="' + esc(q) + '" placeholder="예: 경계선이 건축물에 걸려도 되나요?"></label><button class="btn" type="submit">묻기</button></form>';
+    var h = workHead("guide", [["찾는 곳", docs + " · 용어 사전 " + fmt(D.glossary.terms.length) + "개 · 남구 집계"], ["하는 순서", "질문 분류 → 도구 고르기 → 근거 평가 → 부족하면 다시 찾기(최대 " + Helper.MAX_RETRY + "번) → 그래도 부족하면 거절"], ["생성형 AI", "근거가 충분할 때만 질문과 근거 문단(공개 지침·조례) 3개를 보내 문장을 씁니다. 찾기·근거 평가·답 검증은 코드가 합니다. 근거가 없으면 보내지 않고 거절합니다"], ["답", "원문 문장과 생성형 AI 가 쓴 답을 함께 보입니다. 판단은 근거 문단을 보고 담당자가 합니다"]]);
+    h += '<div class="g-body"><div id="tab-panel"><form class="toolbar" id="gd-form"><label style="flex:1">질문 <input id="gd-q" type="search" style="width:100%" value="' + esc(q) + '" placeholder="예: 경계선이 건축물에 걸려도 되나요?"></label><button class="btn" type="submit">묻기</button><label class="gd-gen-sw no-print"><input type="checkbox" id="gd-gen-on"' + (genOn() ? " checked" : "") + "> 생성형 AI 로 문장 쓰기</label></form>";
     h += '<p class="gd-ex no-print">' + GD_EX.map(function (x) { return '<button type="button" class="gd-chip">' + esc(x) + "</button>"; }).join("") + "</p>";
     if (q) {
       var r = guideHelper().ask(q);
-      h += '<h3 class="sec-h">처리 순서 ' + r.steps.length + '단계</h3><ol class="gd-steps">' + r.steps.map(function (s) {
+      D.gdLast = r;
+      // 문장 쓰기(생성형 AI)와 답 검증(서버 코드)은 근거가 충분한 지침 질문에만 붙는다. 결과는 bindGuide 가 채운다
+      var gen = r.kind === "guide" && !r.refused && genOn();
+      if (r.kind === "guide" && r.refused) r.steps.push({ tool: "문장 쓰기", text: "근거가 없어 생성형 AI 에 보내지 않음" });
+      else if (r.kind === "guide" && !gen) r.steps.push({ tool: "문장 쓰기", text: "생성형 AI 꺼짐. 원문 문장만 보임" });
+      h += '<h3 class="sec-h">처리 순서 ' + (r.steps.length + (gen ? 2 : 0)) + '단계</h3><ol class="gd-steps">' + r.steps.map(function (s) {
         return '<li class="' + (s.ok === false || s.tool === "거절" ? "bad" : s.ok ? "ok" : "") + '"><b>' + esc(s.tool) + "</b>" + (s.auto ? '<i class="gd-auto">코드 자동</i>' : "") + "<span>" + esc(s.text) + "</span></li>";
-      }).join("") + "</ol>";
+      }).join("") + (gen ? '<li id="gd-st-gen"><b>문장 쓰기</b><i class="gd-auto gd-ai">생성형 AI</i><span>질문과 근거 문단 ' + r.evid.length + '개를 보내는 중</span></li><li id="gd-st-chk"><b>답 검증</b><i class="gd-auto">코드 자동</i><span>기다리는 중</span></li>' : "") + "</ol>";
       if (r.refused) h += '<div class="callout"><b>' + esc(Guide.NOT_FOUND) + "</b><p>" + esc(r.reason) + ' 실린 문서 밖의 내용이라 답하지 않습니다.</p><p class="note">실린 문서: ' + docs + "</p></div>";
       else if (r.kind === "term") h += '<div class="callout"><b>' + esc(r.term.term) + " · 쉬운 말 풀이</b><p>" + esc(r.term.easy) + '</p><p class="note">풀이는 팀이 쓴 설명이며 법적 정의가 아닙니다.' + (r.term.law ? " 근거 법령: " + esc(r.term.law) + "." : "") + " 숫자 기준은 아래 근거 문단으로 확인하세요.</p></div>";
       else if (r.kind === "fact") h += '<div class="callout"><b>' + esc(r.fact.label) + '</b><p class="gd-num">' + esc(r.fact.value) + '</p><p class="note">' + esc(r.fact.src) + " · " + esc(r.fact.note) + "</p></div>";
-      else h += '<div class="callout"><b>원문에서 찾은 문장</b><p>' + esc(r.answer) + '</p><p class="note">' + esc(r.from.p.doc) + " · " + esc(r.from.p.loc) + ". 이 문장이 질문의 답인지는 아래 근거 문단으로 확인하세요.</p></div>";
+      else h += '<div class="callout"><b>원문에서 찾은 문장</b><p>' + esc(r.answer) + '</p><p class="note">' + esc(r.from.p.doc) + " · " + esc(r.from.p.loc) + ". 이 문장이 질문의 답인지는 아래 근거 문단으로 확인하세요.</p></div>" + (gen ? '<div class="callout gd-gen" id="gd-gen"><b>생성형 AI 가 쓴 답</b><p class="muted">쓰는 중</p></div>' : "");
       if (r.evid.length) h += '<h3 class="sec-h">근거 문단 ' + r.evid.length + "개</h3>" + '<table class="grid-tbl"><thead><tr><th class="num">순위</th><th>문서</th><th>쪽·조문</th><th>원문</th></tr></thead><tbody>' +
         r.evid.map(function (x, i) { return '<tr><td class="num">' + (i + 1) + "</td><td>" + esc(x.p.doc) + "</td><td>" + esc(x.p.loc) + "</td><td>" + esc(x.p.text) + "</td></tr>"; }).join("") + "</tbody></table>";
     }
     return h + "</div></div>";
   }
+  function genOn() { try { return localStorage.getItem("mirichae.gen") !== "0"; } catch (e) { return true; } }
+  // 문장 쓰기: 질문과 근거 문단 번호만 서버(/api/write)에 보낸다. 서버가 공개 자료에서 문단을 꺼내 생성형 AI 에 넘기고, 답을 코드로 검증해 돌려준다
+  function guideWrite(r) {
+    var box = document.getElementById("gd-gen"), st = document.getElementById("gd-st-gen"), ck = document.getElementById("gd-st-chk");
+    if (!box || !st || !ck) return;
+    function fail(msg, why) {
+      st.querySelector("span").textContent = msg; ck.querySelector("span").textContent = why; ck.className = "bad";
+      box.innerHTML = "<b>생성형 AI 가 쓴 답</b><p>" + esc(why) + '. 위의 원문 문장으로 답합니다.</p>';
+    }
+    fetch("/api/write", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: r.q, ids: r.evid.map(function (x) { return x.p.id; }) }) })
+      .then(function (x) { return x.json().then(function (j) { return { s: x.status, j: j }; }); })
+      .then(function (o) {
+        if (D.gdLast !== r) return;
+        var j = o.j;
+        if (o.s !== 200) return fail("생성형 AI 에 연결하지 못함", j.error || "연결 오류 " + o.s);
+        if (!j.ok) return fail("답을 받았으나 쓰지 않음 (" + (j.model || "") + ")", "검증 탈락: " + j.why);
+        st.className = "ok"; st.querySelector("span").textContent = j.model + " 에 질문과 근거 문단 " + j.sent.paras + "개(" + fmt(j.sent.chars) + "자)만 보냄";
+        ck.className = "ok"; ck.querySelector("span").textContent = "근거 번호 " + j.cites.map(function (c) { return "[" + c + "]"; }).join(" ") + " 확인, 답의 숫자가 모두 근거에 있음 → 통과";
+        box.innerHTML = "<b>생성형 AI 가 쓴 답</b><p>" + esc(j.answer) + '</p><p class="note">' + esc(j.model) + " · 근거 문단만 보고 쓴 글입니다. [번호]는 아래 근거 문단의 순위입니다.</p>";
+      })
+      .catch(function () { if (D.gdLast === r) fail("생성형 AI 에 연결하지 못함", "연결 오류"); });
+  }
   function bindGuide() {
+    var sw = document.getElementById("gd-gen-on");
+    if (sw) sw.addEventListener("change", function () { try { localStorage.setItem("mirichae.gen", sw.checked ? "1" : "0"); } catch (e) {} render(); });
+    if (D.gdLast && document.getElementById("gd-gen")) guideWrite(D.gdLast);
     function go(v) { history.replaceState(null, "", "?work=guide" + (v ? "&q=" + encodeURIComponent(v) : "")); render(); }
     var f = document.getElementById("gd-form");
     if (f) f.addEventListener("submit", function (e) { e.preventDefault(); go(document.getElementById("gd-q").value.trim()); });
