@@ -1891,11 +1891,14 @@
   // ---------------------------------------------------------------- 화면: 노후 건축물 (30년 이상 소규모 노후 건축물 후보 목록)
   // 자료 data/namgu/old_small.json (collect/build_old_small.py). 판정이 아니라 점검 대상 후보 목록이다
   var OLD = null, oldUi = { sort: "age", dong: "", scope: "all" };
-  // 좁히기: 전체 / 다중이용 용도(r[10]) / 다중이용 용도 중 연면적(r[7]) 500㎡ 이상. 건수는 자료에서 센다
+  // 좁히기: 전체 / 다중이용 용도(r[10]) / 다중이용 용도 중 연면적(r[7]) 500㎡ 이상 / 500㎡ 미만. 건수는 자료에서 센다
   var OLD_SCOPES = [
     { k: "all", label: "전체", f: function () { return true; } },
     { k: "multi", label: "다중이용 용도", f: function (r) { return r[10] === 1; } },
-    { k: "multi500", label: "다중이용 용도 · 연면적 500㎡ 이상", f: function (r) { return r[10] === 1 && r[7] >= 500; } }
+    { k: "multi500", label: "다중이용 용도 · 500㎡ 이상", f: function (r) { return r[10] === 1 && r[7] >= 500; },
+      note: "대구시 긴급 점검 규모(500㎡ 이상)" },
+    { k: "multiU500", label: "다중이용 용도 · 500㎡ 미만", f: function (r) { return r[10] === 1 && r[7] < 500; },
+      note: "긴급 점검에서 자율 점검으로 남은 규모 · 점검 대상 확정은 건축안전팀" }
   ];
   function oldScope() { return OLD_SCOPES.filter(function (x) { return x.k === oldUi.scope; })[0] || OLD_SCOPES[0]; }
   function oldRows() {
@@ -1960,7 +1963,10 @@
       kpi("다중이용 용도", fmt(multiN) + "동", "판매·근린생활·의료·교육연구 등") +
       kpi("사용승인일 없음", fmt(C.no_useapr) + "동", "따로 셈, 목록에 넣지 않음", C.no_useapr > 0) +
       kpi("정비구역 5곳 안", fmt(C.in_zone5) + "동", "조례 제6조 제1항 제3호로 뺌") + "</div>" +
-      '<p class="small muted" style="margin-top:8px">기준: ' + esc(OLD.rule) + ". " + esc(OLD.exclude) + ". 30년 이상이지만 규모 초과 " + fmt(C.over30_too_big) + "동, 규모 미상 " + fmt(C.over30_size_unknown) + "동.</p>";
+      '<p class="small muted" style="margin-top:8px">기준: ' + esc(OLD.rule) + ". " + esc(OLD.exclude) + ". 30년 이상이지만 규모 초과 " + fmt(C.over30_too_big) + "동, 규모 미상 " + fmt(C.over30_size_unknown) + "동.</p>" +
+      (C.useapr_check ? '<p class="small" id="old-useapr-check" style="margin-top:4px"><b>사용승인일 확인 필요 ' + fmt(C.useapr_check) + "동</b> · " +
+        (OLD.useapr_check || []).map(function (r) { return esc(r[0] + " " + r[1]) + " (" + esc(r[2].slice(0, 4)) + "년으로 적힘)"; }).join(", ") +
+        ". 사용승인 연도가 1900년보다 앞이거나 기준일보다 뒤라 후보에서 빼고 따로 셈. 대장 확인 필요</p>" : "");
     html += '<div class="grid2" style="margin-top:16px"><div class="card"><h3 style="margin-top:0">동별 건수</h3><table class="dt"><thead><tr><th>법정동</th><th>후보</th><th>다중이용</th></tr></thead><tbody>' +
       countBy(all, 0).map(function (x) {
         return "<tr><td>" + esc(x[0]) + "</td><td>" + fmt(x[1]) + "</td><td>" + fmt(all.filter(function (r) { return r[0] === x[0] && r[10]; }).length) + "</td></tr>";
@@ -1976,7 +1982,9 @@
       '<div class="seg" id="old-scope" role="group" aria-label="좁히기">' + OLD_SCOPES.map(function (x) {
         return '<button type="button" data-k="' + x.k + '"' + (oldUi.scope === x.k ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + esc(x.label) + " " + fmt(all.filter(x.f).length) + "동</button>";
       }).join("") + "</div>" +
-      '<span class="small muted" id="old-scope-note">대구시 긴급 점검과 같은 조건(다중이용, 500㎡ 이상) · 점검 대상 확정은 건축안전팀</span>' +
+      '<span class="small muted" id="old-scope-note">' + OLD_SCOPES.filter(function (x) { return x.note; }).map(function (x) {
+        return '<span data-k="' + x.k + '"' + (oldUi.scope === x.k ? ' class="on"' : "") + ">" + esc(x.label.replace("다중이용 용도 · ", "")) + ": " + esc(x.note) + "</span>";
+      }).join(" / ") + "</span>" +
       '<label>법정동 <select id="old-dong"><option value="">전체</option>' + countBy(all, 0).map(function (x) {
         return '<option value="' + esc(x[0]) + '"' + (oldUi.dong === x[0] ? " selected" : "") + ">" + esc(x[0]) + "</option>";
       }).join("") + "</select></label>" +
@@ -1993,7 +2001,11 @@
       b.addEventListener("click", function () { oldUi.sort = b.getAttribute("data-s"); viewOld(); });
     });
     document.querySelectorAll("#old-scope button").forEach(function (b) {
-      b.addEventListener("click", function () { oldUi.scope = b.getAttribute("data-k"); viewOld(); });
+      b.addEventListener("click", function () {
+        oldUi.scope = b.getAttribute("data-k");
+        if (oldUi.scope === "multiU500") oldUi.sort = "age";   // 자율 점검 규모는 오래된 순으로 본다
+        viewOld();
+      });
     });
     document.getElementById("old-dong").addEventListener("change", function (e) { oldUi.dong = e.target.value; viewOld(); });
     document.getElementById("old-csv").addEventListener("click", function () {

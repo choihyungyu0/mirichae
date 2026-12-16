@@ -10,6 +10,8 @@
 이 자료로 할 수 있는 것
   - 사용승인일 1996-12-16 이전(기준일 2026-12-16에서 30년), 지상층수 3 이하, 연면적 1,000㎡ 이하, 주건축물
   - 정비구역: 판정을 마친 5개 구역의 「대상」 필지 위 건물만 빼고, 「확인 필요」 필지는 표시만 한다(나머지 정비구역은 확인 못 함)
+  - 사용승인 연도가 1900년보다 앞이거나 기준일보다 뒤인 줄은 대장 입력 오류로 보고 후보에서 빼며,
+    「사용승인일 확인 필요」로 따로 센다(counts.useapr_check, 지번 목록 useapr_check). 지우지 않는다
   - 정기점검 대상·시설물 여부는 대장에 없어 거르지 못한다(1천㎡ 이하·3층 이하라 대부분 해당 없음, 문서에 적음)
 입력 data/namgu_title.csv(표제부), data/bldginfo_남구.csv(위치), web/data/namgu/resident.json(5개 구역 필지)
 """
@@ -53,11 +55,15 @@ def build():
             zone_hit[(d, j)] = (min(h[1] for h in hs), res["zones"][hs[0][0]]["name"])
 
     cnt = Counter()
-    rows = []
+    rows, useapr_check = [], []
     for t in T:
         u = (t["useapr_day"] or "").strip()
         if not (len(u) == 8 and u.isdigit() and u[:4] != "0000"):
             cnt["no_useapr"] += 1
+            continue
+        if u[:4] < "1900" or u > BASE:   # 대장 입력 오류로 보이는 사용승인일: 후보에 넣지 않고 따로 남긴다
+            cnt["useapr_check"] += 1
+            useapr_check.append([DONG.get(t["pnu"][:10], ""), jibun_of(t["pnu"]), u, t["main_purps_nm"] or "용도 미상", num(t["grnd_flr"]), num(t["tot_area"])])
             continue
         if u > CUT:
             cnt["under30"] += 1
@@ -94,6 +100,8 @@ def build():
         "exclude": "판정을 마친 정비구역 5곳의 「대상」 필지 건물은 뺌 (조례 제6조 제1항 제3호). 나머지 정비구역, 정기점검·긴급점검 대상, 시설물 여부는 거르지 못함",
         "multi_uses": MULTI,
         "counts": dict(cnt),
+        "useapr_check": sorted(useapr_check),
+        "useapr_check_rule": "사용승인 연도가 1900년보다 앞이거나 기준일보다 뒤인 줄. 후보에서 빼고 따로 셈 (대장 확인 필요)",
         "total_main": len(T),
         "cols": ["법정동", "지번", "건물명", "동명", "주용도", "구조", "사용승인일", "연면적", "지상층수", "경과연수", "다중이용", "정비구역 확인 필요", "경도", "위도"],
         "rows": sorted(rows, key=lambda r: (r[0], r[6])),
