@@ -26,3 +26,14 @@ def test_screen_says_who_decides():
     src = open(os.path.join(ROOT, "web", "admin.js"), encoding="utf-8").read()
     assert "점검 대상 확정은 건축안전팀" in src and '"/old"' in src
     assert 'href="#/old"' in open(os.path.join(ROOT, "web", "admin.html"), encoding="utf-8").read()
+
+
+def test_scope_counts():
+    """노후 건축물 탭 좁히기 단추 세 범위: 전체 / 다중이용 용도(r[10]) / 다중이용 용도 중 연면적(r[7]) 500㎡ 이상"""
+    rows = O["rows"]
+    multi = [r for r in rows if r[10] == 1]
+    assert len(rows) == 16069
+    assert len(multi) == 3625
+    assert len([r for r in multi if r[7] >= 500]) == 214
+    src = open(os.path.join(ROOT, "web", "admin.js"), encoding="utf-8").read()
+    assert "r[10] === 1 && r[7] >= 500" in src and "대구시 긴급 점검과 같은 조건(다중이용, 500㎡ 이상)" in src

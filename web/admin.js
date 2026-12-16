@@ -1890,9 +1890,17 @@
 
   // ---------------------------------------------------------------- 화면: 노후 건축물 (30년 이상 소규모 노후 건축물 후보 목록)
   // 자료 data/namgu/old_small.json (collect/build_old_small.py). 판정이 아니라 점검 대상 후보 목록이다
-  var OLD = null, oldUi = { sort: "age", dong: "" };
+  var OLD = null, oldUi = { sort: "age", dong: "", scope: "all" };
+  // 좁히기: 전체 / 다중이용 용도(r[10]) / 다중이용 용도 중 연면적(r[7]) 500㎡ 이상. 건수는 자료에서 센다
+  var OLD_SCOPES = [
+    { k: "all", label: "전체", f: function () { return true; } },
+    { k: "multi", label: "다중이용 용도", f: function (r) { return r[10] === 1; } },
+    { k: "multi500", label: "다중이용 용도 · 연면적 500㎡ 이상", f: function (r) { return r[10] === 1 && r[7] >= 500; } }
+  ];
+  function oldScope() { return OLD_SCOPES.filter(function (x) { return x.k === oldUi.scope; })[0] || OLD_SCOPES[0]; }
   function oldRows() {
-    var L = OLD.rows.filter(function (r) { return !oldUi.dong || r[0] === oldUi.dong; });
+    var sc = oldScope();
+    var L = OLD.rows.filter(function (r) { return (!oldUi.dong || r[0] === oldUi.dong) && sc.f(r); });
     return L.slice().sort(function (a, b) {
       if (oldUi.sort === "multi" && a[10] !== b[10]) return b[10] - a[10];
       return a[6] < b[6] ? -1 : a[6] > b[6] ? 1 : 0;   // 사용승인일 오래된 순
@@ -1965,6 +1973,10 @@
     html += '<div class="toolbar no-print" style="margin-top:16px"><b>후보 목록</b><div class="seg" id="old-sort" role="group" aria-label="정렬">' +
       '<button type="button" data-s="age"' + (oldUi.sort === "age" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">오래된 순</button>" +
       '<button type="button" data-s="multi"' + (oldUi.sort === "multi" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">다중이용 용도 먼저</button></div>" +
+      '<div class="seg" id="old-scope" role="group" aria-label="좁히기">' + OLD_SCOPES.map(function (x) {
+        return '<button type="button" data-k="' + x.k + '"' + (oldUi.scope === x.k ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + esc(x.label) + " " + fmt(all.filter(x.f).length) + "동</button>";
+      }).join("") + "</div>" +
+      '<span class="small muted" id="old-scope-note">대구시 긴급 점검과 같은 조건(다중이용, 500㎡ 이상) · 점검 대상 확정은 건축안전팀</span>' +
       '<label>법정동 <select id="old-dong"><option value="">전체</option>' + countBy(all, 0).map(function (x) {
         return '<option value="' + esc(x[0]) + '"' + (oldUi.dong === x[0] ? " selected" : "") + ">" + esc(x[0]) + "</option>";
       }).join("") + "</select></label>" +
@@ -1980,9 +1992,12 @@
     document.querySelectorAll("#old-sort button").forEach(function (b) {
       b.addEventListener("click", function () { oldUi.sort = b.getAttribute("data-s"); viewOld(); });
     });
+    document.querySelectorAll("#old-scope button").forEach(function (b) {
+      b.addEventListener("click", function () { oldUi.scope = b.getAttribute("data-k"); viewOld(); });
+    });
     document.getElementById("old-dong").addEventListener("change", function (e) { oldUi.dong = e.target.value; viewOld(); });
     document.getElementById("old-csv").addEventListener("click", function () {
-      downloadCSV("노후건축물_후보_" + stamp() + ".csv", ["법정동", "지번", "동명", "주용도", "다중이용", "구조", "사용승인일", "경과연수", "연면적(㎡)", "지상층수", "경도", "위도", "비고"],
+      downloadCSV("노후건축물_후보_" + (oldUi.scope === "all" ? "" : oldUi.scope === "multi" ? "다중이용_" : "다중이용_500㎡이상_") + stamp() + ".csv", ["법정동", "지번", "동명", "주용도", "다중이용", "구조", "사용승인일", "경과연수", "연면적(㎡)", "지상층수", "경도", "위도", "비고"],
         rows.map(function (r) {
           return [r[0], r[1], r[3], r[4], r[10] ? "예" : "", r[5], ymd(r[6]), r[9], r[7], r[8], r[12] == null ? "" : r[12], r[13] == null ? "" : r[13], "점검 대상 후보, 확정은 건축안전팀"];
         }));
