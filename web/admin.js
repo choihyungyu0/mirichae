@@ -10,7 +10,7 @@
  *
  * 화면 (주소의 # 뒤)
  *   #/  상황판      #/bills  법안 검토 목록     #/bill/번호  법안별 집계·건물 명부
- *   #/print/번호  검토서   #/progress  진행 현황   #/rules  판정 규칙·검증   #/sources  데이터·한계
+ *   #/print/번호  검토서   #/progress  진행 현황   #/rules  판정 규칙·검증   #/sources  데이터·한계   #/old  노후 건축물 후보
  *
  * 진행 기록은 이 브라우저(localStorage)에 남고, 담당자끼리는 CSV로 주고받는다.
  * 배포본에 Supabase 공개 키가 있으면(web/config.js) 진행 기록을 함께 본다 (web/cloud.js, 시연용). 로그인 없이 화면 맨 위에서
@@ -1888,6 +1888,107 @@
     });
   }
 
+  // ---------------------------------------------------------------- 화면: 노후 건축물 (30년 이상 소규모 노후 건축물 후보 목록)
+  // 자료 data/namgu/old_small.json (collect/build_old_small.py). 판정이 아니라 점검 대상 후보 목록이다
+  var OLD = null, oldUi = { sort: "age", dong: "" };
+  function oldRows() {
+    var L = OLD.rows.filter(function (r) { return !oldUi.dong || r[0] === oldUi.dong; });
+    return L.slice().sort(function (a, b) {
+      if (oldUi.sort === "multi" && a[10] !== b[10]) return b[10] - a[10];
+      return a[6] < b[6] ? -1 : a[6] > b[6] ? 1 : 0;   // 사용승인일 오래된 순
+    });
+  }
+  function countBy(rows, i) {
+    var c = {};
+    rows.forEach(function (r) { c[r[i]] = (c[r[i]] || 0) + 1; });
+    return Object.keys(c).map(function (k) { return [k, c[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+  }
+  function drawOldMap(rows) {
+    var cv = document.getElementById("old-map");
+    if (!cv || !OLD.dongs) return;
+    var w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+    cv.width = w * dpr; cv.height = h * dpr;
+    var g = cv.getContext("2d"); g.scale(dpr, dpr);
+    var css = getComputedStyle(document.documentElement);
+    var col = function (v, d) { return (css.getPropertyValue(v) || "").trim() || d; };
+    var x0 = 180, x1 = -180, y0 = 90, y1 = -90;
+    OLD.dongs.features.forEach(function (f) {
+      f.geometry.coordinates[0].forEach(function (c) { x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]); });
+    });
+    var k = Math.cos((y0 + y1) / 2 * Math.PI / 180), pad = 12;
+    var sc = Math.min((w - pad * 2) / ((x1 - x0) * k), (h - pad * 2) / (y1 - y0));
+    var ox = (w - (x1 - x0) * k * sc) / 2, oy = (h - (y1 - y0) * sc) / 2;
+    var P = function (lon, lat) { return [ox + (lon - x0) * k * sc, oy + (y1 - lat) * sc]; };
+    g.lineWidth = 1.2; g.strokeStyle = col("--line-2", "#ccc"); g.font = "12px Pretendard, sans-serif"; g.fillStyle = col("--muted", "#888");
+    OLD.dongs.features.forEach(function (f) {
+      g.beginPath();
+      f.geometry.coordinates[0].forEach(function (c, i) { var q = P(c[0], c[1]); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); });
+      g.closePath(); g.stroke();
+    });
+    [0, 1].forEach(function (m) {   // 다중이용 용도를 나중에(위에) 그린다
+      g.fillStyle = m ? col("--warn", "#c2410c") : col("--muted", "#999");
+      g.globalAlpha = m ? 0.7 : 0.45;
+      rows.forEach(function (r) {
+        if (r[10] !== m || r[12] == null) return;
+        var q = P(r[12], r[13]);
+        g.fillRect(q[0] - 1, q[1] - 1, 2, 2);
+      });
+    });
+    g.globalAlpha = 1;
+  }
+  function viewOld() {
+    if (!OLD) {
+      $view.innerHTML = '<p class="muted">불러오는 중…</p>';
+      Promise.all([getJSON("data/namgu/old_small.json"), getJSON("data/namgu/dong.json").catch(function () { return null; })]).then(function (r) {
+        OLD = r[0]; OLD.dongs = r[1]; if (location.hash === "#/old") viewOld();
+      }).catch(showError);
+      return;
+    }
+    var C = OLD.counts, rows = oldRows(), all = OLD.rows, LIM = 200;
+    var multiN = all.filter(function (r) { return r[10]; }).length, noPos = all.filter(function (r) { return r[12] == null; }).length;
+    var html = '<div class="headline" role="status"><div><p>점검 대상 확정은 건축안전팀</p><small>이 목록은 판정이 아니라 점검 대상 후보입니다. 조례상 대상은 구조전문위원회 자문으로 정해집니다.</small></div></div>' +
+      '<h2>노후 건축물</h2><p class="lead">사용승인 30년 이상 소규모 건축물 후보 · 기준일 ' + esc(ymd(OLD.base_date)) + " (사용승인 " + esc(ymd(OLD.cut_date)) + " 이전)</p>" +
+      '<div class="kpis">' + kpi("후보 건물", fmt(all.length) + "동", "주건축물 " + fmt(OLD.total_main) + "동 중") +
+      kpi("다중이용 용도", fmt(multiN) + "동", "판매·근린생활·의료·교육연구 등") +
+      kpi("사용승인일 없음", fmt(C.no_useapr) + "동", "따로 셈, 목록에 넣지 않음", C.no_useapr > 0) +
+      kpi("정비구역 5곳 안", fmt(C.in_zone5) + "동", "조례 제6조 제1항 제3호로 뺌") + "</div>" +
+      '<p class="small muted" style="margin-top:8px">기준: ' + esc(OLD.rule) + ". " + esc(OLD.exclude) + ". 30년 이상이지만 규모 초과 " + fmt(C.over30_too_big) + "동, 규모 미상 " + fmt(C.over30_size_unknown) + "동.</p>";
+    html += '<div class="grid2" style="margin-top:16px"><div class="card"><h3 style="margin-top:0">동별 건수</h3><table class="dt"><thead><tr><th>법정동</th><th>후보</th><th>다중이용</th></tr></thead><tbody>' +
+      countBy(all, 0).map(function (x) {
+        return "<tr><td>" + esc(x[0]) + "</td><td>" + fmt(x[1]) + "</td><td>" + fmt(all.filter(function (r) { return r[0] === x[0] && r[10]; }).length) + "</td></tr>";
+      }).join("") + '</tbody></table><h3>용도별 건수</h3><div class="table-wrap" style="max-height:260px;overflow:auto"><table class="dt"><thead><tr><th>주용도</th><th>후보</th></tr></thead><tbody>' +
+      countBy(all, 4).map(function (x) {
+        return "<tr><td>" + esc(x[0]) + (OLD.multi_uses.indexOf(x[0]) >= 0 ? ' <span class="tag">다중이용</span>' : "") + "</td><td>" + fmt(x[1]) + "</td></tr>";
+      }).join("") + "</tbody></table></div></div>" +
+      '<div class="card"><h3 style="margin-top:0">지도</h3><canvas id="old-map" style="width:100%;height:420px;display:block" aria-label="후보 건물 위치 점 지도"></canvas>' +
+      '<p class="small muted">주황 점: 다중이용 용도, 회색 점: 그 밖. 선은 법정동 경계. 위치는 같은 필지 건물 도형의 평균 좌표이고, 위치가 없는 ' + fmt(noPos) + "동은 지도에 없습니다.</p></div></div>";
+    html += '<div class="toolbar no-print" style="margin-top:16px"><b>후보 목록</b><div class="seg" id="old-sort" role="group" aria-label="정렬">' +
+      '<button type="button" data-s="age"' + (oldUi.sort === "age" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">오래된 순</button>" +
+      '<button type="button" data-s="multi"' + (oldUi.sort === "multi" ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">다중이용 용도 먼저</button></div>" +
+      '<label>법정동 <select id="old-dong"><option value="">전체</option>' + countBy(all, 0).map(function (x) {
+        return '<option value="' + esc(x[0]) + '"' + (oldUi.dong === x[0] ? " selected" : "") + ">" + esc(x[0]) + "</option>";
+      }).join("") + "</select></label>" +
+      '<span class="spacer"></span><button type="button" class="btn ghost" id="old-csv">CSV 내려받기 (' + fmt(rows.length) + "건)</button></div>" +
+      '<p class="small muted">' + fmt(rows.length) + "건 중 " + fmt(Math.min(LIM, rows.length)) + "건 표시. 전체는 CSV로 내려받으세요.</p>" +
+      '<div class="table-wrap"><table class="dt"><thead><tr><th>법정동</th><th>지번</th><th>주용도</th><th>구조</th><th>사용승인일</th><th>경과</th><th>연면적㎡</th><th>지상층</th></tr></thead><tbody>' +
+      rows.slice(0, LIM).map(function (r) {
+        return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + (r[3] ? ' <span class="small muted">' + esc(r[3]) + "</span>" : "") + "</td><td>" + esc(r[4]) +
+          (r[10] ? ' <span class="tag">다중이용</span>' : "") + "</td><td>" + esc(r[5]) + "</td><td>" + esc(ymd(r[6])) + "</td><td>" + r[9] + "년</td><td>" + fmt(r[7]) + "</td><td>" + r[8] + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    $view.innerHTML = html;
+    drawOldMap(oldUi.dong ? rows : all);
+    document.querySelectorAll("#old-sort button").forEach(function (b) {
+      b.addEventListener("click", function () { oldUi.sort = b.getAttribute("data-s"); viewOld(); });
+    });
+    document.getElementById("old-dong").addEventListener("change", function (e) { oldUi.dong = e.target.value; viewOld(); });
+    document.getElementById("old-csv").addEventListener("click", function () {
+      downloadCSV("노후건축물_후보_" + stamp() + ".csv", ["법정동", "지번", "동명", "주용도", "다중이용", "구조", "사용승인일", "경과연수", "연면적(㎡)", "지상층수", "경도", "위도", "비고"],
+        rows.map(function (r) {
+          return [r[0], r[1], r[3], r[4], r[10] ? "예" : "", r[5], ymd(r[6]), r[9], r[7], r[8], r[12] == null ? "" : r[12], r[13] == null ? "" : r[13], "점검 대상 후보, 확정은 건축안전팀"];
+        }));
+    });
+  }
+
   // ---------------------------------------------------------------- 라우터
   function route() {
     var h = location.hash.replace(/^#/, "") || "/";
@@ -1898,6 +1999,7 @@
     else if (h === "/progress") { key = "progress"; viewProgress(); }
     else if (h === "/rules") { key = "rules"; viewRules(); }
     else if (h === "/sources") { key = "sources"; viewSources(); }
+    else if (h === "/old") { key = "old"; viewOld(); }
     else if (h === "reset" || h === "/reset") { key = ""; viewReset(); } // 숨은 메뉴 (어디에도 링크하지 않음)
     else viewHome();
     document.querySelectorAll("#nav a").forEach(function (a) {
